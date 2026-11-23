@@ -6,6 +6,10 @@ plugins {
 }
 
 val local = Properties().apply { rootProject.file("local.properties").takeIf { it.exists() }?.reader()?.use(::load) }
+val semver = version.toString()
+val code = semver.split(".").map(String::toInt).let { (a, b, c) -> a * 10000 + b * 100 + c }
+val keystore: String? = System.getenv("GRUVI_KEYSTORE")
+val lastfm = System.getenv("LASTFM_KEY") ?: local.getProperty("lastfm.key").orEmpty()
 
 android {
     namespace = "gruvi.app"
@@ -16,16 +20,26 @@ android {
         applicationId = "app.gruvi"
         minSdk = 34
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
-        buildConfigField("String", "LASTFM", "\"${local.getProperty("lastfm.key").orEmpty()}\"")
+        versionCode = code
+        versionName = semver
+        buildConfigField("String", "LASTFM", "\"$lastfm\"")
+    }
+    signingConfigs {
+        create("release") {
+            if (keystore != null) {
+                storeFile = file(keystore)
+                storePassword = System.getenv("GRUVI_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("GRUVI_KEY_ALIAS")
+                keyPassword = System.getenv("GRUVI_KEY_PASSWORD")
+            }
+        }
     }
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "rules.pro")
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (keystore != null) "release" else "debug")
         }
     }
     compileOptions {
