@@ -9,6 +9,7 @@ import gruvi.infra.job.Jobs
 import gruvi.infra.media.Feed
 import gruvi.infra.media.Line
 import gruvi.infra.media.Parts
+import gruvi.infra.media.Stash
 import gruvi.mix.Chef
 import gruvi.play.Health
 import gruvi.source.Resolve
@@ -36,10 +37,14 @@ class Graph(ctx: Context) {
     val health = Health(clock)
     val tracker = Tracker(infra.log, clock, Session(clock), net)
     val bg = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    val parts = Parts(catalog, resolve, line, health, tracker, lib, net, settings, ok, clock, bg) { Feed.cache(ctx) }
+    val parts =
+        Parts(catalog, resolve, line, health, tracker, lib, net, settings, ok, clock, bg, infra.hold, {
+            Feed.cache(ctx)
+        }, { Feed.vault(ctx) })
+    val saves = Stash(ctx, infra.hold, line) { parts.vault }
     val deck = Deck(ctx)
     val mixes = infra.mixes
-    val chef = Chef(infra.history, infra.links, catalog, mixes, clock) { settings.novelty.value }
+    val chef = Chef(infra.history, infra.links, catalog, mixes, lib, infra.drops, clock) { settings.novelty.value }
 
     init {
         bg.launch { soft { infra.warm() } }

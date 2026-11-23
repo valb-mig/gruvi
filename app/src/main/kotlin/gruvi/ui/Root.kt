@@ -44,6 +44,7 @@ import gruvi.ui.lib.Library
 import gruvi.ui.lib.Likes
 import gruvi.ui.lib.ListPage
 import gruvi.ui.lib.Recent
+import gruvi.ui.lib.Saved
 import gruvi.ui.mix.MixPage
 import gruvi.ui.mix.Taste
 import gruvi.ui.player.Full
@@ -77,6 +78,8 @@ sealed interface Key {
     data class Mix(val id: String) : Key
 
     data object Taste : Key
+
+    data object Saved : Key
 }
 
 class Nav(private val stack: SnapshotStateList<Key>) {
@@ -121,6 +124,7 @@ fun Root() {
             entry<Key.Playlist> { ListPage(it) }
             entry<Key.Mix> { MixPage(it) }
             entry<Key.Taste> { Taste() }
+            entry<Key.Saved> { Saved() }
         }
     CompositionLocalProvider(LocalSheets provides sheets, LocalNav provides nav) {
         Box(

@@ -27,6 +27,7 @@ import gruvi.ui.LocalNav
 import gruvi.ui.common.Oops
 import gruvi.ui.common.Plays
 import gruvi.ui.common.Res
+import gruvi.ui.common.Save
 import gruvi.ui.common.Top
 import gruvi.ui.common.TrackLine
 import gruvi.ui.common.count
@@ -111,6 +112,7 @@ private fun Head(p: Album.Page) {
         )
         Plays({ g.deck.play(p.tracks, 0, From.Album) }, { g.deck.play(p.tracks, 0, From.Album, shuffle = true) }) {
             Btn(if (saved) Icons.Liked else Icons.Heart, { g.bg.launch { g.lib.save(a, !saved) } }, bg = Kit.c.raised)
+            Save(p.tracks)
         }
     }
 }

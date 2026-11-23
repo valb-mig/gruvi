@@ -9,6 +9,7 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -217,11 +218,27 @@ private fun Badges(
         }
     val text =
         l?.let { "${label(it.src.kind)} · ${label(it.stream.fmt.codec)} ${it.stream.fmt.kbps}k" } ?: stringResource(R.string.source_wait)
-    Row(
+    val now by g.deck.now.collectAsState()
+    val lists by remember { g.lib.lists() }.collectAsState(emptyList())
+    var added by remember(t.id) { mutableStateOf(false) }
+    val target = now.ref?.toLongOrNull()?.takeIf { now.from == From.Smart }?.let { r -> lists.firstOrNull { it.id.v == r } }
+    FlowRow(
         Modifier.padding(top = Space.m),
         horizontalArrangement = Arrangement.spacedBy(Space.s),
+        verticalArrangement = Arrangement.spacedBy(Space.s),
     ) {
         Chip(text, icon = Icons.Wave, tone = hue, onClick = { sheets.open { Sources(t) } })
+        if (target != null) {
+            Chip(
+                if (added) stringResource(R.string.added) else stringResource(R.string.add_to, target.name),
+                icon = if (added) Icons.Check else Icons.AddCircle,
+                tone = Kit.c.ok,
+                onClick = {
+                    if (!added) g.bg.launch { g.lib.add(target.id, t) }
+                    added = true
+                },
+            )
+        }
         if (!calm(health)) {
             Chip(label(health), tone = tone(health), onClick = {
                 close()

@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import gruvi.app.R
 import gruvi.event.Ctx.From
+import gruvi.mix.Mix
 import gruvi.source.Tier
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
@@ -80,12 +81,18 @@ fun Home() {
                 }
             }
         }
-        if (mixes.isNotEmpty()) {
+        val (based, made) = mixes.partition { it.kind == Mix.Kind.Based }
+        if (made.isNotEmpty()) {
             item(key = "made") {
                 Shelf(stringResource(R.string.made), stringResource(R.string.made_sub), Icons.Wave, { nav.go(Key.Taste) }) {
-                    items(mixes, key = { it.id }) { m ->
-                        Tile(title(m), sub(m), { nav.go(Key.Mix(m.id)) }) { Mosaic(m.items.map { it.track.art }, 140.dp) }
-                    }
+                    items(made, key = { it.id }) { m -> MixCard(m) }
+                }
+            }
+        }
+        if (based.isNotEmpty()) {
+            item(key = "based") {
+                Shelf(stringResource(R.string.based), null, Icons.Library) {
+                    items(based, key = { it.id }) { m -> MixCard(m) }
                 }
             }
         }
@@ -167,6 +174,12 @@ fun Home() {
     }
 }
 
+@Composable
+private fun MixCard(m: Mix) {
+    val nav = LocalNav.current
+    Tile(title(m), sub(m), { nav.go(Key.Mix(m.id)) }) { Mosaic(m.items.map { it.track.art }, 140.dp) }
+}
+
 @UnstableApi
 @Composable
 private fun Bar() {
@@ -195,7 +208,7 @@ private fun Quick() {
         listOf(
             Triple(Icons.Heart, R.string.likes) { nav.tab(Key.Likes) },
             Triple(Icons.History, R.string.recent_short) { nav.go(Key.Recent) },
-            Triple(Icons.Queue, R.string.queue) { nav.go(Key.Queue) },
+            Triple(Icons.Download, R.string.saved) { nav.go(Key.Saved) },
             Triple(Icons.Disc, R.string.albums) { nav.tab(Key.Library) },
             Triple(Icons.User, R.string.artists) { nav.tab(Key.Library) },
             Triple(Icons.Library, R.string.lists) { nav.tab(Key.Library) },

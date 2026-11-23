@@ -1,5 +1,6 @@
 package gruvi.ui.lib
 
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -10,19 +11,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.media3.common.util.UnstableApi
+import gruvi.app.Deck.Cue
 import gruvi.app.R
 import gruvi.event.Ctx.From
 import gruvi.lib.Playlist
+import gruvi.lib.Saves
+import gruvi.mix.Discover
 import gruvi.track.Track
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
 import gruvi.ui.common.Hero
 import gruvi.ui.common.Plays
+import gruvi.ui.common.Save
 import gruvi.ui.common.Top
 import gruvi.ui.common.TrackLine
 import gruvi.ui.common.count
 import gruvi.ui.common.current
+import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Empty
 import gruvi.ui.kit.Ghost
 import gruvi.ui.kit.Icons
@@ -31,8 +37,11 @@ import gruvi.ui.kit.LocalSheets
 import gruvi.ui.kit.Option
 import gruvi.ui.kit.Pad
 import gruvi.ui.kit.span
+import gruvi.util.soft
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @UnstableApi
 @Composable
@@ -43,10 +52,12 @@ private fun Tracks(
     back: Boolean,
     empty: @Composable () -> Unit,
     more: (@Composable () -> Unit)? = null,
+    actions: (@Composable RowScope.(List<Track>) -> Unit)? = null,
     extra: (@Composable (Int, Track) -> Unit)? = null,
 ) {
     val g = LocalGraph.current
     val list by remember(flow) { flow }.collectAsState(null)
+    val states by remember { g.saves.states() }.collectAsState(emptyMap())
     val on = current()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = Pad) {
         item { Top(back = back, trail = { more?.invoke() }) }
@@ -56,9 +67,16 @@ private fun Tracks(
             item { empty() }
             return@LazyColumn
         }
-        item { Plays({ g.deck.play(l, 0, from) }, { g.deck.play(l, 0, from, shuffle = true) }) }
+        item { Plays({ g.deck.play(l, 0, from) }, { g.deck.play(l, 0, from, shuffle = true) }) { actions?.invoke(this, l) } }
         itemsIndexed(l, key = { i, t -> "$i${t.id.v}" }) { i, t ->
-            TrackLine(t, from, t.id.v == on, { g.deck.play(l, i, from) }, extra = extra?.let { { it(i, t) } })
+            TrackLine(
+                t,
+                from,
+                t.id.v == on,
+                { g.deck.play(l, i, from) },
+                saved = states[t.id] == Saves.State.Done,
+                extra = extra?.let { { it(i, t) } },
+            )
         }
     }
 }
@@ -67,9 +85,14 @@ private fun Tracks(
 @Composable
 fun Likes() {
     val g = LocalGraph.current
-    Tracks(stringResource(R.string.likes), remember { g.lib.likes() }, From.Likes, back = false, empty = {
-        Empty(Icons.Heart, stringResource(R.string.likes_empty), stringResource(R.string.likes_empty_sub))
-    })
+    Tracks(
+        stringResource(R.string.likes),
+        remember { g.lib.likes() },
+        From.Likes,
+        back = false,
+        empty = { Empty(Icons.Heart, stringResource(R.string.likes_empty), stringResource(R.string.likes_empty_sub)) },
+        actions = { Save(it) },
+    )
 }
 
 @UnstableApi
@@ -83,6 +106,26 @@ fun Recent() {
 
 @UnstableApi
 @Composable
+fun Saved() {
+    val g = LocalGraph.current
+    val sheets = LocalSheets.current
+    Tracks(
+        stringResource(R.string.saved),
+        remember { g.saves.done() },
+        From.Saved,
+        back = true,
+        empty = { Empty(Icons.Download, stringResource(R.string.saved_empty), stringResource(R.string.saved_empty_sub)) },
+        extra = { _, t ->
+            Option(Icons.Trash, stringResource(R.string.undownload), {
+                g.bg.launch { g.saves.drop(listOf(t)) }
+                sheets.close()
+            }, tone = Kit.c.bad)
+        },
+    )
+}
+
+@UnstableApi
+@Composable
 fun ListPage(k: Key.Playlist) {
     val g = LocalGraph.current
     val nav = LocalNav.current
@@ -90,6 +133,14 @@ fun ListPage(k: Key.Playlist) {
     val id = Playlist.Id(k.id)
     val name by remember(k.id) { g.lib.lists() }.collectAsState(null)
     val title = name?.firstOrNull { it.id == id }?.name ?: k.name
+    val smart = { l: List<Track> ->
+        g.bg.launch {
+            val more = soft { g.chef.extend(l, (l.size / 3).coerceIn(3, 30)) }.orEmpty()
+            val base = l.shuffled().map { Cue(it, From.Playlist) }
+            val queue = Discover.weave(base, more.map { Cue(it, From.Smart, k.id.toString()) }, 3)
+            withContext(Dispatchers.Main) { g.deck.cue(queue) }
+        }
+    }
     Tracks(
         title,
         remember(k.id) { g.lib.list(id) },
@@ -109,6 +160,11 @@ fun ListPage(k: Key.Playlist) {
                     }, tone = Kit.c.bad)
                 }
             }, tint = Kit.c.text)
+        },
+        actions = { l ->
+            Btn(Icons.Smart, { smart(l) }, bg = Kit.c.raised)
+            Btn(Icons.Plus, { sheets.open { Extend(id, l) } }, bg = Kit.c.raised)
+            Save(l)
         },
         extra = { i, _ ->
             Option(Icons.Trash, stringResource(R.string.remove_from_list), {

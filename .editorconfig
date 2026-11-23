@@ -18,3 +18,6 @@ ktlint_standard_chain-method-continuation = disabled
 ktlint_standard_argument-list-wrapping = disabled
 ktlint_standard_multiline-expression-wrapping = disabled
 ktlint_standard_string-template-indent = disabled
+
+[**/ui/kit/Icons.kt]
+ktlint_standard_max-line-length = disabled

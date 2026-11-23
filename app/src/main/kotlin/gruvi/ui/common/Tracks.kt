@@ -32,6 +32,7 @@ import gruvi.ui.LocalNav
 import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Field
 import gruvi.ui.kit.Ghost
+import gruvi.ui.kit.Glyph
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.Line
@@ -78,6 +79,7 @@ fun TrackLine(
     onPlay: () -> Unit,
     n: Int? = null,
     note: String? = null,
+    saved: Boolean = false,
     extra: (@Composable () -> Unit)? = null,
 ) {
     val sheets = LocalSheets.current
@@ -90,7 +92,10 @@ fun TrackLine(
         art = t.art,
         active = active,
         lead = num,
-        trail = { Ghost(Icons.More, menu) },
+        trail = {
+            if (saved) Glyph(Icons.Saved, size = 16.dp, tint = Kit.c.ok)
+            Ghost(Icons.More, menu)
+        },
         long = menu,
     )
 }

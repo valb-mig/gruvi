@@ -19,8 +19,12 @@ import kotlinx.coroutines.flow.asStateFlow
 
 @UnstableApi
 class Deck(private val ctx: Context) : Player.Listener {
+    data class Cue(val track: Track, val from: From, val ref: String? = null)
+
     data class Now(
         val track: Track? = null,
+        val from: From = From.Other,
+        val ref: String? = null,
         val playing: Boolean = false,
         val len: Long = 0,
         val shuffle: Boolean = false,
@@ -71,6 +75,8 @@ class Deck(private val ctx: Context) : Player.Listener {
         s.value =
             Now(
                 track = t,
+                from = Items.from(p.currentMediaItem),
+                ref = Items.ref(p.currentMediaItem),
                 playing = p.isPlaying,
                 len = p.duration.takeIf { it > 0 } ?: t?.ms ?: 0,
                 shuffle = p.shuffleModeEnabled,
@@ -88,6 +94,16 @@ class Deck(private val ctx: Context) : Player.Listener {
         on {
             it.shuffleModeEnabled = shuffle
             it.setMediaItems(list.map { t -> Items.of(t, from) }, if (shuffle) list.indices.random() else at, 0)
+            it.prepare()
+            it.play()
+        }
+    }
+
+    fun cue(list: List<Cue>, at: Int = 0) {
+        if (list.isEmpty()) return
+        on {
+            it.shuffleModeEnabled = false
+            it.setMediaItems(list.map { c -> Items.of(c.track, c.from, ref = c.ref) }, at, 0)
             it.prepare()
             it.play()
         }

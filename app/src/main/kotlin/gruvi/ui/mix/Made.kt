@@ -49,6 +49,9 @@ fun names(list: List<String>): String {
 fun title(m: Mix): String =
     when (m.kind) {
         Mix.Kind.Daily -> stringResource(R.string.daily, (m.id.removePrefix("daily").toIntOrNull() ?: 0) + 1)
+        Mix.Kind.Weekly -> stringResource(R.string.weekly_title)
+        Mix.Kind.Fresh -> stringResource(R.string.fresh_title)
+        Mix.Kind.Based -> stringResource(R.string.based_title, m.name.orEmpty())
         Mix.Kind.Repeat -> stringResource(R.string.repeat_title)
         Mix.Kind.Again -> stringResource(R.string.again_title)
     }
@@ -57,6 +60,9 @@ fun title(m: Mix): String =
 fun sub(m: Mix): String =
     when (m.kind) {
         Mix.Kind.Daily -> names(m.seeds.map { it.name })
+        Mix.Kind.Weekly -> stringResource(R.string.weekly_sub, names(m.seeds.map { it.name }))
+        Mix.Kind.Fresh -> stringResource(R.string.fresh_sub, names(m.seeds.map { it.name }))
+        Mix.Kind.Based -> stringResource(R.string.based_sub)
         Mix.Kind.Repeat -> stringResource(R.string.repeat_sub)
         Mix.Kind.Again -> stringResource(R.string.again_sub)
     }
@@ -81,7 +87,7 @@ fun MixPage(k: Key.Mix) {
         item { Head(m) }
         itemsIndexed(m.items, key = { i, it -> "$i${it.track.id.v}" }) { i, it ->
             val note = it.why?.let { a -> stringResource(R.string.because, a.name) }
-            TrackLine(it.track, From.Home, it.track.id.v == on, { g.deck.play(m.tracks, i, From.Home) }, note = note)
+            TrackLine(it.track, From.Mix, it.track.id.v == on, { g.deck.play(m.tracks, i, From.Mix) }, note = note)
         }
     }
 }
@@ -102,7 +108,7 @@ private fun Head(m: Mix) {
             align = TextAlign.Center,
         )
         T(count(R.plurals.songs, m.items.size), style = Kit.t.tiny, color = Kit.c.faint)
-        Plays({ g.deck.play(m.tracks, 0, From.Home) }, { g.deck.play(m.tracks, 0, From.Home, shuffle = true) })
+        Plays({ g.deck.play(m.tracks, 0, From.Mix) }, { g.deck.play(m.tracks, 0, From.Mix, shuffle = true) })
     }
 }
 

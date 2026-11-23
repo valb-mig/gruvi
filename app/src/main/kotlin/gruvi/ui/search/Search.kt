@@ -151,8 +151,8 @@ private fun Found(q: String, tab: Tab) {
     var retry by remember { mutableIntStateOf(0) }
     val res by load(q, tab, retry) {
         when (tab) {
-            Tab.Songs -> g.catalog.songs(q)
-            Tab.Artists -> g.catalog.artists(q)
+            Tab.Songs -> g.chef.rank(g.catalog.songs(q))
+            Tab.Artists -> g.chef.rankArtists(g.catalog.artists(q))
             Tab.Albums -> g.catalog.albums(q)
         }
     }
