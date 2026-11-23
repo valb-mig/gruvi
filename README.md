@@ -37,6 +37,8 @@ Nasceu para resolver três coisas do SimpMusic: músicas que tocam com qualidade
 
 A tela **Seu gosto** mostra os grupos, o peso de cada artista e o ajuste entre conhecido e descoberta. **Menos disso** tira uma música ou um artista do perfil.
 
+**Seus Moods, a máquina do tempo.** O histórico vira uma linha do tempo de fases: cada vez que os artistas que você ouve mudam, começa uma fase nova, com período, artistas, músicas e minutos. **Voltar no tempo** toca as músicas daquela fase. **Seu mês** é a retrospectiva estilo Wrapped em oito slides: minutos, artista e música do mês, o seu horário ("você é da madrugada"), artistas novos e quanto o seu gosto mudou. Fases e slides viram cards 9:16 para compartilhar no Instagram, WhatsApp e onde mais o Android oferecer.
+
 **Biblioteca e offline.** Curtidas, playlists, álbuns salvos, artistas seguidos e histórico ficam no celular. Playlists, álbuns e curtidas podem ser baixados, só no wifi, e tocam sem internet. Depois do job das 6h, as Dailies são baixadas assim que o celular estiver no wifi e carregando.
 
 **O resto.** Letra sincronizada (LRCLIB), fila, rádio infinita quando a fila acaba, notificação de mídia e a árvore de navegação para o Android Auto.
