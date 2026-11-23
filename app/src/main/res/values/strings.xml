@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">gruvi</string>
+
+    <string name="likes">Curtidas</string>
+    <string name="recent">Tocadas recentemente</string>
+    <string name="recent_short">Histórico</string>
+    <string name="queue">Fila</string>
+    <string name="albums">Álbuns</string>
+    <string name="artists">Artistas</string>
+    <string name="songs">Músicas</string>
+    <string name="lists">Playlists</string>
+    <string name="library">Biblioteca</string>
+
+    <string name="n_songs">%1$d músicas</string>
+    <string name="n_songs_span">%1$d músicas · %2$s</string>
+    <string name="n_lists">%1$d playlists</string>
+    <string name="n_artists">%1$d artistas</string>
+    <string name="n_albums">%1$d álbuns</string>
+    <string name="n_events">%1$d eventos</string>
+
+    <string name="home_empty">Tudo começa numa busca</string>
+    <string name="home_empty_sub">Procure uma música. A partir da primeira, o gruvi começa a te conhecer.</string>
+    <string name="search_cta">Buscar música</string>
+    <string name="search_hint">Músicas, artistas, álbuns</string>
+    <string name="no_results">Nada encontrado</string>
+
+    <string name="play">Tocar</string>
+    <string name="shuffle">Aleatório</string>
+    <string name="play_next">Tocar a seguir</string>
+    <string name="add_queue">Adicionar à fila</string>
+    <string name="add_list">Adicionar à playlist</string>
+    <string name="like">Curtir</string>
+    <string name="unlike">Remover das curtidas</string>
+    <string name="radio">Rádio da música</string>
+    <string name="go_artist">Ir para o artista</string>
+    <string name="go_album">Ir para o álbum</string>
+
+    <string name="new_list">Nova playlist</string>
+    <string name="list_name">Nome da playlist</string>
+    <string name="rename">Renomear</string>
+    <string name="delete_list">Apagar playlist</string>
+    <string name="remove_from_list">Remover da playlist</string>
+    <string name="move_up">Mover para cima</string>
+    <string name="list_empty">Playlist vazia</string>
+    <string name="list_empty_sub">Use o menu de uma música para adicionar aqui.</string>
+    <string name="likes_empty">Nenhuma curtida ainda</string>
+    <string name="likes_empty_sub">Toque no coração de uma música para guardar aqui.</string>
+    <string name="recent_empty">Nada tocado ainda</string>
+    <string name="queue_empty">Fila vazia</string>
+
+    <string name="follow">Seguir</string>
+    <string name="following">Seguindo</string>
+    <string name="top_songs">Mais tocadas</string>
+    <string name="singles">Singles e EPs</string>
+    <string name="fans">Fãs também curtem</string>
+
+    <string name="now_playing">TOCANDO AGORA</string>
+    <string name="source_wait">Buscando fonte</string>
+    <string name="source_title">Fonte do áudio</string>
+    <string name="source_sub">Escolha qual versão do YouTube toca esta música. A escolha fica salva.</string>
+    <string name="source_auto">Automático</string>
+    <string name="source_auto_sub">Prefere a versão de áudio original</string>
+    <string name="no_lyrics">Sem letra</string>
+    <string name="no_lyrics_sub">O LRCLIB não tem letra para esta música.</string>
+
+    <string name="oops">Não deu certo</string>
+    <string name="retry">Tentar de novo</string>
+
+    <string name="diag">Diagnóstico</string>
+    <string name="diag_now">Agora</string>
+    <string name="diag_idle">Nada tocando</string>
+    <string name="diag_track">Música</string>
+    <string name="diag_source">Fonte</string>
+    <string name="diag_client">Cliente</string>
+    <string name="diag_format">Formato</string>
+    <string name="diag_expires">Link expira</string>
+    <string name="diag_tier">Qualidade</string>
+    <string name="diag_log">Histórico do player</string>
+
+    <string name="kind_topic">Áudio</string>
+    <string name="kind_clip">Clipe</string>
+    <string name="kind_upload">Upload</string>
+    <string name="kind_live">Ao vivo</string>
+    <string name="kind_other">Vídeo</string>
+
+    <string name="fault_forbidden">Bloqueado</string>
+    <string name="fault_expired">Link expirou</string>
+    <string name="fault_token">Token recusado</string>
+    <string name="fault_unplayable">Indisponível</string>
+    <string name="fault_network">Sem rede</string>
+    <string name="fault_decode">Erro no áudio</string>
+    <string name="fault_stall">Travou</string>
+    <string name="fault_unknown">Erro</string>
+
+    <string name="step_refresh">renovando link</string>
+    <string name="step_switch">trocando cliente</string>
+    <string name="step_mint">renovando token</string>
+    <string name="step_wait">esperando rede</string>
+    <string name="step_alt">tentando outra versão</string>
+    <string name="step_give">pulando</string>
+
+    <string name="state_idle">Parado</string>
+    <string name="state_resolving">Buscando fonte</string>
+    <string name="state_loading">Carregando</string>
+    <string name="state_playing">Tocando</string>
+    <string name="state_paused">Pausado</string>
+    <string name="state_stalled">Travado, sem dados chegando</string>
+    <string name="state_dead">Falhou: %1$s</string>
+</resources>

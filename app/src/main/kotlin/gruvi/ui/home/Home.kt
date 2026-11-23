@@ -1,0 +1,189 @@
+package gruvi.ui.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.media3.common.util.UnstableApi
+import gruvi.app.R
+import gruvi.event.Ctx.From
+import gruvi.source.Tier
+import gruvi.ui.Key
+import gruvi.ui.LocalGraph
+import gruvi.ui.LocalNav
+import gruvi.ui.common.TrackMenu
+import gruvi.ui.kit.Action
+import gruvi.ui.kit.Btn
+import gruvi.ui.kit.Card
+import gruvi.ui.kit.Empty
+import gruvi.ui.kit.Glyph
+import gruvi.ui.kit.Icons
+import gruvi.ui.kit.Kit
+import gruvi.ui.kit.LocalSheets
+import gruvi.ui.kit.Pad
+import gruvi.ui.kit.Pill
+import gruvi.ui.kit.Shelf
+import gruvi.ui.kit.Space
+import gruvi.ui.kit.T
+import gruvi.ui.kit.span
+import gruvi.ui.kit.tap
+
+@UnstableApi
+@Composable
+fun Home() {
+    val g = LocalGraph.current
+    val nav = LocalNav.current
+    val sheets = LocalSheets.current
+    val recent by remember { g.lib.recent(20) }.collectAsState(null)
+    val lists by remember { g.lib.lists() }.collectAsState(emptyList())
+    val artists by remember { g.lib.artists() }.collectAsState(emptyList())
+    val albums by remember { g.lib.albums() }.collectAsState(emptyList())
+    val bare = recent?.isEmpty() == true && lists.isEmpty() && artists.isEmpty() && albums.isEmpty()
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = Pad) {
+        item { Bar() }
+        item { Quick() }
+        if (bare) {
+            item {
+                Empty(Icons.Search, stringResource(R.string.home_empty), stringResource(R.string.home_empty_sub)) {
+                    Action(
+                        stringResource(R.string.search_cta),
+                        { nav.go(Key.Search) },
+                        icon = Icons.Search,
+                        main = true,
+                    )
+                }
+            }
+        }
+        recent?.takeIf { it.isNotEmpty() }?.let { r ->
+            item(key = "recent") {
+                Shelf(stringResource(R.string.recent), icon = Icons.History, onMore = { nav.go(Key.Recent) }) {
+                    itemsIndexed(r, key = { _, t -> t.id.v }) { i, t ->
+                        Card(t.art, t.title, t.by, { g.deck.play(r, i, From.Recent) }, long = {
+                            sheets.open { TrackMenu(t, From.Recent) }
+                        })
+                    }
+                }
+            }
+        }
+        if (lists.isNotEmpty()) {
+            item(key = "lists") {
+                Shelf(stringResource(R.string.lists), stringResource(R.string.n_lists, lists.size), Icons.Queue, {
+                    nav.tab(Key.Library)
+                }) {
+                    items(lists, key = { it.id.v }) { p ->
+                        Card(
+                            p.art,
+                            p.name,
+                            stringResource(R.string.n_songs_span, p.size, span(p.ms)),
+                            { nav.go(Key.Playlist(p.id.v, p.name)) },
+                        )
+                    }
+                }
+            }
+        }
+        if (artists.isNotEmpty()) {
+            item(key = "artists") {
+                Shelf(stringResource(R.string.artists), stringResource(R.string.n_artists, artists.size), Icons.User) {
+                    items(artists, key = { it.id!!.v }) { a ->
+                        Card(
+                            a.art,
+                            a.name,
+                            null,
+                            { nav.go(Key.Artist(a.id!!.v, a.name)) },
+                            size = 112.dp,
+                            circle = true,
+                        )
+                    }
+                }
+            }
+        }
+        if (albums.isNotEmpty()) {
+            item(key = "albums") {
+                Shelf(stringResource(R.string.albums), stringResource(R.string.n_albums, albums.size), Icons.Disc) {
+                    items(albums, key = { it.id!!.v }) { a ->
+                        Card(
+                            a.art,
+                            a.title,
+                            a.artists.joinToString { it.name },
+                            { nav.go(Key.Album(a.id!!.v, a.title)) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@UnstableApi
+@Composable
+private fun Bar() {
+    val g = LocalGraph.current
+    val nav = LocalNav.current
+    val tier by g.settings.tier.collectAsState()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = Space.s, vertical = Space.s),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Btn(Icons.Search, { nav.go(Key.Search) })
+        Spacer(Modifier.weight(1f))
+        Pill(listOf(Tier.Eco to "Eco", Tier.Auto to "Auto", Tier.Max to "Max"), tier, g.settings::tier)
+        Spacer(Modifier.weight(1f))
+        Btn(Icons.Settings, { nav.go(Key.Diag) })
+    }
+}
+
+@Composable
+private fun Quick() {
+    val nav = LocalNav.current
+    val links: List<Triple<ImageVector, Int, () -> Unit>> =
+        listOf(
+            Triple(Icons.Heart, R.string.likes) { nav.tab(Key.Likes) },
+            Triple(Icons.History, R.string.recent_short) { nav.go(Key.Recent) },
+            Triple(Icons.Queue, R.string.queue) { nav.go(Key.Queue) },
+            Triple(Icons.Disc, R.string.albums) { nav.tab(Key.Library) },
+            Triple(Icons.User, R.string.artists) { nav.tab(Key.Library) },
+            Triple(Icons.Library, R.string.lists) { nav.tab(Key.Library) },
+        )
+    Column(
+        Modifier.padding(horizontal = Space.l, vertical = Space.s),
+        verticalArrangement = Arrangement.spacedBy(Space.xs),
+    ) {
+        links.chunked(3).forEach { row ->
+            Row(Modifier.fillMaxWidth()) {
+                row.forEach { (icon, label, go) ->
+                    Row(
+                        Modifier
+                            .weight(1f)
+                            .tap(onClick = go)
+                            .padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Glyph(icon, size = 20.dp)
+                        Spacer(Modifier.width(10.dp))
+                        T(stringResource(label), style = Kit.t.strong)
+                    }
+                }
+            }
+        }
+    }
+}
