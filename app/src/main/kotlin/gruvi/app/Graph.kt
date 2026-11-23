@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
 @UnstableApi
 class Graph(ctx: Context) {
     private val clock: Clock = Clock.Sys
-    private val infra = Infra(ctx, clock)
+    private val infra = Infra(ctx, clock, BuildConfig.LASTFM)
     val ok = infra.ok
     val lib = infra.lib
     val catalog = infra.catalog
@@ -44,12 +44,19 @@ class Graph(ctx: Context) {
     val saves = Stash(ctx, infra.hold, line) { parts.vault }
     val deck = Deck(ctx)
     val mixes = infra.mixes
-    val chef = Chef(infra.history, infra.links, catalog, mixes, lib, infra.drops, clock) { settings.novelty.value }
+    val chef =
+        Chef(infra.history, infra.links, catalog, mixes, lib, infra.drops, infra.labels, infra.tags, clock) { settings.novelty.value }
 
     init {
         bg.launch { soft { infra.warm() } }
         Jobs.plan(ctx)
-        bg.launch { if (chef.stale()) Jobs.now(ctx) }
+        bg.launch {
+            if (chef.stale()) {
+                Jobs.soon(ctx)
+            } else if (chef.late()) {
+                Jobs.tick(ctx)
+            }
+        }
         bg.launch {
             deck.now
                 .mapNotNull { it.track?.artists?.firstOrNull { a -> a.id != null } }

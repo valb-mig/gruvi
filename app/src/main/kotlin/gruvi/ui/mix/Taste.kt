@@ -110,7 +110,7 @@ private fun Knob() {
             Chip(stringResource(R.string.remaking), tone = Kit.c.ok)
         } else {
             Action(stringResource(R.string.remake), {
-                Jobs.now(ctx)
+                Jobs.soon(ctx)
                 sent = true
             }, icon = Icons.Wave)
         }
@@ -127,6 +127,7 @@ private fun Cluster(c: Chef.Look.Cluster) {
         horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
         Column(Modifier.weight(1f)) {
+            c.genre?.let { T(it.replaceFirstChar { ch -> ch.uppercase() }, style = Kit.t.head) }
             T(names(c.artists.take(4).map { it.name }), style = Kit.t.strong, lines = 2)
             T(stringResource(R.string.share, (c.share * 100).roundToInt()), style = Kit.t.sub, color = Kit.c.sub)
         }

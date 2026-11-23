@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -20,6 +21,7 @@ import gruvi.app.R
 import gruvi.event.Ctx.From
 import gruvi.mix.Hint
 import gruvi.mix.Mix
+import gruvi.taste.Moment
 import gruvi.track.Artist
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
@@ -48,7 +50,10 @@ fun names(list: List<String>): String {
 @Composable
 fun title(m: Mix): String =
     when (m.kind) {
-        Mix.Kind.Daily -> stringResource(R.string.daily, (m.id.removePrefix("daily").toIntOrNull() ?: 0) + 1)
+        Mix.Kind.Now -> stringResource(R.string.now_title)
+        Mix.Kind.Daily ->
+            m.name?.replaceFirstChar { it.uppercase() }
+                ?: stringResource(R.string.daily, (m.id.removePrefix("daily").toIntOrNull() ?: 0) + 1)
         Mix.Kind.Weekly -> stringResource(R.string.weekly_title)
         Mix.Kind.Fresh -> stringResource(R.string.fresh_title)
         Mix.Kind.Based -> stringResource(R.string.based_title, m.name.orEmpty())
@@ -59,6 +64,7 @@ fun title(m: Mix): String =
 @Composable
 fun sub(m: Mix): String =
     when (m.kind) {
+        Mix.Kind.Now -> moment(m.name)
         Mix.Kind.Daily -> names(m.seeds.map { it.name })
         Mix.Kind.Weekly -> stringResource(R.string.weekly_sub, names(m.seeds.map { it.name }))
         Mix.Kind.Fresh -> stringResource(R.string.fresh_sub, names(m.seeds.map { it.name }))
@@ -66,6 +72,21 @@ fun sub(m: Mix): String =
         Mix.Kind.Repeat -> stringResource(R.string.repeat_sub)
         Mix.Kind.Again -> stringResource(R.string.again_sub)
     }
+
+@Composable
+private fun moment(key: String?): String {
+    val m = Moment.parse(key) ?: return ""
+    val part =
+        stringResource(
+            when (m.part) {
+                Moment.Part.Dawn -> R.string.part_dawn
+                Moment.Part.Morning -> R.string.part_morning
+                Moment.Part.Afternoon -> R.string.part_afternoon
+                Moment.Part.Night -> R.string.part_night
+            },
+        )
+    return stringResource(R.string.now_sub, part, stringArrayResource(R.array.days)[m.day - 1])
+}
 
 @Composable
 fun because(h: Hint): String = stringResource(R.string.because, names(h.because.map { it.name }))

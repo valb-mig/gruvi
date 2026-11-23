@@ -127,6 +127,23 @@
     <string name="share">%1$d%% do que você ouve</string>
     <string name="becomes_daily">vira Daily</string>
     <string name="your_artists">Seus artistas</string>
+    <string name="now_title">Agora</string>
+    <string name="now_sub">Pra sua %1$s de %2$s</string>
+    <string name="part_dawn">madrugada</string>
+    <string name="part_morning">manhã</string>
+    <string name="part_afternoon">tarde</string>
+    <string name="part_night">noite</string>
+    <string-array name="days">
+        <item>segunda</item>
+        <item>terça</item>
+        <item>quarta</item>
+        <item>quinta</item>
+        <item>sexta</item>
+        <item>sábado</item>
+        <item>domingo</item>
+    </string-array>
+    <string name="genres">Gêneros que você pode gostar</string>
+    <string name="gate">Porta de entrada: %1$s</string>
     <string name="weekly_title">Descobertas da semana</string>
     <string name="weekly_sub">Artistas novos pra você: %1$s</string>
     <string name="fresh_title">Lançamentos</string>

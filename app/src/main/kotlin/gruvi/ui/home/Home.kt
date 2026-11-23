@@ -65,6 +65,7 @@ fun Home() {
     val albums by remember { g.lib.albums() }.collectAsState(emptyList())
     val mixes by remember { g.mixes.mixes() }.collectAsState(emptyList())
     val hints by remember { g.mixes.hints() }.collectAsState(emptyList())
+    val genres by remember { g.mixes.genres() }.collectAsState(emptyList())
     val bare = recent?.isEmpty() == true && lists.isEmpty() && artists.isEmpty() && albums.isEmpty() && hints.isEmpty()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = Pad) {
         item { Bar() }
@@ -109,6 +110,21 @@ fun Home() {
                             size = 112.dp,
                             circle = true,
                             long = { sheets.open { Less(a) } },
+                        )
+                    }
+                }
+            }
+        }
+        if (genres.isNotEmpty()) {
+            item(key = "genres") {
+                Shelf(stringResource(R.string.genres), null, Icons.Disc) {
+                    items(genres, key = { it.name }) { x ->
+                        val a = x.gate
+                        Card(
+                            art = a.art,
+                            title = x.name.replaceFirstChar { it.uppercase() },
+                            sub = stringResource(R.string.gate, a.name),
+                            onClick = { a.id?.let { nav.go(Key.Artist(it.v, a.name)) } },
                         )
                     }
                 }
