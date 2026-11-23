@@ -53,7 +53,7 @@ class Line(
         val t = track(id)
         val src = resolve.of(t)
         tried.getOrPut(id) { ConcurrentHashMap.newKeySet() }.add(src.id.v)
-        val s = streams.open(src.id, tier(), avoid[id].orEmpty())
+        val s = real(streams.open(src.id, tier(), avoid[id].orEmpty()), src.ms ?: t.ms)
         val l = Live(t, src, s)
         live[id] = l
         kv.set("key.$id", l.key)
@@ -87,6 +87,12 @@ class Line(
         drop(id)
         avoid.remove(id)
         tried.remove(id)
+    }
+
+    private fun real(s: Stream, ms: Long?): Stream {
+        val len = s.len ?: return s
+        val span = ms?.takeIf { it > 0 } ?: return s
+        return s.copy(fmt = s.fmt.copy(kbps = (len * 8 / span).toInt()))
     }
 
     private fun fresh(l: Live): Boolean = l.stream.until?.let { it - System.currentTimeMillis() > 60_000 } ?: true
