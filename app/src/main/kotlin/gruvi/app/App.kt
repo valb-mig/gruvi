@@ -8,7 +8,7 @@ import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
 import coil3.memory.MemoryCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
-import gruvi.infra.media.Host
+import gruvi.infra.Host
 import okio.Path.Companion.toOkioPath
 
 @UnstableApi
@@ -19,6 +19,8 @@ class App :
     val graph by lazy { Graph(this) }
 
     override val parts get() = graph.parts
+    override val chef get() = graph.chef
+    override val mixes get() = graph.mixes
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =
         ImageLoader

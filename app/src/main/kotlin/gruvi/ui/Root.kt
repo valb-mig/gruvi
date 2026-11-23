@@ -43,6 +43,8 @@ import gruvi.ui.lib.Library
 import gruvi.ui.lib.Likes
 import gruvi.ui.lib.ListPage
 import gruvi.ui.lib.Recent
+import gruvi.ui.mix.MixPage
+import gruvi.ui.mix.Taste
 import gruvi.ui.player.Full
 import gruvi.ui.player.Mini
 import gruvi.ui.player.QueuePage
@@ -70,6 +72,10 @@ sealed interface Key {
     data class Album(val id: String, val title: String) : Key
 
     data class Playlist(val id: Long, val name: String) : Key
+
+    data class Mix(val id: String) : Key
+
+    data object Taste : Key
 }
 
 class Nav(private val stack: SnapshotStateList<Key>) {
@@ -111,6 +117,8 @@ fun Root() {
             entry<Key.Artist> { ArtistPage(it) }
             entry<Key.Album> { AlbumPage(it) }
             entry<Key.Playlist> { ListPage(it) }
+            entry<Key.Mix> { MixPage(it) }
+            entry<Key.Taste> { Taste() }
         }
     CompositionLocalProvider(LocalSheets provides sheets, LocalNav provides nav) {
         Box(

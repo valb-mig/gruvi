@@ -20,6 +20,7 @@ import androidx.media3.common.util.UnstableApi
 import gruvi.app.R
 import gruvi.ui.LocalGraph
 import gruvi.ui.common.Top
+import gruvi.ui.common.count
 import gruvi.ui.common.label
 import gruvi.ui.common.tone
 import gruvi.ui.kit.Dot
@@ -60,7 +61,7 @@ fun Diag() {
             item { Fact(stringResource(R.string.diag_expires), l.stream.until?.let { fmt.format(Date(it)) } ?: "-") }
         }
         item { Fact(stringResource(R.string.diag_tier), "${tier.name} → ${tier.on(g.net.metered()).name}") }
-        item { Header(stringResource(R.string.diag_log), stringResource(R.string.n_events, log.size), Icons.Pulse) }
+        item { Header(stringResource(R.string.diag_log), count(R.plurals.events, log.size), Icons.Pulse) }
         items(log.asReversed()) { e ->
             Row(
                 Modifier

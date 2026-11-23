@@ -30,6 +30,7 @@ import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
 import gruvi.ui.common.Hero
 import gruvi.ui.common.Top
+import gruvi.ui.common.count
 import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Field
 import gruvi.ui.kit.Glyph
@@ -57,7 +58,7 @@ fun Library() {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = Pad) {
         item { Top(back = false) }
         item { Hero(stringResource(R.string.library), null) }
-        item { Header(stringResource(R.string.lists), stringResource(R.string.n_lists, lists.size), Icons.Library) }
+        item { Header(stringResource(R.string.lists), count(R.plurals.lists, lists.size), Icons.Library) }
         item {
             Line(stringResource(R.string.new_list), null, { sheets.open { Make() } }, lead = {
                 Box(
@@ -70,13 +71,13 @@ fun Library() {
             })
         }
         items(lists, key = { "l${it.id.v}" }) { p ->
-            Line(p.name, stringResource(R.string.n_songs_span, p.size, span(p.ms)), {
+            Line(p.name, "${count(R.plurals.songs, p.size)} · ${span(p.ms)}", {
                 nav.go(Key.Playlist(p.id.v, p.name))
             }, art = p.art)
         }
         if (albums.isNotEmpty()) {
             item {
-                Header(stringResource(R.string.albums), stringResource(R.string.n_albums, albums.size), Icons.Disc)
+                Header(stringResource(R.string.albums), count(R.plurals.albums, albums.size), Icons.Disc)
             }
         }
         items(albums, key = { "a${it.id!!.v}" }) { a ->
@@ -84,7 +85,7 @@ fun Library() {
         }
         if (artists.isNotEmpty()) {
             item {
-                Header(stringResource(R.string.artists), stringResource(R.string.n_artists, artists.size), Icons.User)
+                Header(stringResource(R.string.artists), count(R.plurals.artists, artists.size), Icons.User)
             }
         }
         items(artists, key = { "r${it.id!!.v}" }) { a ->

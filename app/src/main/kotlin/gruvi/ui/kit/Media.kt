@@ -78,6 +78,28 @@ fun Poster(
 }
 
 @Composable
+fun Tile(
+    title: String,
+    sub: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = 140.dp,
+    circle: Boolean = false,
+    long: (() -> Unit)? = null,
+    cover: @Composable () -> Unit,
+) {
+    Column(
+        modifier.width(size).tap(long = long, onClick = onClick),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalAlignment = if (circle) Alignment.CenterHorizontally else Alignment.Start,
+    ) {
+        cover()
+        T(title, style = Kit.t.strong.copy(fontSize = 13.sp), align = if (circle) TextAlign.Center else null)
+        sub?.let { T(it, style = Kit.t.sub.copy(fontSize = 12.sp, lineHeight = 16.sp), color = Kit.c.sub, lines = 2) }
+    }
+}
+
+@Composable
 fun Card(
     art: Art?,
     title: String,
@@ -87,19 +109,21 @@ fun Card(
     size: Dp = 140.dp,
     circle: Boolean = false,
     long: (() -> Unit)? = null,
+) = Tile(title, sub, onClick, modifier, size, circle, long) { Cover(art, size, round = Radius.l, circle = circle) }
+
+@Composable
+fun Mosaic(
+    arts: List<Art?>,
+    size: Dp,
+    modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier.width(size).tap(long = long, onClick = onClick),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        horizontalAlignment = if (circle) Alignment.CenterHorizontally else Alignment.Start,
-    ) {
-        Cover(art, size, round = Radius.l, circle = circle)
-        T(
-            title,
-            style = Kit.t.strong.copy(fontSize = 13.sp),
-            align = if (circle) TextAlign.Center else null,
-        )
-        sub?.let { T(it, style = Kit.t.sub.copy(fontSize = 12.sp, lineHeight = 16.sp), color = Kit.c.sub, lines = 2) }
+    val four = arts.filterNotNull().distinct().take(4)
+    if (four.size < 4) return Cover(four.firstOrNull(), size, modifier, round = Radius.l)
+    val half = size / 2
+    Column(modifier.size(size).clip(RoundedCornerShape(Radius.l))) {
+        four.chunked(2).forEach { row ->
+            Row { row.forEach { Cover(it, half, round = 0.dp) } }
+        }
     }
 }
 

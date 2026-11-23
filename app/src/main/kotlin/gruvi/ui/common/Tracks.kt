@@ -77,6 +77,7 @@ fun TrackLine(
     active: Boolean,
     onPlay: () -> Unit,
     n: Int? = null,
+    note: String? = null,
     extra: (@Composable () -> Unit)? = null,
 ) {
     val sheets = LocalSheets.current
@@ -84,7 +85,7 @@ fun TrackLine(
     val num: (@Composable () -> Unit)? = n?.let { { Num(it) } }
     Line(
         title = t.title,
-        sub = listOfNotNull(t.by.ifBlank { null }, t.ms?.let(::clock)).joinToString(" · "),
+        sub = listOfNotNull(t.by.ifBlank { null }, note ?: t.ms?.let(::clock)).joinToString(" · "),
         onClick = onPlay,
         art = t.art,
         active = active,
@@ -149,6 +150,13 @@ fun TrackMenu(
                 })
             }
         }
+        Option(Icons.Close, stringResource(R.string.less), {
+            g.bg.launch {
+                g.tracker.less(t)
+                g.chef.refresh()
+            }
+            sheets.close()
+        }, tone = Kit.c.sub)
         extra?.invoke()
     }
 }
@@ -192,7 +200,7 @@ fun ListPick(t: Track) {
         }
         LazyColumn(Modifier.padding(top = Space.s)) {
             items(lists, key = { it.id.v }) { p ->
-                Line(p.name, stringResource(R.string.n_songs, p.size), {
+                Line(p.name, count(R.plurals.songs, p.size), {
                     g.bg.launch { g.lib.add(p.id, t) }
                     sheets.close()
                 }, art = p.art)

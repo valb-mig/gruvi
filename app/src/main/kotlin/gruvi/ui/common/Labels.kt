@@ -1,7 +1,9 @@
 package gruvi.ui.common
 
+import androidx.annotation.PluralsRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import gruvi.app.R
 import gruvi.play.State
@@ -84,3 +86,9 @@ fun tone(s: State): Color =
     }
 
 fun calm(s: State) = s is State.Playing || s is State.Paused || s is State.Idle
+
+@Composable
+fun count(
+    @PluralsRes id: Int,
+    n: Int,
+): String = pluralStringResource(id, n, n)

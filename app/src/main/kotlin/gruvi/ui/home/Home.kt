@@ -29,6 +29,7 @@ import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
 import gruvi.ui.common.TrackMenu
+import gruvi.ui.common.count
 import gruvi.ui.kit.Action
 import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Card
@@ -37,13 +38,19 @@ import gruvi.ui.kit.Glyph
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.LocalSheets
+import gruvi.ui.kit.Mosaic
 import gruvi.ui.kit.Pad
 import gruvi.ui.kit.Pill
 import gruvi.ui.kit.Shelf
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
+import gruvi.ui.kit.Tile
 import gruvi.ui.kit.span
 import gruvi.ui.kit.tap
+import gruvi.ui.mix.Less
+import gruvi.ui.mix.because
+import gruvi.ui.mix.sub
+import gruvi.ui.mix.title
 
 @UnstableApi
 @Composable
@@ -55,7 +62,9 @@ fun Home() {
     val lists by remember { g.lib.lists() }.collectAsState(emptyList())
     val artists by remember { g.lib.artists() }.collectAsState(emptyList())
     val albums by remember { g.lib.albums() }.collectAsState(emptyList())
-    val bare = recent?.isEmpty() == true && lists.isEmpty() && artists.isEmpty() && albums.isEmpty()
+    val mixes by remember { g.mixes.mixes() }.collectAsState(emptyList())
+    val hints by remember { g.mixes.hints() }.collectAsState(emptyList())
+    val bare = recent?.isEmpty() == true && lists.isEmpty() && artists.isEmpty() && albums.isEmpty() && hints.isEmpty()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = Pad) {
         item { Bar() }
         item { Quick() }
@@ -68,6 +77,33 @@ fun Home() {
                         icon = Icons.Search,
                         main = true,
                     )
+                }
+            }
+        }
+        if (mixes.isNotEmpty()) {
+            item(key = "made") {
+                Shelf(stringResource(R.string.made), stringResource(R.string.made_sub), Icons.Wave, { nav.go(Key.Taste) }) {
+                    items(mixes, key = { it.id }) { m ->
+                        Tile(title(m), sub(m), { nav.go(Key.Mix(m.id)) }) { Mosaic(m.items.map { it.track.art }, 140.dp) }
+                    }
+                }
+            }
+        }
+        if (hints.isNotEmpty()) {
+            item(key = "hints") {
+                Shelf(stringResource(R.string.hints), null, Icons.User, { nav.go(Key.Taste) }) {
+                    items(hints, key = { it.artist.id!!.v }) { h ->
+                        val a = h.artist
+                        Card(
+                            art = a.art,
+                            title = a.name,
+                            sub = because(h),
+                            onClick = { nav.go(Key.Artist(a.id!!.v, a.name)) },
+                            size = 112.dp,
+                            circle = true,
+                            long = { sheets.open { Less(a) } },
+                        )
+                    }
                 }
             }
         }
@@ -84,14 +120,14 @@ fun Home() {
         }
         if (lists.isNotEmpty()) {
             item(key = "lists") {
-                Shelf(stringResource(R.string.lists), stringResource(R.string.n_lists, lists.size), Icons.Queue, {
+                Shelf(stringResource(R.string.lists), count(R.plurals.lists, lists.size), Icons.Queue, {
                     nav.tab(Key.Library)
                 }) {
                     items(lists, key = { it.id.v }) { p ->
                         Card(
                             p.art,
                             p.name,
-                            stringResource(R.string.n_songs_span, p.size, span(p.ms)),
+                            "${count(R.plurals.songs, p.size)} · ${span(p.ms)}",
                             { nav.go(Key.Playlist(p.id.v, p.name)) },
                         )
                     }
@@ -100,7 +136,7 @@ fun Home() {
         }
         if (artists.isNotEmpty()) {
             item(key = "artists") {
-                Shelf(stringResource(R.string.artists), stringResource(R.string.n_artists, artists.size), Icons.User) {
+                Shelf(stringResource(R.string.artists), count(R.plurals.artists, artists.size), Icons.User) {
                     items(artists, key = { it.id!!.v }) { a ->
                         Card(
                             a.art,
@@ -116,7 +152,7 @@ fun Home() {
         }
         if (albums.isNotEmpty()) {
             item(key = "albums") {
-                Shelf(stringResource(R.string.albums), stringResource(R.string.n_albums, albums.size), Icons.Disc) {
+                Shelf(stringResource(R.string.albums), count(R.plurals.albums, albums.size), Icons.Disc) {
                     items(albums, key = { it.id!!.v }) { a ->
                         Card(
                             a.art,

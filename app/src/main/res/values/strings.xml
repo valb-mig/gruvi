@@ -12,12 +12,6 @@
     <string name="lists">Playlists</string>
     <string name="library">Biblioteca</string>
 
-    <string name="n_songs">%1$d músicas</string>
-    <string name="n_songs_span">%1$d músicas · %2$s</string>
-    <string name="n_lists">%1$d playlists</string>
-    <string name="n_artists">%1$d artistas</string>
-    <string name="n_albums">%1$d álbuns</string>
-    <string name="n_events">%1$d eventos</string>
 
     <string name="home_empty">Tudo começa numa busca</string>
     <string name="home_empty_sub">Procure uma música. A partir da primeira, o gruvi começa a te conhecer.</string>
@@ -107,4 +101,32 @@
     <string name="state_paused">Pausado</string>
     <string name="state_stalled">Travado, sem dados chegando</string>
     <string name="state_dead">Falhou: %1$s</string>
+
+    <string name="and">e</string>
+    <string name="made">Feito pra você</string>
+    <string name="made_sub">Atualiza todo dia às 6h</string>
+    <string name="daily">Daily %1$d</string>
+    <string name="repeat_title">No repeat</string>
+    <string name="repeat_sub">O que você mais ouviu no mês</string>
+    <string name="again_title">Lembra disso?</string>
+    <string name="again_sub">Favoritas que você deixou de ouvir</string>
+    <string name="hints">Você pode gostar de</string>
+    <string name="because">porque você ouve %1$s</string>
+    <string name="less">Menos disso</string>
+    <string name="less_artist">Menos deste artista</string>
+    <string name="taste">Seu gosto</string>
+    <string name="taste_sub">Calculado só com o que você ouve, tudo no celular.</string>
+    <string name="novelty">Conhecido ou descoberta</string>
+    <string name="novelty_sub">Quanto das Dailies vem de artistas novos</string>
+    <string name="familiar">Conhecido</string>
+    <string name="discover">Descoberta</string>
+    <string name="remake">Refazer mixes agora</string>
+    <string name="remaking">Refazendo, aparece no Início em instantes</string>
+    <string name="groups">Seus grupos</string>
+    <string name="groups_sub">Artistas que andam juntos no que você ouve</string>
+    <string name="share">%1$d%% do que você ouve</string>
+    <string name="becomes_daily">vira Daily</string>
+    <string name="your_artists">Seus artistas</string>
+    <string name="taste_empty">Ainda aprendendo</string>
+    <string name="taste_empty_sub">Ouça algumas músicas e o gruvi começa a montar seu perfil.</string>
 </resources>

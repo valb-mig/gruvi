@@ -21,6 +21,7 @@ import gruvi.ui.common.Hero
 import gruvi.ui.common.Plays
 import gruvi.ui.common.Top
 import gruvi.ui.common.TrackLine
+import gruvi.ui.common.count
 import gruvi.ui.common.current
 import gruvi.ui.kit.Empty
 import gruvi.ui.kit.Ghost
@@ -50,7 +51,7 @@ private fun Tracks(
     LazyColumn(Modifier.fillMaxSize(), contentPadding = Pad) {
         item { Top(back = back, trail = { more?.invoke() }) }
         val l = list ?: return@LazyColumn
-        item { Hero(title, stringResource(R.string.n_songs_span, l.size, span(l.sumOf { it.ms ?: 0 }))) }
+        item { Hero(title, "${count(R.plurals.songs, l.size)} · ${span(l.sumOf { it.ms ?: 0 })}") }
         if (l.isEmpty()) {
             item { empty() }
             return@LazyColumn

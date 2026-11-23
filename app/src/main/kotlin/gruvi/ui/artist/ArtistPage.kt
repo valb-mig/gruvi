@@ -38,14 +38,17 @@ import gruvi.ui.common.load
 import gruvi.ui.kit.Action
 import gruvi.ui.kit.Busy
 import gruvi.ui.kit.Card
+import gruvi.ui.kit.Ghost
 import gruvi.ui.kit.Header
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
+import gruvi.ui.kit.LocalSheets
 import gruvi.ui.kit.Pad
 import gruvi.ui.kit.Poster
 import gruvi.ui.kit.Shelf
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
+import gruvi.ui.mix.Less
 import kotlinx.coroutines.launch
 
 @UnstableApi
@@ -76,6 +79,7 @@ private fun Body(p: Artist.Page) {
     val nav = LocalNav.current
     val on = current()
     val id = p.artist.id!!
+    val sheets = LocalSheets.current
     val follows by remember(id) { g.lib.follows(id) }.collectAsState(false)
     val albums = stringResource(R.string.albums)
     val singles = stringResource(R.string.singles)
@@ -88,7 +92,7 @@ private fun Body(p: Artist.Page) {
                         .matchParentSize()
                         .background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Kit.c.bg)),
                 )
-                Top()
+                Top(trail = { Ghost(Icons.More, { sheets.open { Less(p.artist) } }, tint = Kit.c.text) })
                 T(
                     p.artist.name,
                     Modifier

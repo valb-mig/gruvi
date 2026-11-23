@@ -15,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
@@ -30,6 +29,7 @@ import gruvi.ui.common.Plays
 import gruvi.ui.common.Res
 import gruvi.ui.common.Top
 import gruvi.ui.common.TrackLine
+import gruvi.ui.common.count
 import gruvi.ui.common.current
 import gruvi.ui.common.load
 import gruvi.ui.kit.Btn
@@ -102,7 +102,7 @@ private fun Head(p: Album.Page) {
         T(
             listOfNotNull(
                 a.year?.toString(),
-                stringResource(R.string.n_songs, p.tracks.size),
+                count(R.plurals.songs, p.tracks.size),
                 span(p.tracks.sumOf { it.ms ?: 0 }),
             ).joinToString(" · "),
             Modifier.padding(top = Space.xs),

@@ -5,9 +5,11 @@ import androidx.media3.common.util.UnstableApi
 import gruvi.event.Session
 import gruvi.event.Tracker
 import gruvi.infra.Infra
+import gruvi.infra.job.Jobs
 import gruvi.infra.media.Feed
 import gruvi.infra.media.Line
 import gruvi.infra.media.Parts
+import gruvi.mix.Chef
 import gruvi.play.Health
 import gruvi.source.Resolve
 import gruvi.time.Clock
@@ -15,6 +17,8 @@ import gruvi.util.soft
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 
 @UnstableApi
@@ -34,8 +38,18 @@ class Graph(ctx: Context) {
     val bg = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val parts = Parts(catalog, resolve, line, health, tracker, lib, net, settings, ok, clock, bg) { Feed.cache(ctx) }
     val deck = Deck(ctx)
+    val mixes = infra.mixes
+    val chef = Chef(infra.history, infra.links, catalog, mixes, clock) { settings.novelty.value }
 
     init {
         bg.launch { soft { infra.warm() } }
+        Jobs.plan(ctx)
+        bg.launch { if (chef.stale()) Jobs.now(ctx) }
+        bg.launch {
+            deck.now
+                .mapNotNull { it.track?.artists?.firstOrNull { a -> a.id != null } }
+                .distinctUntilChanged()
+                .collect { soft { chef.touch(it) } }
+        }
     }
 }
