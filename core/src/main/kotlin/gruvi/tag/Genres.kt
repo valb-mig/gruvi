@@ -32,16 +32,19 @@ object Genres {
         return out
     }
 
-    fun name(members: List<Artist.Id>, p: Profile, labels: Map<Artist.Id, List<Tag>>): String? {
+    fun name(members: List<Artist.Id>, p: Profile, labels: Map<Artist.Id, List<Tag>>): String? =
+        top(members.associateWith(p::mass), labels)
+
+    fun top(weights: Map<Artist.Id, Double>, labels: Map<Artist.Id, List<Tag>>): String? {
         val score = mutableMapOf<String, Double>()
         val hits = mutableMapOf<String, Int>()
-        members.forEach { a ->
+        weights.forEach { (a, w) ->
             labels[a].orEmpty().forEach { t ->
-                score.merge(t.name, p.mass(a) * t.w / 100, Double::plus)
+                score.merge(t.name, w * t.w / 100, Double::plus)
                 hits.merge(t.name, 1, Int::plus)
             }
         }
-        val need = if (members.size == 1) 1 else 2
+        val need = if (weights.size == 1) 1 else 2
         return score.entries.filter { (hits[it.key] ?: 0) >= need }.maxByOrNull { it.value }?.key
     }
 
