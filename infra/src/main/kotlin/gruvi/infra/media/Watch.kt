@@ -78,7 +78,12 @@ class Watch(
 
     private fun act(id: String, step: Step, f: Fault) {
         when (step) {
-            Step.Refresh, Step.Mint -> {
+            Step.Refresh -> {
+                p.line.drop(id)
+                retry()
+            }
+            Step.Mint -> {
+                p.line.mint(id)
                 p.line.drop(id)
                 retry()
             }

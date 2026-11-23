@@ -18,6 +18,7 @@ import gruvi.infra.kv.Settings
 import gruvi.infra.lyric.Lrclib
 import gruvi.infra.media.Net
 import gruvi.infra.net.Http
+import gruvi.infra.token.Token
 import gruvi.infra.yt.Tube
 import gruvi.lib.Lib
 import gruvi.lyric.Lyrics
@@ -32,7 +33,7 @@ class Infra(ctx: Context, clock: Clock) {
     val kv: Kv = Kv.Prefs(ctx)
     val ok = Http.ok()
     private val http = Http.ktor(ok)
-    private val tube = Tube(http, kv)
+    private val tube = Tube(http, kv, Token(ctx))
     private val db = Db.open(ctx)
     private val dao = db.dao()
     val lib: Lib = Store(dao, clock)

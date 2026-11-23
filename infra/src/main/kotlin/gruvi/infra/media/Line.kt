@@ -30,6 +30,7 @@ class Line(
     private val live = ConcurrentHashMap<String, Live>()
     private val avoid = ConcurrentHashMap<String, MutableSet<String>>()
     private val tried = ConcurrentHashMap<String, MutableSet<String>>()
+    private val hard = ConcurrentHashMap.newKeySet<String>()
     private val cur = MutableStateFlow<String?>(null)
     private val now = MutableStateFlow<Live?>(null)
 
@@ -53,7 +54,7 @@ class Line(
         val t = track(id)
         val src = resolve.of(t)
         tried.getOrPut(id) { ConcurrentHashMap.newKeySet() }.add(src.id.v)
-        val s = real(streams.open(src.id, tier(), avoid[id].orEmpty()), src.ms ?: t.ms)
+        val s = real(streams.open(src.id, tier(), avoid[id].orEmpty(), id in hard), src.ms ?: t.ms)
         val l = Live(t, src, s)
         live[id] = l
         kv.set("key.$id", l.key)
@@ -83,10 +84,15 @@ class Line(
         return true
     }
 
+    fun mint(id: String) {
+        hard += id
+    }
+
     fun reset(id: String) {
         drop(id)
         avoid.remove(id)
         tried.remove(id)
+        hard.remove(id)
     }
 
     private fun real(s: Stream, ms: Long?): Stream {

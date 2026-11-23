@@ -18,10 +18,19 @@ import gruvi.track.Track
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 
-class Audio(private val ex: InnerTubeExtractor) : Streams {
+class Audio(
+    private val plain: InnerTubeExtractor,
+    private val strong: InnerTubeExtractor?,
+) : Streams {
     private val hints = ContentHints().withStreamCapabilities(allowHls = false, allowSabr = false)
 
-    override suspend fun open(id: Track.Id, tier: Tier, avoid: Set<String>): Stream {
+    override suspend fun open(
+        id: Track.Id,
+        tier: Tier,
+        avoid: Set<String>,
+        hard: Boolean,
+    ): Stream {
+        val ex = if (hard) strong ?: plain else plain
         val q =
             when (tier) {
                 Tier.Eco -> AudioQuality.LOW

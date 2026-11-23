@@ -18,15 +18,13 @@ class Tube(
     val inner = InnerTube(http).apply { locale = YouTubeLocale(gl = "BR", hl = "en") }
     private val store = RemotePlayerConfigStore(http, Config(kv))
     val cipher = YouTubeCipherService(http, store)
-    val extractor =
-        InnerTubeExtractor(
-            configParser = YtConfigParserImpl(http, inner, store, cipherService = cipher),
-            cipherService = cipher,
-            innerTube = inner,
-            tokenProvider = token,
-        )
+    private val parser = YtConfigParserImpl(http, inner, store, cipherService = cipher)
+    val extractor = InnerTubeExtractor(configParser = parser, cipherService = cipher, innerTube = inner)
+    private val strong = token?.let {
+        InnerTubeExtractor(configParser = parser, cipherService = cipher, innerTube = inner, tokenProvider = it)
+    }
     val music = Music(inner)
-    val audio = Audio(extractor)
+    val audio = Audio(extractor, strong)
 
     suspend fun warm() {
         val v = kv.get(VISITOR) ?: inner.fetchFreshVisitorData()?.also { kv.set(VISITOR, it) }
