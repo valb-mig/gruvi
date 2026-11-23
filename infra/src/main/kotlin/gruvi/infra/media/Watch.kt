@@ -11,6 +11,7 @@ import gruvi.source.Fault
 import gruvi.track.Track
 import gruvi.util.soft
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -22,16 +23,9 @@ class Watch(
     private val scope: CoroutineScope,
 ) : Player.Listener {
     private var fired = 0L
+    private var ticker: Job? = null
 
-    fun attach() {
-        player.addListener(this)
-        scope.launch {
-            while (isActive) {
-                delay(1_000)
-                tick()
-            }
-        }
-    }
+    fun attach() = player.addListener(this)
 
     override fun onMediaItemTransition(item: MediaItem?, reason: Int) {
         val id = item?.mediaId
@@ -44,7 +38,21 @@ class Watch(
         p.health.on(Signal.Next(Track.Id(id)))
     }
 
-    override fun onPlaybackStateChanged(state: Int) = sync()
+    override fun onPlaybackStateChanged(state: Int) {
+        sync()
+        if (state == Player.STATE_BUFFERING) watch() else ticker?.cancel()
+    }
+
+    private fun watch() {
+        if (ticker?.isActive == true) return
+        ticker =
+            scope.launch {
+                while (isActive) {
+                    delay(1_000)
+                    tick()
+                }
+            }
+    }
 
     override fun onIsPlayingChanged(playing: Boolean) = sync()
 

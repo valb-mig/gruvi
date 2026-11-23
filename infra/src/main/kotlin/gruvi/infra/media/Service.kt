@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Intent
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.TrackSelectionParameters.AudioOffloadPreferences
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
@@ -39,14 +40,25 @@ class Service : MediaLibraryService() {
                     true,
                 ).setHandleAudioBecomingNoisy(true)
                 .setWakeMode(C.WAKE_MODE_NETWORK)
+                .experimentalSetDynamicSchedulingEnabled(true)
                 .setLoadControl(
                     DefaultLoadControl
                         .Builder()
                         .setBufferDurationsMs(30_000, 120_000, 1_500, 3_000)
                         .build(),
                 ).build()
+        player.trackSelectionParameters =
+            player.trackSelectionParameters
+                .buildUpon()
+                .setAudioOffloadPreferences(
+                    AudioOffloadPreferences
+                        .Builder()
+                        .setAudioOffloadMode(AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_ENABLED)
+                        .setIsGaplessSupportRequired(false)
+                        .build(),
+                ).build()
         Watch(player, p, scope).attach()
-        diary = Diary(player, p, scope).also { it.attach() }
+        diary = Diary(player, p).also { it.attach() }
         Endless(player, p, scope).attach()
         session =
             MediaLibrarySession
