@@ -1,6 +1,7 @@
 package gruvi.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -104,6 +105,7 @@ fun Root() {
     val sheets = remember { Sheets() }
     val stack = remember { mutableStateListOf<Key>(Key.Home) }
     val nav = remember { Nav(stack) }
+    val activity = LocalActivity.current
     var full by remember { mutableStateOf(false) }
     val routes =
         entryProvider<Key> {
@@ -126,6 +128,7 @@ fun Root() {
                 .fillMaxSize()
                 .background(Kit.c.bg),
         ) {
+            BackHandler(stack.size == 1) { if (nav.tab != Key.Home) nav.tab(Key.Home) else activity?.moveTaskToBack(true) }
             NavDisplay(backStack = stack, onBack = { nav.back() }, entryProvider = routes)
             Column(
                 Modifier
