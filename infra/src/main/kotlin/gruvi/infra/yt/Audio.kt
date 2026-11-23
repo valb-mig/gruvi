@@ -34,8 +34,7 @@ class Audio(
         val q =
             when (tier) {
                 Tier.Eco -> AudioQuality.LOW
-                Tier.Auto -> AudioQuality.AUTO
-                Tier.Max -> AudioQuality.HIGH
+                Tier.Auto, Tier.Max -> AudioQuality.AUTO
             }
         val s =
             try {

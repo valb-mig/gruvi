@@ -47,7 +47,7 @@ class LiveTest {
     fun streams() =
         runBlocking {
             tube.warm()
-            listOf("Ve8iNZBqqWQ", "kXYiU_JCYtU").forEach { id ->
+            listOf("hzRltUL5M3k", "kXYiU_JCYtU").forEach { id ->
                 listOf(Tier.Max, Tier.Eco).forEach { tier ->
                     val t0 = System.currentTimeMillis()
                     try {
