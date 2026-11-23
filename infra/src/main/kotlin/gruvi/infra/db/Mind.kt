@@ -63,6 +63,12 @@ interface Mind {
     @Insert
     suspend fun putHints(h: List<HintRow>)
 
+    @Query("SELECT id FROM `release` WHERE id IN (:ids)")
+    suspend fun released(ids: List<String>): List<String>
+
+    @Upsert
+    suspend fun release(r: List<ReleaseRow>)
+
     @Transaction
     suspend fun swap(h: List<HintRow>) {
         wipeHints()

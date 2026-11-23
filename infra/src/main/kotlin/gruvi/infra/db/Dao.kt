@@ -1,6 +1,7 @@
 package gruvi.infra.db
 
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
@@ -145,4 +146,32 @@ interface Dao {
 
     @Insert
     suspend fun put(e: EventRow)
+
+    @Query("SELECT * FROM save")
+    fun saves(): Flow<List<SaveRow>>
+
+    @Query("SELECT t.* FROM track t JOIN save s ON s.track = t.id WHERE s.state = 'Done' ORDER BY s.at DESC")
+    fun offline(): Flow<List<TrackRow>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun want(s: List<SaveRow>)
+
+    @Query("UPDATE save SET state = 'Want' WHERE state = 'Fail' AND track IN (:ids)")
+    suspend fun retry(ids: List<String>)
+
+    @Query("SELECT * FROM save WHERE state = 'Want' ORDER BY at LIMIT 1")
+    suspend fun next(): SaveRow?
+
+    @Query("UPDATE save SET state = :state, bytes = :bytes WHERE track = :id")
+    suspend fun mark(id: String, state: String, bytes: Long)
+
+    @Query("DELETE FROM save WHERE track IN (:ids)")
+    suspend fun unsave(ids: List<String>)
+
+    @Transaction
+    suspend fun want(tracks: List<TrackRow>, at: Long) {
+        putAll(tracks)
+        want(tracks.mapIndexed { i, t -> SaveRow(t.id, "Want", at + i) })
+        retry(tracks.map { it.id })
+    }
 }

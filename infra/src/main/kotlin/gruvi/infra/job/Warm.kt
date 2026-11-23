@@ -3,7 +3,6 @@ package gruvi.infra.job
 import android.content.Context
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSpec
-import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.CacheWriter
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
@@ -28,7 +27,7 @@ class Warm(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params
                 .filter { it.kind == Mix.Kind.Daily }
                 .flatMap { it.tracks }
                 .distinctBy { it.id }
-        val src = Feed.source(p.ok, p.line, p.cache).createDataSource() as CacheDataSource
+        val src = Feed.lru(p.ok, p.line, p.cache, p.vault).createDataSource()
         withContext(Dispatchers.IO) {
             for (t in tracks) {
                 if (isStopped) break

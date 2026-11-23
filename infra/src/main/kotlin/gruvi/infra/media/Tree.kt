@@ -63,7 +63,7 @@ class Tree(
         val i = pl.currentMediaItemIndex
         val pos = pl.currentPosition
         p.line.reset(item.mediaId)
-        pl.replaceMediaItem(i, Items.of(t, Items.from(item), ++rev))
+        pl.replaceMediaItem(i, Items.of(t, Items.from(item), ++rev, Items.ref(item)))
         pl.seekTo(i, pos)
         pl.prepare()
         pl.play()
@@ -78,7 +78,7 @@ class Tree(
     private suspend fun fill(i: MediaItem): MediaItem? {
         Items.track(i)?.let {
             p.line.know(it)
-            return Items.of(it, Items.from(i))
+            return Items.of(it, Items.from(i), ref = Items.ref(i))
         }
         val t = soft { p.line.track(i.mediaId) } ?: return null
         return Items.of(t, From.Auto)

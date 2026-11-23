@@ -17,6 +17,7 @@ object Jobs {
     private const val DAILY = "cook"
     private const val NOW = "cook.now"
     private const val WARM = "warm"
+    private const val FETCH = "fetch"
     private val HOUR = LocalTime.of(6, 0)
 
     private val online = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
@@ -44,6 +45,12 @@ object Jobs {
                 .build()
         val req = OneTimeWorkRequestBuilder<Warm>().setConstraints(rules).build()
         WorkManager.getInstance(ctx).enqueueUniqueWork(WARM, ExistingWorkPolicy.REPLACE, req)
+    }
+
+    fun fetch(ctx: Context) {
+        val rules = Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build()
+        val req = OneTimeWorkRequestBuilder<Fetch>().setConstraints(rules).build()
+        WorkManager.getInstance(ctx).enqueueUniqueWork(FETCH, ExistingWorkPolicy.APPEND_OR_REPLACE, req)
     }
 
     private fun wait(): Long {

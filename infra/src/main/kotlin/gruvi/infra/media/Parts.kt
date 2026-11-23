@@ -4,6 +4,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.cache.SimpleCache
 import gruvi.catalog.Catalog
 import gruvi.event.Tracker
+import gruvi.infra.db.Hold
 import gruvi.infra.kv.Settings
 import gruvi.lib.Lib
 import gruvi.play.Health
@@ -25,7 +26,10 @@ class Parts(
     val ok: OkHttpClient,
     val clock: Clock,
     val bg: CoroutineScope,
+    val hold: Hold,
     cache: () -> SimpleCache,
+    vault: () -> SimpleCache,
 ) {
     val cache by lazy(cache)
+    val vault by lazy(vault)
 }

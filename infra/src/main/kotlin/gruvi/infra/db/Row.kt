@@ -112,6 +112,8 @@ data class MixRow(
     val items: String,
     val made: Long,
     val pos: Int,
+    @ColumnInfo(defaultValue = "NULL") val ref: String? = null,
+    @ColumnInfo(defaultValue = "NULL") val name: String? = null,
 )
 
 @Entity(tableName = "hint")
@@ -122,4 +124,18 @@ data class HintRow(
     val because: String,
     val score: Double,
     val pos: Int,
+)
+
+@Entity(tableName = "release")
+data class ReleaseRow(
+    @PrimaryKey val id: String,
+    val at: Long,
+)
+
+@Entity(tableName = "save", indices = [Index("state")])
+data class SaveRow(
+    @PrimaryKey val track: String,
+    val state: String,
+    val at: Long,
+    val bytes: Long = 0,
 )

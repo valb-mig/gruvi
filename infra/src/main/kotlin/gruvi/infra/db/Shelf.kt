@@ -16,7 +16,7 @@ class Shelf(private val mind: Mind) : Mixes {
         mind.mixes().map { rows ->
             rows.mapNotNull { r ->
                 val kind = runCatching { Mix.Kind.valueOf(r.kind) }.getOrNull() ?: return@mapNotNull null
-                Mix(r.id, kind, artists(r.seeds), items(r.items), r.made)
+                Mix(r.id, kind, artists(r.seeds), items(r.items), r.made, r.ref, r.name)
             }
         }
 
@@ -26,7 +26,12 @@ class Shelf(private val mind: Mind) : Mixes {
         }
 
     override suspend fun save(mixes: List<Mix>, hints: List<Hint>) =
-        mind.save(mixes.mapIndexed { i, m -> MixRow(m.id, m.kind.name, m.seeds.json(), m.items.items(), m.made, i) }, rows(hints))
+        mind.save(
+            mixes.mapIndexed { i, m ->
+                MixRow(m.id, m.kind.name, m.seeds.json(), m.items.items(), m.made, i, m.ref, m.name)
+            },
+            rows(hints),
+        )
 
     override suspend fun hints(hints: List<Hint>) = mind.swap(rows(hints))
 

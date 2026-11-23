@@ -28,7 +28,7 @@ class Service : MediaLibraryService() {
                 .Builder(this)
                 .setMediaSourceFactory(
                     DefaultMediaSourceFactory(
-                        Feed.source(p.ok, p.line, p.cache),
+                        Feed.source(p.ok, p.line, p.cache, p.vault),
                     ).setLoadErrorHandlingPolicy(Feed.policy),
                 ).setAudioAttributes(
                     AudioAttributes

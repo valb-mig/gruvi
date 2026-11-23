@@ -15,15 +15,15 @@ object Items {
 
     fun uri(id: String, rev: Int = 0): Uri = Uri.parse("$SCHEME://t/$id" + if (rev > 0) "?r=$rev" else "")
 
-    fun of(t: Track, from: From, rev: Int = 0): MediaItem =
+    fun of(t: Track, from: From, rev: Int = 0, ref: String? = null): MediaItem =
         MediaItem
             .Builder()
             .setMediaId(t.id.v)
             .setUri(uri(t.id.v, rev))
-            .setMediaMetadata(meta(t, from))
+            .setMediaMetadata(meta(t, from, ref))
             .build()
 
-    fun meta(t: Track, from: From): MediaMetadata =
+    fun meta(t: Track, from: From, ref: String? = null): MediaMetadata =
         MediaMetadata
             .Builder()
             .setTitle(t.title)
@@ -37,6 +37,7 @@ object Items {
                 Bundle().apply {
                     putString(TRACK, t.json())
                     putString(FROM, from.name)
+                    ref?.let { putString(REF, it) }
                 },
             ).build()
 
@@ -59,8 +60,11 @@ object Items {
     fun from(i: MediaItem?): From =
         i?.mediaMetadata?.extras?.getString(FROM)?.let { runCatching { From.valueOf(it) }.getOrNull() } ?: From.Other
 
+    fun ref(i: MediaItem?): String? = i?.mediaMetadata?.extras?.getString(REF)
+
     fun id(u: Uri): String? = u.takeIf { it.scheme == SCHEME }?.lastPathSegment
 
     private const val TRACK = "gruvi.track"
     private const val FROM = "gruvi.from"
+    private const val REF = "gruvi.ref"
 }
