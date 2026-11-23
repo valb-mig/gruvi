@@ -21,6 +21,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.util.UnstableApi
 import gruvi.app.Deck
 import gruvi.app.R
@@ -44,8 +47,10 @@ import gruvi.ui.kit.T
 import gruvi.ui.kit.clock
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 @UnstableApi
 @Composable
@@ -62,13 +67,19 @@ fun current(): String? {
 
 @UnstableApi
 @Composable
-fun position(deck: Deck, every: Long = 500): State<Long> =
-    produceState(deck.pos(), deck) {
-        while (true) {
-            value = deck.pos()
-            delay(every)
+fun position(deck: Deck, every: Long = 500): State<Long> {
+    val life = LocalLifecycleOwner.current.lifecycle
+    return produceState(deck.pos(), deck, life) {
+        life.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                value = deck.pos()
+                if (deck.now.value.playing) delay(every) else withTimeoutOrNull(IDLE) { deck.now.first { it.playing } }
+            }
         }
     }
+}
+
+private const val IDLE = 2_000L
 
 @UnstableApi
 @Composable
