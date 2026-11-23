@@ -23,7 +23,7 @@ data class Ctx(
 ) {
     enum class Out { Speaker, Wired, Bluetooth, Other }
 
-    enum class From { Search, Artist, Album, Playlist, Likes, Radio, Recent, Home, Auto, Other }
+    enum class From { Search, Artist, Album, Playlist, Likes, Radio, Recent, Home, Auto, Mix, Smart, Saved, Other }
 }
 
 interface Log {

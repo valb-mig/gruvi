@@ -10,7 +10,6 @@ object Picks {
     private const val GONE = 60 * Profile.DAY
     private const val LOVED = 5
     private const val SIZE = 30
-    private const val HINTS = 12
     private const val BASE = 30
 
     fun repeat(events: List<Event>, p: Profile): Mix? {
@@ -43,7 +42,12 @@ object Picks {
         return items.takeIf { it.size >= 5 }?.let { Mix("again", Mix.Kind.Again, emptyList(), it, p.at) }
     }
 
-    fun hints(p: Profile, g: Graph, who: Map<Artist.Id, Artist>): List<Hint> {
+    fun hints(
+        p: Profile,
+        g: Graph,
+        who: Map<Artist.Id, Artist>,
+        n: Int = 12,
+    ): List<Hint> {
         val score = mutableMapOf<Artist.Id, Double>()
         val parts = mutableMapOf<Artist.Id, MutableMap<Artist.Id, Double>>()
         p.top(BASE).forEach { a ->
@@ -61,6 +65,6 @@ object Picks {
                 val because =
                     parts[c].orEmpty().entries.sortedByDescending { it.value }.take(2).mapNotNull { p.who[it.key] }
                 Hint(artist, because, s)
-            }.take(HINTS)
+            }.take(n)
     }
 }

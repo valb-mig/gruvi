@@ -88,5 +88,5 @@ object Blend {
 
     private fun main(t: Track) = t.artists.firstOrNull()?.id
 
-    private fun key(t: Track) = bare(t.title).lowercase() + "|" + t.artists.firstOrNull()?.name?.lowercase()
+    fun key(t: Track) = bare(t.title).lowercase() + "|" + t.artists.firstOrNull()?.name?.lowercase()
 }

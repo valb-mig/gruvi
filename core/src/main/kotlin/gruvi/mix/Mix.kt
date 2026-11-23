@@ -10,8 +10,10 @@ data class Mix(
     val seeds: List<Artist>,
     val items: List<Item>,
     val made: Long,
+    val ref: String? = null,
+    val name: String? = null,
 ) {
-    enum class Kind { Daily, Repeat, Again }
+    enum class Kind { Daily, Weekly, Fresh, Based, Repeat, Again }
 
     val tracks: List<Track> get() = items.map { it.track }
 }
@@ -34,4 +36,10 @@ interface Mixes {
     suspend fun hints(hints: List<Hint>)
 
     suspend fun made(): Long?
+}
+
+interface Drops {
+    suspend fun seen(ids: Collection<String>): Set<String>
+
+    suspend fun mark(ids: Collection<String>, at: Long)
 }
