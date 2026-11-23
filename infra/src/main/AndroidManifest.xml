@@ -18,5 +18,10 @@
                 <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
         </service>
+
+        <service
+            android:name="gruvi.infra.token.Den"
+            android:exported="false"
+            android:process=":token" />
     </application>
 </manifest>
