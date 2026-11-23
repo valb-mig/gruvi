@@ -1,5 +1,6 @@
 package gruvi.infra.codec
 
+import gruvi.mix.Item
 import gruvi.track.Album
 import gruvi.track.Art
 import gruvi.track.Artist
@@ -20,19 +21,20 @@ private fun obj(vararg pairs: Pair<String, JsonElement?>) = JsonObject(pairs.map
 
 private fun JsonObject.s(k: String) = this[k]?.jsonPrimitive?.contentOrNull
 
-private fun List<Artist>.tree() = JsonArray(map { obj("n" to JsonPrimitive(it.name), "i" to it.id?.let { i -> JsonPrimitive(i.v) }) })
+private fun Artist.tree() =
+    obj(
+        "n" to JsonPrimitive(name),
+        "i" to id?.let { JsonPrimitive(it.v) },
+        "art" to art?.let { JsonPrimitive(it.url) },
+    )
 
-private fun JsonElement.artists() =
-    jsonArray.map { e ->
-        val o = e.jsonObject
-        Artist(o.s("i")?.let(Artist::Id), o.s("n").orEmpty())
-    }
+private fun JsonObject.artist() = Artist(s("i")?.let(Artist::Id), s("n").orEmpty(), s("art")?.let(::Art))
 
-fun List<Artist>.json(): String = tree().toString()
+private fun List<Artist>.tree() = JsonArray(map { it.tree() })
 
-fun artists(json: String): List<Artist> = runCatching { Json.parseToJsonElement(json).artists() }.getOrDefault(emptyList())
+private fun JsonElement.artists() = jsonArray.map { it.jsonObject.artist() }
 
-fun Track.json(): String =
+private fun Track.tree() =
     obj(
         "i" to JsonPrimitive(id.v),
         "t" to JsonPrimitive(title),
@@ -43,19 +45,34 @@ fun Track.json(): String =
         "art" to art?.url?.let(::JsonPrimitive),
         "k" to JsonPrimitive(kind.name),
         "x" to JsonPrimitive(explicit),
-    ).toString()
+    )
 
-fun track(json: String): Track? =
-    runCatching {
-        val o = Json.parseToJsonElement(json).jsonObject
-        Track(
-            id = Track.Id(o.s("i")!!),
-            title = o.s("t").orEmpty(),
-            artists = o["a"]?.artists().orEmpty(),
-            album = o.s("bt")?.let { Album(o.s("bi")?.let(Album::Id), it) },
-            ms = o["ms"]?.jsonPrimitive?.longOrNull,
-            art = o.s("art")?.let(::Art),
-            kind = runCatching { Track.Kind.valueOf(o.s("k")!!) }.getOrDefault(Track.Kind.Other),
-            explicit = o["x"]?.jsonPrimitive?.booleanOrNull ?: false,
-        )
-    }.getOrNull()
+private fun JsonObject.track() =
+    Track(
+        id = Track.Id(s("i")!!),
+        title = s("t").orEmpty(),
+        artists = this["a"]?.artists().orEmpty(),
+        album = s("bt")?.let { Album(s("bi")?.let(Album::Id), it) },
+        ms = this["ms"]?.jsonPrimitive?.longOrNull,
+        art = s("art")?.let(::Art),
+        kind = runCatching { Track.Kind.valueOf(s("k")!!) }.getOrDefault(Track.Kind.Other),
+        explicit = this["x"]?.jsonPrimitive?.booleanOrNull ?: false,
+    )
+
+private inline fun <T> read(json: String, fallback: T, block: (JsonElement) -> T): T =
+    runCatching { block(Json.parseToJsonElement(json)) }.getOrDefault(fallback)
+
+fun List<Artist>.json(): String = tree().toString()
+
+fun artists(json: String): List<Artist> = read(json, emptyList()) { it.artists() }
+
+fun Track.json(): String = tree().toString()
+
+fun track(json: String): Track? = read(json, null) { it.jsonObject.track() }
+
+fun List<Item>.items(): String = JsonArray(map { obj("t" to it.track.tree(), "w" to it.why?.tree()) }).toString()
+
+fun items(json: String): List<Item> =
+    read(json, emptyList()) { e ->
+        e.jsonArray.map { o -> Item(o.jsonObject.getValue("t").jsonObject.track(), o.jsonObject["w"]?.jsonObject?.artist()) }
+    }

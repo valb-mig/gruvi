@@ -48,6 +48,7 @@ dependencies {
     ksp(libs.room.compiler)
     implementation(libs.webkit)
     implementation(libs.lifecycle.service)
+    implementation(libs.work)
     testImplementation(libs.junit4)
     testImplementation(libs.coroutines.test)
 }

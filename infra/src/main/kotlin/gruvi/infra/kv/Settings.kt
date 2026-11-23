@@ -10,8 +10,17 @@ class Settings(private val kv: Kv) {
 
     val tier: StateFlow<Tier> = t.asStateFlow()
 
+    private val n = MutableStateFlow(kv.get("novelty")?.toDoubleOrNull() ?: 0.4)
+
+    val novelty: StateFlow<Double> = n.asStateFlow()
+
     fun tier(v: Tier) {
         t.value = v
         kv.set("tier", v.name)
+    }
+
+    fun novelty(v: Double) {
+        n.value = v.coerceIn(0.0, 1.0)
+        kv.set("novelty", n.value.toString())
     }
 }

@@ -1,5 +1,6 @@
 package gruvi.infra.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -77,6 +78,7 @@ data class EventRow(
     val track: String?,
     val ms: Long,
     val query: String?,
+    @ColumnInfo(defaultValue = "NULL") val artist: String? = null,
 )
 
 data class ListInfo(
@@ -85,4 +87,39 @@ data class ListInfo(
     val n: Int,
     val ms: Long,
     val art: String?,
+)
+
+@Entity(tableName = "edge", primaryKeys = ["a", "b"], indices = [Index("b")])
+data class EdgeRow(
+    val a: String,
+    val b: String,
+    val w: Double,
+    val name: String,
+    val art: String?,
+)
+
+@Entity(tableName = "seen")
+data class SeenRow(
+    @PrimaryKey val artist: String,
+    val at: Long,
+)
+
+@Entity(tableName = "mix")
+data class MixRow(
+    @PrimaryKey val id: String,
+    val kind: String,
+    val seeds: String,
+    val items: String,
+    val made: Long,
+    val pos: Int,
+)
+
+@Entity(tableName = "hint")
+data class HintRow(
+    @PrimaryKey val artist: String,
+    val name: String,
+    val art: String?,
+    val because: String,
+    val score: Double,
+    val pos: Int,
 )

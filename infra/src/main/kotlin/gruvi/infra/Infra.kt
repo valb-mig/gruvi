@@ -3,10 +3,14 @@ package gruvi.infra
 import android.content.Context
 import gruvi.catalog.Catalog
 import gruvi.event.Log
+import gruvi.graph.Links
 import gruvi.infra.db.Db
 import gruvi.infra.db.Journal
+import gruvi.infra.db.Past
 import gruvi.infra.db.Pinned
+import gruvi.infra.db.Shelf
 import gruvi.infra.db.Store
+import gruvi.infra.db.Ties
 import gruvi.infra.kv.Kv
 import gruvi.infra.kv.Settings
 import gruvi.infra.lyric.Lrclib
@@ -15,8 +19,10 @@ import gruvi.infra.net.Http
 import gruvi.infra.yt.Tube
 import gruvi.lib.Lib
 import gruvi.lyric.Lyrics
+import gruvi.mix.Mixes
 import gruvi.source.Pins
 import gruvi.source.Streams
+import gruvi.taste.History
 import gruvi.time.Clock
 
 class Infra(ctx: Context, clock: Clock) {
@@ -24,13 +30,17 @@ class Infra(ctx: Context, clock: Clock) {
     val ok = Http.ok()
     private val http = Http.ktor(ok)
     private val tube = Tube(http, kv)
-    private val dao = Db.open(ctx).dao()
+    private val db = Db.open(ctx)
+    private val dao = db.dao()
     val lib: Lib = Store(dao, clock)
     val catalog: Catalog = tube.music
     val streams: Streams = tube.audio
     val pins: Pins = Pinned(dao)
     val log: Log = Journal(dao)
     val lyrics: Lyrics = Lrclib(http)
+    val history: History = Past(db.mind())
+    val links: Links = Ties(db.mind())
+    val mixes: Mixes = Shelf(db.mind())
     val settings = Settings(kv)
     val net = Net(ctx)
 

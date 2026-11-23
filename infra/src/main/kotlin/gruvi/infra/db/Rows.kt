@@ -48,4 +48,5 @@ internal fun Event.row() =
         track = track?.id?.v,
         ms = ms,
         query = query,
+        artist = artist?.v,
     )

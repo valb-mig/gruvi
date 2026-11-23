@@ -29,8 +29,3 @@ class Parts(
 ) {
     val cache by lazy(cache)
 }
-
-@UnstableApi
-interface Host {
-    val parts: Parts
-}
