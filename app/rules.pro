@@ -1,0 +1,3 @@
+-dontwarn org.slf4j.**
+-keep class com.metrolist.innertubex.** { *; }
+-keep class com.metrolist.quackjs.** { *; }
