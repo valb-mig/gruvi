@@ -1,0 +1,37 @@
+package gruvi.mix
+
+import gruvi.track.Artist
+import gruvi.track.Track
+import kotlinx.coroutines.flow.Flow
+
+data class Mix(
+    val id: String,
+    val kind: Kind,
+    val seeds: List<Artist>,
+    val items: List<Item>,
+    val made: Long,
+) {
+    enum class Kind { Daily, Repeat, Again }
+
+    val tracks: List<Track> get() = items.map { it.track }
+}
+
+data class Item(val track: Track, val why: Artist? = null)
+
+data class Hint(
+    val artist: Artist,
+    val because: List<Artist>,
+    val score: Double,
+)
+
+interface Mixes {
+    fun mixes(): Flow<List<Mix>>
+
+    fun hints(): Flow<List<Hint>>
+
+    suspend fun save(mixes: List<Mix>, hints: List<Hint>)
+
+    suspend fun hints(hints: List<Hint>)
+
+    suspend fun made(): Long?
+}
