@@ -28,7 +28,7 @@ Use JDK 17 for Gradle (`JAVA_HOME=/usr/lib/jvm/java-17-openjdk`). Gradle is capp
 
 ## Release
 
-Version lives in `version=` in `gradle.properties` (`versionCode` = major*10000 + minor*100 + patch). Pushing to the `release` branch runs `.github/workflows/release.yml`, which signs with the `ANDROID_*` secrets (env `GRUVI_KEYSTORE*` locally) and publishes `gruvi.apk`. Bump the version before pushing to `release`.
+Version lives in `version=` in `gradle.properties` (`versionCode` = major*10000 + minor*100 + patch). Pushing to the `release` branch runs `.github/workflows/release.yml`, which signs with the `ANDROID_*` secrets (locally from the gitignored `keystore.properties`, a copy lives in `~/.config/gruvi/`) and publishes `gruvi.apk`. Bump the version before pushing to `release`.
 
 ## Device
 

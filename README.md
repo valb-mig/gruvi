@@ -110,7 +110,7 @@ Se a versão já foi publicada, o workflow para e avisa. A assinatura usa quatro
 | `ANDROID_KEY_PASSWORD` | senha da chave |
 | `LASTFM_KEY` | opcional: a chave do Last.fm |
 
-Guarde o keystore fora do repositório: sem ele, um APK novo não instala por cima do antigo. Localmente, sem `GRUVI_KEYSTORE`, o `assembleRelease` assina com a chave de debug.
+Guarde o keystore fora do repositório: sem ele, um APK novo não instala por cima do antigo. Localmente, o `assembleRelease` assina com a mesma chave se existir um `keystore.properties` na raiz (fora do git) com `store`, `storePassword`, `alias` e `keyPassword`; sem ele, assina com a chave de debug.
 
 ## Créditos
 

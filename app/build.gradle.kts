@@ -8,7 +8,8 @@ plugins {
 val local = Properties().apply { rootProject.file("local.properties").takeIf { it.exists() }?.reader()?.use(::load) }
 val semver = version.toString()
 val code = semver.split(".").map(String::toInt).let { (a, b, c) -> a * 10000 + b * 100 + c }
-val keystore: String? = System.getenv("GRUVI_KEYSTORE")
+val keys = Properties().apply { rootProject.file("keystore.properties").takeIf { it.exists() }?.reader()?.use(::load) }
+val keystore: String? = System.getenv("GRUVI_KEYSTORE") ?: keys.getProperty("store")
 val lastfm = System.getenv("LASTFM_KEY") ?: local.getProperty("lastfm.key").orEmpty()
 
 android {
@@ -28,9 +29,9 @@ android {
         create("release") {
             if (keystore != null) {
                 storeFile = file(keystore)
-                storePassword = System.getenv("GRUVI_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("GRUVI_KEY_ALIAS")
-                keyPassword = System.getenv("GRUVI_KEY_PASSWORD")
+                storePassword = System.getenv("GRUVI_KEYSTORE_PASSWORD") ?: keys.getProperty("storePassword")
+                keyAlias = System.getenv("GRUVI_KEY_ALIAS") ?: keys.getProperty("alias")
+                keyPassword = System.getenv("GRUVI_KEY_PASSWORD") ?: keys.getProperty("keyPassword")
             }
         }
     }
