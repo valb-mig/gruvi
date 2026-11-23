@@ -1,5 +1,6 @@
 package gruvi.event
 
+import gruvi.track.Artist
 import gruvi.track.Track
 
 data class Event(
@@ -10,8 +11,9 @@ data class Event(
     val track: Track? = null,
     val ms: Long = 0,
     val query: String? = null,
+    val artist: Artist.Id? = null,
 ) {
-    enum class Kind { Start, Full, Part, Skip, Repeat, Like, Unlike, Search, Pick, Pin }
+    enum class Kind { Start, Full, Part, Skip, Repeat, Like, Unlike, Search, Pick, Pin, Less }
 }
 
 data class Ctx(

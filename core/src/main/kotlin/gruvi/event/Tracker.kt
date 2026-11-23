@@ -3,6 +3,7 @@ package gruvi.event
 import gruvi.event.Ctx.From
 import gruvi.event.Event.Kind
 import gruvi.time.Clock
+import gruvi.track.Artist
 import gruvi.track.Track
 
 class Tracker(
@@ -26,14 +27,19 @@ class Tracker(
 
     suspend fun pin(t: Track) = put(Kind.Pin, From.Other, t)
 
+    suspend fun less(t: Track) = put(Kind.Less, From.Other, t)
+
+    suspend fun less(a: Artist) = a.id?.let { put(Kind.Less, From.Other, artist = it) }
+
     private suspend fun put(
         kind: Kind,
         from: From,
         t: Track? = null,
         ms: Long = 0,
         query: String? = null,
+        artist: Artist.Id? = null,
     ) {
         val at = clock.now()
-        log.put(Event(kind, at, clock.off(at), Ctx(session.id(), route.out(), from), t, ms, query))
+        log.put(Event(kind, at, clock.off(at), Ctx(session.id(), route.out(), from), t, ms, query, artist))
     }
 }
