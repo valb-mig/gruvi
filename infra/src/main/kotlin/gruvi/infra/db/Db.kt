@@ -11,9 +11,10 @@ import androidx.room.RoomDatabase
         TrackRow::class, ArtistRow::class, AlbumRow::class, ListRow::class,
         EntryRow::class, LikeRow::class, PinRow::class, EventRow::class,
         EdgeRow::class, SeenRow::class, MixRow::class, HintRow::class, ReleaseRow::class, SaveRow::class,
+        TagRow::class, TaggedRow::class, GenreRow::class,
     ],
-    version = 3,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    version = 4,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
 )
 abstract class Db : RoomDatabase() {
     abstract fun dao(): Dao

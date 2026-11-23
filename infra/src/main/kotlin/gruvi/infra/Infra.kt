@@ -7,6 +7,7 @@ import gruvi.graph.Links
 import gruvi.infra.db.Db
 import gruvi.infra.db.Hold
 import gruvi.infra.db.Journal
+import gruvi.infra.db.Marks
 import gruvi.infra.db.Past
 import gruvi.infra.db.Pinned
 import gruvi.infra.db.Released
@@ -18,6 +19,7 @@ import gruvi.infra.kv.Settings
 import gruvi.infra.lyric.Lrclib
 import gruvi.infra.media.Net
 import gruvi.infra.net.Http
+import gruvi.infra.tag.Lastfm
 import gruvi.infra.token.Token
 import gruvi.infra.yt.Tube
 import gruvi.lib.Lib
@@ -26,10 +28,16 @@ import gruvi.mix.Drops
 import gruvi.mix.Mixes
 import gruvi.source.Pins
 import gruvi.source.Streams
+import gruvi.tag.Labels
+import gruvi.tag.Tags
 import gruvi.taste.History
 import gruvi.time.Clock
 
-class Infra(ctx: Context, clock: Clock) {
+class Infra(
+    ctx: Context,
+    clock: Clock,
+    lastfm: String,
+) {
     val kv: Kv = Kv.Prefs(ctx)
     val ok = Http.ok()
     private val http = Http.ktor(ok)
@@ -47,6 +55,8 @@ class Infra(ctx: Context, clock: Clock) {
     val mixes: Mixes = Shelf(db.mind())
     val drops: Drops = Released(db.mind())
     val hold = Hold(dao, clock)
+    val labels: Labels = Marks(db.mind())
+    val tags: Tags? = lastfm.takeIf { it.isNotBlank() }?.let { Lastfm(http, it) }
     val settings = Settings(kv)
     val net = Net(ctx)
 

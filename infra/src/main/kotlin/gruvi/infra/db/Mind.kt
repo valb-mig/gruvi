@@ -63,6 +63,9 @@ interface Mind {
     @Insert
     suspend fun putHints(h: List<HintRow>)
 
+    @Upsert
+    suspend fun putMix(m: MixRow)
+
     @Query("SELECT id FROM `release` WHERE id IN (:ids)")
     suspend fun released(ids: List<String>): List<String>
 
@@ -75,10 +78,43 @@ interface Mind {
         putHints(h)
     }
 
+    @Query("SELECT * FROM genre ORDER BY pos")
+    fun genres(): Flow<List<GenreRow>>
+
+    @Query("DELETE FROM genre")
+    suspend fun wipeGenres()
+
+    @Insert
+    suspend fun putGenres(g: List<GenreRow>)
+
     @Transaction
-    suspend fun save(m: List<MixRow>, h: List<HintRow>) {
+    suspend fun save(m: List<MixRow>, h: List<HintRow>, g: List<GenreRow>) {
         wipeMixes()
         putMixes(m)
         swap(h)
+        wipeGenres()
+        putGenres(g)
+    }
+
+    @Query("SELECT * FROM tag")
+    suspend fun tags(): List<TagRow>
+
+    @Query("SELECT at FROM tagged WHERE artist = :a")
+    suspend fun tagged(a: String): Long?
+
+    @Query("DELETE FROM tag WHERE artist = :a")
+    suspend fun untag(a: String)
+
+    @Insert
+    suspend fun putTags(t: List<TagRow>)
+
+    @Upsert
+    suspend fun mark(t: TaggedRow)
+
+    @Transaction
+    suspend fun tag(a: String, rows: List<TagRow>, at: Long) {
+        untag(a)
+        putTags(rows)
+        mark(TaggedRow(a, at))
     }
 }

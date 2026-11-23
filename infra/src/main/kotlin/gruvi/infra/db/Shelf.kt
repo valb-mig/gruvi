@@ -6,6 +6,7 @@ import gruvi.infra.codec.json
 import gruvi.mix.Hint
 import gruvi.mix.Mix
 import gruvi.mix.Mixes
+import gruvi.tag.Genre
 import gruvi.track.Art
 import gruvi.track.Artist
 import kotlinx.coroutines.flow.Flow
@@ -25,15 +26,23 @@ class Shelf(private val mind: Mind) : Mixes {
             rows.map { Hint(Artist(Artist.Id(it.artist), it.name, it.art?.let(::Art)), artists(it.because), it.score) }
         }
 
-    override suspend fun save(mixes: List<Mix>, hints: List<Hint>) =
+    override fun genres(): Flow<List<Genre>> =
+        mind.genres().map { rows ->
+            rows.mapNotNull { r ->
+                artists(r.gate).firstOrNull()?.let { Genre(r.name, it, r.near?.let(::artists)?.firstOrNull(), r.score) }
+            }
+        }
+
+    override suspend fun save(mixes: List<Mix>, hints: List<Hint>, genres: List<Genre>) =
         mind.save(
-            mixes.mapIndexed { i, m ->
-                MixRow(m.id, m.kind.name, m.seeds.json(), m.items.items(), m.made, i, m.ref, m.name)
-            },
+            mixes.mapIndexed { i, m -> MixRow(m.id, m.kind.name, m.seeds.json(), m.items.items(), m.made, i, m.ref, m.name) },
             rows(hints),
+            genres.mapIndexed { i, g -> GenreRow(g.name, listOf(g.gate).json(), g.near?.let { listOf(it).json() }, g.score, i) },
         )
 
     override suspend fun hints(hints: List<Hint>) = mind.swap(rows(hints))
+
+    override suspend fun put(m: Mix) = mind.putMix(MixRow(m.id, m.kind.name, m.seeds.json(), m.items.items(), m.made, -1, m.ref, m.name))
 
     override suspend fun made(): Long? = mind.made()
 

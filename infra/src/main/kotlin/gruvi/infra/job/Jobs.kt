@@ -18,6 +18,8 @@ object Jobs {
     private const val NOW = "cook.now"
     private const val WARM = "warm"
     private const val FETCH = "fetch"
+    private const val TICK = "tick"
+    private const val TICK_NOW = "tick.now"
     private val HOUR = LocalTime.of(6, 0)
 
     private val online = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
@@ -29,9 +31,16 @@ object Jobs {
                 .setConstraints(online)
                 .build()
         WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(DAILY, ExistingPeriodicWorkPolicy.KEEP, req)
+        val tick = PeriodicWorkRequestBuilder<Tick>(4, TimeUnit.HOURS).setConstraints(online).build()
+        WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(TICK, ExistingPeriodicWorkPolicy.KEEP, tick)
     }
 
-    fun now(ctx: Context) {
+    fun tick(ctx: Context) {
+        val req = OneTimeWorkRequestBuilder<Tick>().setConstraints(online).build()
+        WorkManager.getInstance(ctx).enqueueUniqueWork(TICK_NOW, ExistingWorkPolicy.KEEP, req)
+    }
+
+    fun soon(ctx: Context) {
         val req = OneTimeWorkRequestBuilder<Cook>().setConstraints(online).build()
         WorkManager.getInstance(ctx).enqueueUniqueWork(NOW, ExistingWorkPolicy.KEEP, req)
     }

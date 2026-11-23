@@ -139,3 +139,25 @@ data class SaveRow(
     val at: Long,
     val bytes: Long = 0,
 )
+
+@Entity(tableName = "tag", primaryKeys = ["artist", "name"])
+data class TagRow(
+    val artist: String,
+    val name: String,
+    val w: Double,
+)
+
+@Entity(tableName = "tagged")
+data class TaggedRow(
+    @PrimaryKey val artist: String,
+    val at: Long,
+)
+
+@Entity(tableName = "genre")
+data class GenreRow(
+    @PrimaryKey val name: String,
+    val gate: String,
+    val near: String?,
+    val score: Double,
+    val pos: Int,
+)
