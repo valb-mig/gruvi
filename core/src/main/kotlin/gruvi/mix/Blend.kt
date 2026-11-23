@@ -25,13 +25,17 @@ object Blend {
         return Triple(fam, near, (n - fam - near).coerceAtLeast(0))
     }
 
-    fun ok(t: Track, p: Profile): Boolean {
+    fun ok(
+        t: Track,
+        p: Profile,
+        quiet: Long = QUIET,
+    ): Boolean {
         val main = t.artists.firstOrNull()?.id
         return t.kind in playable &&
             t.id !in p.hidden &&
             (main == null || main !in p.banned) &&
             (p.skips[t.id] ?: 0) < SKIPS &&
-            (p.heard[t.id]?.let { p.at - it > QUIET } ?: true)
+            (p.heard[t.id]?.let { p.at - it > quiet } ?: true)
     }
 
     fun daily(

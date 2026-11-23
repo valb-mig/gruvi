@@ -1,5 +1,6 @@
 package gruvi.mix
 
+import gruvi.tag.Genre
 import gruvi.track.Artist
 import gruvi.track.Track
 import kotlinx.coroutines.flow.Flow
@@ -13,7 +14,7 @@ data class Mix(
     val ref: String? = null,
     val name: String? = null,
 ) {
-    enum class Kind { Daily, Weekly, Fresh, Based, Repeat, Again }
+    enum class Kind { Now, Daily, Weekly, Fresh, Based, Repeat, Again }
 
     val tracks: List<Track> get() = items.map { it.track }
 }
@@ -31,9 +32,13 @@ interface Mixes {
 
     fun hints(): Flow<List<Hint>>
 
-    suspend fun save(mixes: List<Mix>, hints: List<Hint>)
+    fun genres(): Flow<List<Genre>>
+
+    suspend fun save(mixes: List<Mix>, hints: List<Hint>, genres: List<Genre>)
 
     suspend fun hints(hints: List<Hint>)
+
+    suspend fun put(m: Mix)
 
     suspend fun made(): Long?
 }

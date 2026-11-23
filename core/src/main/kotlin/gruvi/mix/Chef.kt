@@ -8,7 +8,11 @@ import gruvi.graph.Group
 import gruvi.graph.Groups
 import gruvi.graph.Links
 import gruvi.lib.Lib
+import gruvi.tag.Genres
+import gruvi.tag.Labels
+import gruvi.tag.Tags
 import gruvi.taste.History
+import gruvi.taste.Moment
 import gruvi.taste.Profile
 import gruvi.time.Clock
 import gruvi.time.Week
@@ -28,6 +32,8 @@ class Chef(
     private val store: Mixes,
     private val lib: Lib,
     private val drops: Drops,
+    private val labels: Labels,
+    private val tags: Tags?,
     private val clock: Clock,
     private val novelty: () -> Double,
 ) {
@@ -35,7 +41,7 @@ class Chef(
         val groups: List<Cluster>,
         val artists: List<Row>,
     ) {
-        data class Cluster(val artists: List<Artist>, val share: Double, val daily: Boolean)
+        data class Cluster(val artists: List<Artist>, val share: Double, val daily: Boolean, val genre: String?)
 
         data class Row(val artist: Artist, val phase: Double, val now: Double, val anchored: Boolean)
     }
@@ -60,18 +66,31 @@ class Chef(
         val prev = store.mixes().first()
         val pages = Pages(catalog)
         val groups = Groups.daily(Groups.of(s.p, s.g))
+        val hints = hints(s, WIDE)
+        label(s.p.who + hints.mapNotNull { h -> h.artist.id?.let { it to h.artist } }, s.p.top(TAGS) + hints.mapNotNull { it.artist.id })
+        val lab = labels.all()
         val dailies =
             groups.mapIndexedNotNull { i, gr ->
                 val items = Blend.daily(gr, s.p, s.g, pool(gr, s, pages), novelty(), seed(at, i))
                 items.takeIf { it.size >= MIN }?.let {
-                    Mix("daily$i", Mix.Kind.Daily, gr.members.take(3).mapNotNull(s.p.who::get), it, at)
+                    val name = Genres.name(gr.members, s.p, lab)
+                    Mix("daily$i", Mix.Kind.Daily, gr.members.take(3).mapNotNull(s.p.who::get), it, at, name = name)
                 }
             }
-        val hints = hints(s, WIDE)
         val weekly = prev.kept(Mix.Kind.Weekly, Week.since(at, off, DayOfWeek.MONDAY)) ?: weekly(s, hints, pages)
         val fresh = prev.kept(Mix.Kind.Fresh, Week.since(at, off, DayOfWeek.FRIDAY)) ?: fresh(s, pages)
         val extra = listOfNotNull(weekly, fresh, Picks.repeat(s.events, s.p), Picks.again(s.p))
-        store.save(dailies + extra + based(s, pages), hints.take(HINTS))
+        store.save(listOfNotNull(now(s, pages)) + dailies + extra + based(s, pages), hints.take(HINTS), Genres.suggest(s.p, hints, lab))
+    }
+
+    suspend fun now() {
+        now(state(), Pages(catalog))?.let { store.put(it) }
+    }
+
+    suspend fun late(): Boolean {
+        val at = clock.now()
+        val m = store.mixes().first().firstOrNull { it.kind == Mix.Kind.Now } ?: return true
+        return at - m.made > MOMENT || Moment.parse(m.name)?.part != Moment.of(at, clock.off(at)).part
     }
 
     suspend fun touch(a: Artist) {
@@ -96,7 +115,11 @@ class Chef(
         val s = state()
         val all = Groups.of(s.p, s.g)
         val daily = Groups.daily(all).toSet()
-        val clusters = all.take(8).map { c -> Look.Cluster(c.members.mapNotNull(s.p.who::get), c.share, c in daily) }
+        val lab = labels.all()
+        val clusters =
+            all.take(8).map { c ->
+                Look.Cluster(c.members.mapNotNull(s.p.who::get), c.share, c in daily, Genres.name(c.members, s.p, lab))
+            }
         val rows =
             s.p.top(40).mapNotNull { a ->
                 s.p.who[a]?.let { Look.Row(it, s.p.phase[a] ?: 0.0, s.p.now[a] ?: 0.0, a in s.p.anchor) }
@@ -128,9 +151,43 @@ class Chef(
         }
     }
 
+    private suspend fun label(who: Map<Artist.Id, Artist>, ids: List<Artist.Id>) {
+        val api = tags ?: return
+        ids
+            .distinct()
+            .filter { a -> labels.seen(a)?.let { clock.now() - it > MONTH } ?: true }
+            .take(LABEL)
+            .forEach { a ->
+                val artist = who[a] ?: return@forEach
+                soft { labels.put(a, Genres.clean(api.of(artist)), clock.now()) }
+                delay(BEAT)
+            }
+    }
+
     private suspend fun hints(s: State, n: Int): List<Hint> {
         val near = s.p.top(30).flatMap { s.g.near(it).keys }.filter { !s.p.known(it) }.toSet()
         return Picks.hints(s.p, s.g, links.who(near) + s.p.who, n)
+    }
+
+    private suspend fun now(s: State, pages: Pages): Mix? {
+        val at = s.p.at
+        val m = Moment.of(at, clock.off(at))
+        val fit = Moment.affinity(s.events, m, at).filterKeys { it !in s.p.banned }
+        if (fit.isEmpty()) return null
+        val tops = fit.entries.sortedByDescending { it.value }.map { it.key }.take(3)
+        val good = s.events.filter { Profile.weight(it.kind) > 0 && it.track != null }
+        val live =
+            good.lastOrNull()?.takeIf { at - it.at < SESSION }?.let { l ->
+                good.filter { it.ctx.session == l.ctx.session }.mapNotNull { it.track }.distinctBy { it.id }.takeLast(2)
+            }
+        val seeds =
+            live ?: s.p.songs.entries
+                .sortedByDescending { it.value }
+                .mapNotNull { s.p.tracks[it.key] }
+                .filter { it.artists.firstOrNull()?.id in tops }
+                .take(2)
+        val items = Now.build(s.p, fit, s.g, radio(seeds) + tops.flatMap { pages.top(it) }, seed(at, 99))
+        return items.takeIf { it.size >= MIN }?.let { Mix("now", Mix.Kind.Now, tops.mapNotNull(s.p.who::get), it, at, name = m.key()) }
     }
 
     private suspend fun weekly(s: State, hints: List<Hint>, pages: Pages): Mix? {
@@ -204,6 +261,12 @@ class Chef(
         const val YEAR = 365 * Profile.DAY
         const val WEEK = 7 * Profile.DAY
         const val FRESH_TASTE = 10 * 60_000L
+        const val MOMENT = 4 * 3_600_000L
+        const val MONTH = 30 * Profile.DAY
+        const val TAGS = 40
+        const val LABEL = 60
+        const val BEAT = 220L
+        const val SESSION = 30 * 60_000L
         const val GROW = 15
         const val PACE = 400L
         const val SEEDS = 3
