@@ -26,6 +26,10 @@ Use JDK 17 for Gradle (`JAVA_HOME=/usr/lib/jvm/java-17-openjdk`). Gradle is capp
 - Release APK (R8, signed with the debug key): `./gradlew :app:assembleRelease`
 - Install: `adb install -r app/build/outputs/apk/release/app-release.apk`
 
+## Release
+
+Version lives in `version=` in `gradle.properties` (`versionCode` = major*10000 + minor*100 + patch). Pushing to the `release` branch runs `.github/workflows/release.yml`, which signs with the `ANDROID_*` secrets (env `GRUVI_KEYSTORE*` locally) and publishes `gruvi.apk`. Bump the version before pushing to `release`.
+
 ## Device
 
 Never start an emulator on the PC. Ask the user to plug the phone (Moto G24, Android 14, 4 GB RAM, 720p) over USB debugging, then use `adb`. Measure performance on release builds only.
