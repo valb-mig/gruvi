@@ -25,4 +25,24 @@
         <item quantity="many">%1$d eventos</item>
         <item quantity="other">%1$d eventos</item>
     </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%1$s minuto</item>
+        <item quantity="many">%1$s minutos</item>
+        <item quantity="other">%1$s minutos</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">em %1$d dia</item>
+        <item quantity="many">em %1$d dias</item>
+        <item quantity="other">em %1$d dias</item>
+    </plurals>
+    <plurals name="times">
+        <item quantity="one">%1$d vez</item>
+        <item quantity="many">%1$d vezes</item>
+        <item quantity="other">%1$d vezes</item>
+    </plurals>
+    <plurals name="new_artists">
+        <item quantity="one">%1$d artista novo</item>
+        <item quantity="many">%1$d artistas novos</item>
+        <item quantity="other">%1$d artistas novos</item>
+    </plurals>
 </resources>

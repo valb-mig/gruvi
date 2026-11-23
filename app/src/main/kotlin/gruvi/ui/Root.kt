@@ -47,6 +47,9 @@ import gruvi.ui.lib.Recent
 import gruvi.ui.lib.Saved
 import gruvi.ui.mix.MixPage
 import gruvi.ui.mix.Taste
+import gruvi.ui.moods.Moods
+import gruvi.ui.moods.PhasePage
+import gruvi.ui.moods.Story
 import gruvi.ui.player.Full
 import gruvi.ui.player.Mini
 import gruvi.ui.player.QueuePage
@@ -80,6 +83,12 @@ sealed interface Key {
     data object Taste : Key
 
     data object Saved : Key
+
+    data object Moods : Key
+
+    data class Phase(val from: String) : Key
+
+    data class Recap(val year: Int, val month: Int) : Key
 }
 
 class Nav(private val stack: SnapshotStateList<Key>) {
@@ -125,6 +134,9 @@ fun Root() {
             entry<Key.Mix> { MixPage(it) }
             entry<Key.Taste> { Taste() }
             entry<Key.Saved> { Saved() }
+            entry<Key.Moods> { Moods() }
+            entry<Key.Phase> { PhasePage(it) }
+            entry<Key.Recap> { Story(it) }
         }
     CompositionLocalProvider(LocalSheets provides sheets, LocalNav provides nav) {
         Box(

@@ -67,6 +67,10 @@ fun Taste() {
         item { Top() }
         item { Hero(stringResource(R.string.taste), stringResource(R.string.taste_sub)) }
         item { Knob() }
+        item {
+            val nav = LocalNav.current
+            Action(stringResource(R.string.moods), { nav.go(Key.Moods) }, Modifier.padding(horizontal = Space.l), icon = Icons.Hourglass)
+        }
         when (val r = res) {
             Res.Wait -> item { Busy() }
             is Res.Err -> item { Oops(r.e) { tick++ } }

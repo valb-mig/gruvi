@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +37,7 @@ import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Card
 import gruvi.ui.kit.Empty
 import gruvi.ui.kit.Glyph
+import gruvi.ui.kit.Header
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.LocalSheets
@@ -52,6 +54,8 @@ import gruvi.ui.mix.Less
 import gruvi.ui.mix.because
 import gruvi.ui.mix.sub
 import gruvi.ui.mix.title
+import gruvi.ui.moods.Months
+import gruvi.util.soft
 
 @UnstableApi
 @Composable
@@ -66,6 +70,7 @@ fun Home() {
     val mixes by remember { g.mixes.mixes() }.collectAsState(emptyList())
     val hints by remember { g.mixes.hints() }.collectAsState(emptyList())
     val genres by remember { g.mixes.genres() }.collectAsState(emptyList())
+    val months by produceState(emptyList<Pair<Int, Int>>(), recent) { value = soft { g.moods.months() }.orEmpty() }
     val bare = recent?.isEmpty() == true && lists.isEmpty() && artists.isEmpty() && albums.isEmpty() && hints.isEmpty()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = Pad) {
         item { Bar() }
@@ -95,6 +100,12 @@ fun Home() {
                 Shelf(stringResource(R.string.based), null, Icons.Library) {
                     items(based, key = { it.id }) { m -> MixCard(m) }
                 }
+            }
+        }
+        if (months.isNotEmpty()) {
+            item(key = "moods") {
+                Header(stringResource(R.string.moods), stringResource(R.string.moods_sub), Icons.Hourglass) { nav.go(Key.Moods) }
+                Months(months)
             }
         }
         if (hints.isNotEmpty()) {

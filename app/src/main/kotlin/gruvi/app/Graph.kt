@@ -11,6 +11,7 @@ import gruvi.infra.media.Line
 import gruvi.infra.media.Parts
 import gruvi.infra.media.Stash
 import gruvi.mix.Chef
+import gruvi.moods.Moods
 import gruvi.play.Health
 import gruvi.source.Resolve
 import gruvi.time.Clock
@@ -44,6 +45,7 @@ class Graph(ctx: Context) {
     val saves = Stash(ctx, infra.hold, line) { parts.vault }
     val deck = Deck(ctx)
     val mixes = infra.mixes
+    val moods = Moods(infra.history, infra.labels, clock)
     val chef =
         Chef(infra.history, infra.links, catalog, mixes, lib, infra.drops, infra.labels, infra.tags, clock) { settings.novelty.value }
 
