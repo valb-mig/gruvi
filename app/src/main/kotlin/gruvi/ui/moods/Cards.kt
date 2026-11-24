@@ -3,7 +3,7 @@ package gruvi.ui.moods
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -18,16 +18,22 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import androidx.media3.common.util.UnstableApi
 import gruvi.app.R
@@ -53,6 +59,8 @@ import java.time.Month
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.roundToInt
+
+private const val CARD = 360f
 
 private val br = Locale.forLanguageTag("pt-BR")
 
@@ -102,31 +110,50 @@ fun Frame(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Box(
-        modifier
-            .aspectRatio(9f / 16f)
-            .shot(layer)
-            .clip(RoundedCornerShape(Radius.xl))
-            .background(Brush.verticalGradient(listOf(Color(0xFF1E1E22), Color(0xFF060607))))
-            .background(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.08f), Color.Transparent), radius = 900f)),
-    ) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(28.dp),
-            verticalArrangement = Arrangement.spacedBy(Space.m),
-            content = content,
-        )
-        Footer(tag)
+    BoxWithConstraints(modifier.aspectRatio(9f / 16f)) {
+        CompositionLocalProvider(LocalDensity provides Density(constraints.maxWidth / CARD, 1f)) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .shot(layer)
+                    .clip(RoundedCornerShape(Radius.xl))
+                    .background(Brush.verticalGradient(listOf(Color(0xFF1E1E22), Color(0xFF060607))))
+                    .background(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.08f), Color.Transparent), radius = 900f))
+                    .padding(28.dp),
+            ) {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .clipToBounds(),
+                    verticalArrangement = Arrangement.spacedBy(Space.m),
+                    content = content,
+                )
+                Footer(tag)
+            }
+        }
     }
 }
 
 @Composable
-private fun BoxScope.Footer(tag: String) {
+private fun ColumnScope.Fit(
+    max: Dp,
+    content: @Composable (Dp) -> Unit,
+) {
+    BoxWithConstraints(
+        Modifier
+            .fillMaxWidth()
+            .weight(1f, fill = false),
+        contentAlignment = Alignment.Center,
+    ) { content(min(max, maxHeight)) }
+}
+
+@Composable
+private fun Footer(tag: String) {
     Row(
         Modifier
-            .align(Alignment.BottomStart)
-            .padding(28.dp),
+            .fillMaxWidth()
+            .padding(top = Space.m),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.s),
     ) {
@@ -170,10 +197,13 @@ private fun Rank(items: List<Pair<String, String>>) {
 
 @UnstableApi
 @Composable
-private fun Photo(a: Artist, size: Int) {
+private fun Photo(
+    a: Artist,
+    size: Dp,
+) {
     val g = LocalGraph.current
     val art by load(a.id) { a.id?.let { g.catalog.artist(it).artist.art } }
-    Cover((art as? Res.Ok)?.v, size.dp, circle = true)
+    Cover((art as? Res.Ok)?.v, size, circle = true)
 }
 
 @UnstableApi
@@ -193,7 +223,7 @@ fun Slide(
                 Big(month(r.month), 56, 1)
                 T("${r.year}${if (r.live) " · " + stringResource(R.string.so_far) else ""}", style = Kit.t.head, color = Kit.c.sub)
                 Spacer(Modifier.height(Space.l))
-                Mosaic(r.songs.map { it.first.art }, 260.dp, Modifier.align(Alignment.CenterHorizontally))
+                Fit(260.dp) { Mosaic(r.songs.map { it.first.art }, it) }
                 Spacer(Modifier.height(Space.l))
                 T(mins(r.ms), style = Kit.t.title)
             }
@@ -212,7 +242,7 @@ fun Slide(
             2 -> {
                 Kicker(stringResource(R.string.artist_month))
                 r.artists.firstOrNull()?.let { (a, n) ->
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Photo(a, 220) }
+                    Fit(220.dp) { Photo(a, it) }
                     Big(a.name, 40, 2)
                     T(count(R.plurals.times, n), style = Kit.t.head, color = Kit.c.sub)
                 }
@@ -221,7 +251,7 @@ fun Slide(
             3 -> {
                 Kicker(stringResource(R.string.song_month))
                 r.songs.firstOrNull()?.let { (t, n) ->
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Cover(t.art, 220.dp, round = Radius.l) }
+                    Fit(220.dp) { Cover(t.art, it, round = Radius.l) }
                     Big(t.title, 34, 2)
                     T("${t.by} · ${count(R.plurals.times, n)}", style = Kit.t.head, color = Kit.c.sub)
                 }
@@ -240,8 +270,8 @@ fun Slide(
                 Spacer(Modifier.height(Space.m))
                 r.fresh.forEach { a ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-                        Photo(a, 64)
-                        T(a.name, style = Kit.t.title)
+                        Photo(a, 64.dp)
+                        T(a.name, style = Kit.t.title, lines = 2)
                     }
                 }
             }
@@ -257,7 +287,7 @@ fun Slide(
                 r.rise?.let { a ->
                     Spacer(Modifier.height(Space.l))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-                        Photo(a, 64)
+                        Photo(a, 64.dp)
                         T(stringResource(R.string.rose, a.name), style = Kit.t.head, lines = 2)
                     }
                 }
@@ -340,11 +370,9 @@ fun PhaseCard(
 ) {
     Frame(layer, period(p), modifier) {
         Kicker(stringResource(R.string.my_phase))
-        Big(p.genre?.replaceFirstChar { it.uppercase() } ?: names(p.artists.map { it.name }), 40, 3)
+        Big(p.genre?.replaceFirstChar { it.uppercase() } ?: names(p.artists.map { it.name }), 36, 3)
         T(period(p), style = Kit.t.head, color = Kit.c.sub)
-        Spacer(Modifier.height(Space.s))
-        Mosaic(p.songs.map { it.art }, 240.dp, Modifier.align(Alignment.CenterHorizontally))
-        Spacer(Modifier.height(Space.s))
+        Fit(240.dp) { Mosaic(p.songs.map { it.art }, it) }
         p.songs.take(3).forEach { t ->
             Column {
                 T(t.title, style = Kit.t.strong)
