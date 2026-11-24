@@ -146,17 +146,19 @@ fun Root() {
         ) {
             BackHandler(stack.size == 1) { if (nav.tab != Key.Home) nav.tab(Key.Home) else activity?.moveTaskToBack(true) }
             NavDisplay(backStack = stack, onBack = { nav.back() }, entryProvider = routes)
-            Column(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .background(
-                        Brush.verticalGradient(listOf(Color.Transparent, Kit.c.bg.copy(alpha = 0.92f), Kit.c.bg)),
-                    ).navigationBarsPadding()
-                    .padding(top = 20.dp),
-            ) {
-                Mini { full = true }
-                Tabs(nav)
+            if (nav.top !is Key.Recap) {
+                Column(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .background(
+                            Brush.verticalGradient(listOf(Color.Transparent, Kit.c.bg.copy(alpha = 0.92f), Kit.c.bg)),
+                        ).navigationBarsPadding()
+                        .padding(top = 20.dp),
+                ) {
+                    Mini { full = true }
+                    Tabs(nav)
+                }
             }
             BackHandler(full) { full = false }
             Full(full) { full = false }
