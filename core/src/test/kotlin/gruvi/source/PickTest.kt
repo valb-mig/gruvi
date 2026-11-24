@@ -52,6 +52,20 @@ class PickTest {
     }
 
     @Test
+    fun accentedMarkAnyCase() {
+        val ac = t("ac", "Tempo Perdido (ACÚSTICO)", Kind.Upload, by = "Legião Urbana")
+        val orig = t("orig", "Tempo Perdido", Kind.Topic, by = "Legião Urbana")
+        assertFalse(Pick.same(orig, ac))
+    }
+
+    @Test
+    fun markInsideWordIgnored() {
+        val a = t("a", "Recoverão", Kind.Topic)
+        val b = t("b", "Recoverão (Official Video)", Kind.Clip)
+        assertTrue(Pick.same(a, b))
+    }
+
+    @Test
     fun aliveIsNotLive() {
         val a = t("a", "Alive", Kind.Topic, by = "Pearl Jam")
         val b = t("b", "Alive (Official Video)", Kind.Clip, by = "Pearl Jam")

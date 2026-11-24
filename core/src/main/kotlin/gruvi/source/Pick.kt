@@ -8,6 +8,7 @@ import kotlin.math.max
 
 object Pick {
     private val order = listOf(Kind.Topic, Kind.Clip, Kind.Other, Kind.Upload, Kind.Live)
+    private const val WORD = "[\\p{L}\\p{M}\\p{N}_]"
     private val marks =
         listOf(
             "sped up",
@@ -28,7 +29,7 @@ object Pick {
             "extended",
             "1 hour",
             "loop",
-        ).map { it to Regex("(?iU)\\b${Regex.escape(it)}\\b") }
+        ).map { it to Regex("(?<!$WORD)${Regex.escape(it)}(?!$WORD)", RegexOption.IGNORE_CASE) }
     private val junk = Regex("[^\\p{L}\\p{N} ]")
     private val space = Regex("\\s+")
 
