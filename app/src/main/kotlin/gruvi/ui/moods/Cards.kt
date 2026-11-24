@@ -309,6 +309,7 @@ private fun Hours(
         horizontalArrangement = Arrangement.spacedBy(Space.m),
         verticalAlignment = Alignment.Bottom,
     ) {
+        val most = parts.values.maxOrNull()?.takeIf { it > 0 } ?: 1.0
         Moment.Part.entries.forEach { p ->
             val v = parts[p] ?: 0.0
             Column(
@@ -321,7 +322,7 @@ private fun Hours(
                     Modifier
                         .padding(vertical = Space.xs)
                         .fillMaxWidth()
-                        .fillMaxHeight((v.toFloat() * 0.8f).coerceAtLeast(0.02f))
+                        .fillMaxHeight((v / most * 0.8).toFloat().coerceAtLeast(0.02f))
                         .clip(RoundedCornerShape(Radius.m))
                         .background(if (p == top) Kit.c.text else Kit.c.line),
                 )
