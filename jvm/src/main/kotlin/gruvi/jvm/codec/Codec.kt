@@ -1,4 +1,4 @@
-package gruvi.infra.codec
+package gruvi.jvm.codec
 
 import gruvi.mix.Item
 import gruvi.track.Album

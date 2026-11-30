@@ -14,14 +14,15 @@ import gruvi.infra.db.Released
 import gruvi.infra.db.Shelf
 import gruvi.infra.db.Store
 import gruvi.infra.db.Ties
-import gruvi.infra.kv.Kv
-import gruvi.infra.kv.Settings
-import gruvi.infra.lyric.Lrclib
+import gruvi.infra.kv.Prefs
 import gruvi.infra.media.Net
-import gruvi.infra.net.Http
-import gruvi.infra.tag.Lastfm
 import gruvi.infra.token.Token
-import gruvi.infra.yt.Tube
+import gruvi.jvm.kv.Kv
+import gruvi.jvm.kv.Settings
+import gruvi.jvm.lyric.Lrclib
+import gruvi.jvm.net.Http
+import gruvi.jvm.tag.Lastfm
+import gruvi.jvm.yt.Tube
 import gruvi.lib.Lib
 import gruvi.lyric.Lyrics
 import gruvi.mix.Drops
@@ -38,7 +39,7 @@ class Infra(
     clock: Clock,
     lastfm: String,
 ) {
-    val kv: Kv = Kv.Prefs(ctx)
+    val kv: Kv = Prefs(ctx)
     val ok = Http.ok()
     private val http = Http.ktor(ok)
     private val tube = Tube(http, kv, Token(ctx))

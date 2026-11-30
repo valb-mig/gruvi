@@ -1,8 +1,8 @@
 package gruvi.infra.db
 
-import gruvi.infra.codec.artists
-import gruvi.infra.codec.items
-import gruvi.infra.codec.json
+import gruvi.jvm.codec.artists
+import gruvi.jvm.codec.items
+import gruvi.jvm.codec.json
 import gruvi.mix.Hint
 import gruvi.mix.Mix
 import gruvi.mix.Mixes

@@ -1,8 +1,8 @@
-package gruvi.infra.tag
+package gruvi.jvm.tag
 
-import gruvi.infra.yt.arr
-import gruvi.infra.yt.get
-import gruvi.infra.yt.str
+import gruvi.jvm.yt.arr
+import gruvi.jvm.yt.get
+import gruvi.jvm.yt.str
 import gruvi.tag.Tag
 import gruvi.tag.Tags
 import gruvi.track.Artist

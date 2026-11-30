@@ -1,4 +1,4 @@
-package gruvi.infra.yt
+package gruvi.jvm.yt
 
 import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.innertubex.extraction.ContentHints

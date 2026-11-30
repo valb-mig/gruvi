@@ -1,6 +1,6 @@
-package gruvi.infra.lyric
+package gruvi.jvm.lyric
 
-import gruvi.infra.yt.str
+import gruvi.jvm.yt.str
 import gruvi.lyric.Lrc
 import gruvi.lyric.Lyric
 import gruvi.lyric.Lyrics

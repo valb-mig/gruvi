@@ -1,4 +1,4 @@
-package gruvi.infra.yt
+package gruvi.jvm.yt
 
 import gruvi.track.Album
 import gruvi.track.Art

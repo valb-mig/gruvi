@@ -1,4 +1,4 @@
-package gruvi.infra.kv
+package gruvi.jvm.kv
 
 import gruvi.source.Tier
 import kotlinx.coroutines.flow.MutableStateFlow

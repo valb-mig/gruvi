@@ -1,4 +1,4 @@
-package gruvi.infra.yt
+package gruvi.jvm.yt
 
 object Thumb {
     private val google = Regex("=(w\\d+-h\\d+|s\\d+)[^/]*$")

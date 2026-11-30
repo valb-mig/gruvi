@@ -1,4 +1,4 @@
-package gruvi.infra.yt
+package gruvi.jvm.yt
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement

@@ -1,4 +1,4 @@
-package gruvi.infra.net
+package gruvi.jvm.net
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp

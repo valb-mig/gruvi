@@ -1,7 +1,7 @@
-package gruvi.infra.media
+package gruvi.jvm.media
 
 import gruvi.catalog.Catalog
-import gruvi.infra.kv.Kv
+import gruvi.jvm.kv.Kv
 import gruvi.source.Broke
 import gruvi.source.Fault
 import gruvi.source.Resolve

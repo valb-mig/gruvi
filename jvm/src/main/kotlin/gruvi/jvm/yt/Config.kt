@@ -1,7 +1,7 @@
-package gruvi.infra.yt
+package gruvi.jvm.yt
 
 import com.metrolist.innertubex.cipher.PlayerConfigRepository
-import gruvi.infra.kv.Kv
+import gruvi.jvm.kv.Kv
 
 class Config(private val kv: Kv) : PlayerConfigRepository {
     override val enabled = true

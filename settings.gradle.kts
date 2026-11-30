@@ -22,4 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "gruvi"
 
-include(":core", ":infra", ":app")
+include(":core", ":jvm", ":infra", ":app")

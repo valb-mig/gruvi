@@ -5,9 +5,9 @@ import android.os.Bundle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import gruvi.event.Ctx.From
-import gruvi.infra.codec.json
-import gruvi.infra.codec.track
-import gruvi.infra.yt.Thumb
+import gruvi.jvm.codec.json
+import gruvi.jvm.codec.track
+import gruvi.jvm.yt.Thumb
 import gruvi.track.Track
 
 object Items {

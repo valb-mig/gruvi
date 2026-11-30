@@ -1,6 +1,6 @@
 package gruvi.infra.db
 
-import gruvi.infra.codec.json
+import gruvi.jvm.codec.json
 import gruvi.lib.Lib
 import gruvi.lib.Playlist
 import gruvi.time.Clock

@@ -1,8 +1,8 @@
 package gruvi.infra.db
 
 import gruvi.event.Event
-import gruvi.infra.codec.artists
-import gruvi.infra.codec.json
+import gruvi.jvm.codec.artists
+import gruvi.jvm.codec.json
 import gruvi.track.Album
 import gruvi.track.Art
 import gruvi.track.Artist

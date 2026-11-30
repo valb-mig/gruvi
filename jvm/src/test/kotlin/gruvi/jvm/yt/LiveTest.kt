@@ -1,7 +1,7 @@
-package gruvi.infra.yt
+package gruvi.jvm.yt
 
-import gruvi.infra.kv.Kv
-import gruvi.infra.net.Http
+import gruvi.jvm.kv.Kv
+import gruvi.jvm.net.Http
 import gruvi.source.Broke
 import gruvi.source.Tier
 import gruvi.track.Track

@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
-import gruvi.infra.yt.Thumb
+import gruvi.jvm.yt.Thumb
 import gruvi.track.Art
 
 @Composable

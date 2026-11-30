@@ -51,7 +51,8 @@ Baixe o `gruvi.apk` da [última release](https://github.com/valb-mig/gruvi/relea
 
 ```
 core/    Kotlin puro: domínio, regras e portas (sem Android)
-infra/   adaptadores: YouTube, banco, player, letras, tags, jobs
+jvm/     adaptadores JVM: YouTube, letras, tags, rede
+infra/   adaptadores Android: banco, player, jobs
 app/     interface em Compose e a composição de tudo (Graph)
 ```
 
@@ -73,7 +74,7 @@ Precisa de JDK 17 e do Android SDK com `platforms;android-37.1` e `build-tools;3
 O teste ao vivo da extração roda na JVM do PC, sem celular. A InnerTubeX vem compilada para Java 21, então esse teste roda num JDK 27, que o Gradle procura entre os JDKs instalados:
 
 ```sh
-./gradlew :infra:testDebugUnitTest --tests gruvi.infra.yt.LiveTest -Plive=1 --rerun
+./gradlew :jvm:test --tests gruvi.jvm.yt.LiveTest -Plive=1 --rerun
 ```
 
 A chave do Last.fm é opcional. Crie uma em [last.fm/api](https://www.last.fm/api/account/create) e coloque no `local.properties`, que fica fora do repositório:
