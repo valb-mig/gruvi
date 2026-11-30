@@ -21,3 +21,6 @@ ktlint_standard_string-template-indent = disabled
 
 [**/ui/kit/Icons.kt]
 ktlint_standard_max-line-length = disabled
+
+[**/build/**]
+ktlint_standard = disabled

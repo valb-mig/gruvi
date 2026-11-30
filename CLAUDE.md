@@ -1,36 +1,54 @@
 # gruvi
 
-Personal Android YouTube Music player. Single user, never distributed. Reference apps: SimpMusic and Metrolist (both GPL-3); extraction comes from InnerTubeX (GPL-3, JitPack).
+Personal YouTube Music player for Android and Linux desktop. Single user, never distributed. Reference apps: SimpMusic and Metrolist (both GPL-3); extraction comes from InnerTubeX (GPL-3, JitPack).
 
-## Modules
+## Layout
 
-- `core/` pure Kotlin (JVM), no Android. Domains: `track`, `source` (pick/resolve/streams port), `play` (health state machine + recovery steps), `catalog` (port), `lib` (port), `lyric`, `event` (raw listening events), `time`, `util`.
-- `jvm/` pure JVM adapters: `yt` (InnerTubeX + JSON parsers), `lyric` (LRCLIB), `tag` (Last.fm), `kv` (port + settings), `net`, `codec`, `media/Line` (stream resolution). No Android here.
-- `infra/` Android adapters behind the core ports: `db` (Room), `media` (Media3 service, cached data source, health watcher, events diary, endless radio, Auto tree), `kv/Prefs`, `token`, `job`. `Infra.kt` is the facade the app builds from.
-- `app/` Compose UI (foundation only, own kit in `ui/kit`) and the composition root (`app/Graph.kt`, manual DI).
+Monorepo with three independent Gradle builds sharing one wrapper (`./gradlew -p <build>`) and one version catalog (`gradle/libs.versions.toml`). The apps reach the core only through `includeBuild("../core")` (coordinates `gruvi:domain`, `gruvi:jvm`, `gruvi:db`).
+
+- `core/` pure JVM, no Android, no UI.
+  - `domain/` pure Kotlin, only coroutines. Domains: `track`, `source` (pick/resolve/streams port), `play` (health state machine + recovery steps), `catalog` (port), `lib` (port), `lyric`, `event` (raw listening events), `taste`, `graph`, `mix`, `moods`, `tag`, `time`, `util`.
+  - `jvm/` JVM adapters: `yt` (InnerTubeX + JSON parsers), `lyric` (LRCLIB), `tag` (Last.fm), `kv` (port + settings), `net`, `codec`, `media/Line` (stream resolution).
+  - `db/` Room entities, DAOs and stores, annotations only (`room-common`). Each app owns its `@Database` (`gruvi.infra.db.Db`) and runs the Room KSP, so both apps share one schema. Playlists, entries and events carry `uid` + `dev` for the future phone/desktop sync.
+- `mobile/` Android app.
+  - `infra/` Android adapters: `db/Db` (+ migrations), `media` (Media3 service, cached data source, health watcher, events diary, endless radio, Auto tree), `kv/Prefs`, `token`, `job`. `Infra.kt` is the facade.
+  - `app/` Compose UI (foundation only, own kit in `ui/kit`) and the composition root (`app/Graph.kt`, manual DI).
+- `desktop/` Linux app (Arch + Hyprland + quickshell).
+  - `infra/` JVM adapters: `db/Db` (bundled SQLite), `mpv` (libmpv via JNA, loaded `RTLD_LOCAL`), `media` (local HTTP proxy that resolves streams and caches to disk, `Deck` queue, health watcher, diary, endless radio, downloads), `dbus` (MPRIS, notifications, single instance), `job` (in-process scheduler), `kv` (properties file), `os` (XDG dirs). `Infra.kt` is the facade.
+  - `app/` Compose Desktop UI ported from mobile (own kit in `ui/kit`), composition root (`app/Graph.kt`), window, tray, mini player, shortcuts, queue restore (`app/Keep.kt`).
 
 ## Code standards
 
 - English identifiers, short names; meaning comes from package and file paths.
 - No comments in code.
-- Abstraction first: core never imports Android or libraries other than coroutines; UI components derive from the kit roots (`tap`, `Btn`, `Line`, `Card`, `Shelf`, `Sheet`).
-- UI strings live in `res/values/strings.xml` (pt-BR).
+- Abstraction first: `core/domain` never imports Android or libraries other than coroutines; logic used by both apps lives in `core`; UI components derive from the kit roots (`tap`, `Btn`, `Line`, `Card`, `Shelf`, `Sheet`).
+- UI strings in pt-BR: `mobile/app/src/main/res/values/strings.xml` and `desktop/app/src/main/composeResources/values/strings.xml` (`R.string.x` from `gruvi.ui.res`).
 - Anything that is not code is gitignored or removed.
 
 ## Commands
 
-Use JDK 17 for Gradle (`JAVA_HOME=/usr/lib/jvm/java-17-openjdk`). Gradle is capped at 4 workers and 3 GB; keep it that way.
+Use JDK 17 for Gradle (`JAVA_HOME=/usr/lib/jvm/java-17-openjdk`). Gradle is capped at 4 workers and 3 GB in each build's `gradle.properties`; keep it that way. Tests and the desktop app run on JDK 27 because InnerTubeX ships Java 21 bytecode (`-Ptestjdk=` and `GRUVI_JDK` override).
 
-- Core tests: `./gradlew :core:test`
-- Live YouTube smoke test on the PC JVM: `./gradlew :jvm:test --tests gruvi.jvm.yt.LiveTest -Plive=1 --rerun` (runs on a Java 27 test launcher because InnerTubeX ships Java 21 bytecode)
-- Lint: `./gradlew ktlintFormat ktlintCheck`
-- Release APK (R8, signed with the debug key): `./gradlew :app:assembleRelease`
-- Install: `adb install -r app/build/outputs/apk/release/app-release.apk`
+- Core tests: `./gradlew -p core :domain:test`
+- Live YouTube smoke test: `./gradlew -p core :jvm:test --tests gruvi.jvm.yt.LiveTest -Plive=1 --rerun`
+- Lint: `./gradlew -p <core|mobile|desktop> ktlintFormat ktlintCheck`
+- Release APK (R8, signed with the debug key unless `mobile/keystore.properties` exists): `./gradlew -p mobile :app:assembleRelease`
+- Install APK: `adb install -r mobile/app/build/outputs/apk/release/app-release.apk`
+- Desktop run: `./gradlew -p desktop :app:run` (`--args="--tray"` starts hidden)
+- Desktop db test: `./gradlew -p desktop :infra:test --tests gruvi.infra.db.DbTest`
+- Desktop live player test (plays a few seconds at low volume, uses the real data dirs, close the app first): `./gradlew -p desktop :infra:test --tests gruvi.infra.LiveTest -Plive=1 --rerun`
+- Desktop screenshots to `desktop/app/build/shots` (real data dirs, close the app first): `./gradlew -p desktop :app:test -Pshot=1 -Ppages=home,search,queue,full,artist -Pplay=1 --rerun`
+- Desktop install to `~/.local` (launcher entry, icon, `gruvi` on PATH): `desktop/dist/install.sh`
 
 ## Release
 
-Version lives in `version=` in `gradle.properties` (`versionCode` = major*10000 + minor*100 + patch). Pushing to the `release` branch runs `.github/workflows/release.yml`, which signs with the `ANDROID_*` secrets (locally from the gitignored `keystore.properties`, a copy lives in `~/.config/gruvi/`) and publishes `gruvi.apk`. Bump the version before pushing to `release`.
+- Mobile: version in `mobile/gradle.properties` (`versionCode` = major*10000 + minor*100 + patch). Pushing to `release` runs `.github/workflows/release.yml`, which signs with the `ANDROID_*` secrets (locally from the gitignored `mobile/keystore.properties`, a copy lives in `~/.config/gruvi/`) and publishes `gruvi.apk` as tag `vX.Y.Z` (latest). Bump before pushing.
+- Desktop: version in `desktop/gradle.properties`. Pushing to `release-desktop` runs `.github/workflows/desktop.yml` and publishes `gruvi-desktop.tar.gz` as tag `desktop-vX.Y.Z` (never latest). Bump before pushing.
 
 ## Device
 
 Never start an emulator on the PC. Ask the user to plug the phone (Moto G24, Android 14, 4 GB RAM, 720p) over USB debugging, then use `adb`. Measure performance on release builds only.
+
+## Desktop runtime
+
+Needs `mpv` (libmpv) from the system. Data in `~/.local/share/gruvi` (db, vault), config in `~/.config/gruvi/kv.properties`, cache in `~/.cache/gruvi` (2 GB audio LRU, images, covers). Closing the window hides it; quit from the tray, MPRIS or `ctrl+Q`. Launching again raises the running instance. Never kill processes with a pattern that also matches your own shell command (use `pgrep -f '[g]ruvi…'`).

@@ -3,6 +3,7 @@ name: release
 on:
   push:
     branches: [release]
+    paths-ignore: ["desktop/**"]
   workflow_dispatch:
 
 permissions:
@@ -22,8 +23,8 @@ jobs:
       - name: versão do gradle.properties
         id: version
         run: |
-          v=$(sed -n 's/^version=//p' gradle.properties)
-          [ -n "$v" ] || { echo "::error::versão não encontrada em gradle.properties"; exit 1; }
+          v=$(sed -n 's/^version=//p' mobile/gradle.properties)
+          [ -n "$v" ] || { echo "::error::versão não encontrada em mobile/gradle.properties"; exit 1; }
           echo "tag=v$v" >> "$GITHUB_OUTPUT"
 
       - name: conferir a release
@@ -32,7 +33,7 @@ jobs:
           TAG: ${{ steps.version.outputs.tag }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "::error::$TAG já foi publicada. Suba a versão em gradle.properties antes de dar push na release."
+            echo "::error::$TAG já foi publicada. Suba a versão em mobile/gradle.properties antes de dar push na release."
             exit 1
           fi
 
@@ -59,14 +60,16 @@ jobs:
           GRUVI_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           GRUVI_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           LASTFM_KEY: ${{ secrets.LASTFM_KEY }}
-        run: ./gradlew --no-daemon ktlintCheck :core:test :app:assembleRelease
+        run: |
+          ./gradlew --no-daemon -p core ktlintCheck :domain:test
+          ./gradlew --no-daemon -p mobile ktlintCheck :app:assembleRelease
 
       - name: publicar
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
-          cp app/build/outputs/apk/release/app-release.apk gruvi.apk
+          cp mobile/app/build/outputs/apk/release/app-release.apk gruvi.apk
           cat > notes.md <<'NOTES'
           Baixe o `gruvi.apk` no celular e instale (o Android pede para liberar a instalação pelo navegador na primeira vez). Precisa de Android 14 ou mais novo. Tudo o que o app aprende sobre o seu gosto fica no próprio celular.
           NOTES

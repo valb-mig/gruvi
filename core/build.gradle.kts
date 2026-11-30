@@ -1,17 +1,9 @@
 plugins {
-    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.jvm) apply false
+    alias(libs.plugins.ktlint) apply false
 }
 
-kotlin {
-    jvmToolchain(17)
-}
-
-dependencies {
-    api(libs.coroutines.core)
-    testImplementation(kotlin("test"))
-    testImplementation(libs.coroutines.test)
-}
-
-tasks.test {
-    useJUnitPlatform()
+subprojects {
+    group = "gruvi"
+    apply(plugin = "org.jlleitschuh.gradle.ktlint")
 }

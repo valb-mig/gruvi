@@ -4,7 +4,7 @@
 
 <h1 align="center">gruvi</h1>
 
-<p align="center">Player pessoal de YouTube Music para Android: você vê de onde vem o áudio, vê por que a música parou e recebe mixes montados só com o que você ouve, tudo calculado no próprio celular.</p>
+<p align="center">Player pessoal de YouTube Music para Android e Linux: você vê de onde vem o áudio, vê por que a música parou e recebe mixes montados só com o que você ouve, tudo calculado no próprio celular.</p>
 
 <p align="center"><a href="https://github.com/valb-mig/gruvi/releases/latest/download/gruvi.apk">Baixar o APK</a> · <a href="https://github.com/valb-mig/gruvi/releases">Releases</a></p>
 
@@ -43,41 +43,64 @@ A tela **Seu gosto** mostra os grupos, o peso de cada artista e o ajuste entre c
 
 **O resto.** Letra sincronizada (LRCLIB), fila, rádio infinita quando a fila acaba, notificação de mídia e a árvore de navegação para o Android Auto.
 
+## No PC
+
+O gruvi também roda no Linux (feito para Arch com Hyprland e quickshell), com o mesmo motor de gosto, o mesmo selo da fonte e as mesmas telas, num layout de desktop: barra lateral, player embaixo e painel de fila ou letra.
+
+- Fechar a janela deixa o gruvi tocando na bandeja. Sair pelo menu da bandeja ou `ctrl+Q`.
+- Teclas de mídia, `playerctl` e o player do quickshell controlam o gruvi (MPRIS).
+- Notificação com capa a cada música quando a janela não está em foco, mini player flutuante e a fila de volta ao abrir.
+- Atalhos: espaço toca/pausa, ←/→ 10 s, `ctrl+←/→` faixa, `ctrl+↑/↓` volume, `ctrl+F` busca, `ctrl+L` curtir, `esc` volta, `ctrl+W` esconde.
+
+Por enquanto celular e PC guardam dados separados; o banco já tem o mesmo schema nos dois, com identificadores globais, para o sync que vem depois.
+
 ## Instalar
 
 Baixe o `gruvi.apk` da [última release](https://github.com/valb-mig/gruvi/releases/latest) no celular e instale. Precisa de Android 14 ou mais novo. Não há login: o app usa o YouTube Music sem conta.
 
+No PC, com `mpv` instalado, rode `desktop/dist/install.sh`: ele compila, instala em `~/.local/opt/gruvi`, põe `gruvi` no PATH e o atalho no launcher. Para abrir na bandeja ao entrar no Hyprland e deixar o mini player fixo:
+
+```
+exec-once = gruvi --tray
+windowrulev2 = float, title:^(gruvi mini)$
+windowrulev2 = pin, title:^(gruvi mini)$
+```
+
 ## Como funciona
 
 ```
-core/    Kotlin puro: domínio, regras e portas (sem Android)
-jvm/     adaptadores JVM: YouTube, letras, tags, rede
-infra/   adaptadores Android: banco, player, jobs
-app/     interface em Compose e a composição de tudo (Graph)
+core/domain   Kotlin puro: domínio, regras, motor de gosto e portas
+core/jvm      adaptadores JVM: YouTube, letras, tags, rede
+core/db       entidades e DAOs do Room, o mesmo schema nos dois apps
+mobile/       app Android: Media3, jobs, PO token, interface em Compose
+desktop/      app Linux: libmpv, proxy com cache, MPRIS, bandeja, Compose Desktop
 ```
 
+Cada pasta é um build Gradle próprio. Os apps usam o core por `includeBuild`, e o build do desktop não precisa do Android SDK.
+
 - **YouTube**: catálogo e extração pela [InnerTubeX](https://github.com/MetrolistGroup/innertubex), com parsers próprios para busca, artista, álbum e rádio. O áudio sai do cliente VISIONOS sem PO token. Quando o YouTube recusa, o passo de recuperação gera o token numa WebView isolada, no processo `:token`, que se encerra depois.
-- **Player**: Media3. A fonte é resolvida na hora de tocar, com cache de 2 GB e um cofre separado, sem expulsão, para os downloads.
+- **Player**: Media3 no celular e libmpv no PC (atrás de um proxy local). A fonte é resolvida na hora de tocar, com cache de 2 GB e um cofre separado, sem expulsão, para os downloads.
 - **Motor de gosto**: eventos → perfil (memórias de 7 e 45 dias e playlists como âncora) → grafo de artistas (relacionados do YouTube e co-escuta) → grupos → mixes. Um job diário às 6h monta os mixes e outro, a cada 4 horas, refaz o Agora.
-- **Dados**: Room no celular. Nada sai do aparelho além das chamadas ao YouTube, ao LRCLIB e ao Last.fm.
+- **Dados**: Room no celular e no PC. Nada sai do aparelho além das chamadas ao YouTube, ao LRCLIB e ao Last.fm.
 
 ## Desenvolver
 
-Precisa de JDK 17 e do Android SDK com `platforms;android-37.1` e `build-tools;37.0.0`.
+Precisa de JDK 17, do Android SDK com `platforms;android-37.1` e `build-tools;37.0.0` (só para o mobile) e, para o PC, do JDK 27 e do `mpv`.
 
 ```sh
-./gradlew :core:test                    # testes do domínio
-./gradlew ktlintFormat ktlintCheck      # estilo
-./gradlew :app:assembleRelease          # app/build/outputs/apk/release/app-release.apk
+./gradlew -p core :domain:test                     # testes do domínio
+./gradlew -p mobile ktlintFormat ktlintCheck       # estilo (vale para core e desktop também)
+./gradlew -p mobile :app:assembleRelease           # mobile/app/build/outputs/apk/release/app-release.apk
+./gradlew -p desktop :app:run                      # abre o gruvi no PC
 ```
 
 O teste ao vivo da extração roda na JVM do PC, sem celular. A InnerTubeX vem compilada para Java 21, então esse teste roda num JDK 27, que o Gradle procura entre os JDKs instalados:
 
 ```sh
-./gradlew :jvm:test --tests gruvi.jvm.yt.LiveTest -Plive=1 --rerun
+./gradlew -p core :jvm:test --tests gruvi.jvm.yt.LiveTest -Plive=1 --rerun
 ```
 
-A chave do Last.fm é opcional. Crie uma em [last.fm/api](https://www.last.fm/api/account/create) e coloque no `local.properties`, que fica fora do repositório:
+A chave do Last.fm é opcional. Crie uma em [last.fm/api](https://www.last.fm/api/account/create) e coloque no `local.properties` de `mobile/` e de `desktop/`, que fica fora do repositório:
 
 ```properties
 lastfm.key=SUA_CHAVE
@@ -88,7 +111,7 @@ lastfm.key=SUA_CHAVE
 Sem emulador: plugue o celular com a depuração USB ligada.
 
 ```sh
-adb install -r app/build/outputs/apk/release/app-release.apk
+adb install -r mobile/app/build/outputs/apk/release/app-release.apk
 adb logcat AndroidRuntime:E '*:S'
 ```
 
@@ -96,10 +119,10 @@ Meça desempenho sempre na build de release; a de debug do Compose é bem mais l
 
 ## Release
 
-Cada push na branch `release` dispara o workflow [release](.github/workflows/release.yml), que roda o ktlint e os testes do domínio, compila o APK assinado e publica a release `vX.Y.Z` com o `gruvi.apk`. A versão vem de `version` no `gradle.properties` (o `versionCode` sai dela: `0.4.0` vira `400`). Para soltar uma versão nova:
+Cada push na branch `release` dispara o workflow [release](.github/workflows/release.yml), que roda o ktlint e os testes do domínio, compila o APK assinado e publica a release `vX.Y.Z` com o `gruvi.apk`. A versão vem de `version` no `mobile/gradle.properties` (o `versionCode` sai dela: `0.4.0` vira `400`). Para soltar uma versão nova:
 
 ```sh
-# suba a versão no gradle.properties e commite na main
+# suba a versão no mobile/gradle.properties e commite na main
 git push origin main:release
 ```
 
@@ -113,7 +136,9 @@ Se a versão já foi publicada, o workflow para e avisa. A assinatura usa quatro
 | `ANDROID_KEY_PASSWORD` | senha da chave |
 | `LASTFM_KEY` | opcional: a chave do Last.fm |
 
-Guarde o keystore fora do repositório: sem ele, um APK novo não instala por cima do antigo. Localmente, o `assembleRelease` assina com a mesma chave se existir um `keystore.properties` na raiz (fora do git) com `store`, `storePassword`, `alias` e `keyPassword`; sem ele, assina com a chave de debug.
+Guarde o keystore fora do repositório: sem ele, um APK novo não instala por cima do antigo. Localmente, o `assembleRelease` assina com a mesma chave se existir um `mobile/keystore.properties` (fora do git) com `store`, `storePassword`, `alias` e `keyPassword`; sem ele, assina com a chave de debug.
+
+O PC tem o próprio workflow, [desktop](.github/workflows/desktop.yml): suba `version` no `desktop/gradle.properties` e dê `git push origin main:release-desktop`. Ele publica `gruvi-desktop.tar.gz` na tag `desktop-vX.Y.Z`, sem tirar o APK da última release.
 
 ## Créditos
 
