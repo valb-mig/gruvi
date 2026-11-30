@@ -37,7 +37,7 @@ internal fun ArtistRow.artist() = Artist(Artist.Id(id), name, art?.let(::Art))
 
 internal fun AlbumRow.album() = Album(Album.Id(id), title, artists(artists), year, art?.let(::Art))
 
-internal fun Event.row() =
+internal fun Event.row(ids: Ids) =
     EventRow(
         kind = kind.name,
         at = at,
@@ -49,4 +49,6 @@ internal fun Event.row() =
         ms = ms,
         query = query,
         artist = artist?.v,
+        uid = ids.next(),
+        dev = ids.dev,
     )

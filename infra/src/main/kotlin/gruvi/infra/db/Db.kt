@@ -13,7 +13,7 @@ import androidx.room.RoomDatabase
         EdgeRow::class, SeenRow::class, MixRow::class, HintRow::class, ReleaseRow::class, SaveRow::class,
         TagRow::class, TaggedRow::class, GenreRow::class,
     ],
-    version = 4,
+    version = 5,
     autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
 )
 abstract class Db : RoomDatabase() {
@@ -22,6 +22,6 @@ abstract class Db : RoomDatabase() {
     abstract fun mind(): Mind
 
     companion object {
-        fun open(ctx: Context): Db = Room.databaseBuilder(ctx, Db::class.java, "gruvi.db").build()
+        fun open(ctx: Context, dev: String): Db = Room.databaseBuilder(ctx, Db::class.java, "gruvi.db").addMigrations(Uids(dev)).build()
     }
 }

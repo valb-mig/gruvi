@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.map
 class Store(
     private val dao: Dao,
     private val clock: Clock,
+    private val ids: Ids,
 ) : Lib {
     override suspend fun keep(t: Track) = dao.put(t.row())
 
@@ -36,13 +37,13 @@ class Store(
 
     override fun list(id: Playlist.Id) = dao.list(id.v).map { r -> r.map { it.track() } }
 
-    override suspend fun make(name: String) = Playlist.Id(dao.make(ListRow(name = name, at = clock.now())))
+    override suspend fun make(name: String) = Playlist.Id(dao.make(ListRow(name = name, at = clock.now(), uid = ids.next(), dev = ids.dev)))
 
     override suspend fun rename(id: Playlist.Id, name: String) = dao.rename(id.v, name, clock.now())
 
     override suspend fun drop(id: Playlist.Id) = dao.drop(id.v)
 
-    override suspend fun add(id: Playlist.Id, t: Track) = dao.append(id.v, t.row(), clock.now())
+    override suspend fun add(id: Playlist.Id, t: Track) = dao.append(id.v, t.row(), clock.now(), ids)
 
     override suspend fun remove(id: Playlist.Id, at: Int) = dao.remove(id.v, at)
 

@@ -81,9 +81,9 @@ interface Dao {
     }
 
     @Transaction
-    suspend fun append(id: Long, t: TrackRow, at: Long) {
+    suspend fun append(id: Long, t: TrackRow, at: Long, ids: Ids) {
         put(t)
-        insert(EntryRow(list = id, pos = entries(id).size, track = t.id))
+        insert(EntryRow(list = id, pos = entries(id).size, track = t.id, uid = ids.next(), dev = ids.dev))
         touch(id, at)
     }
 

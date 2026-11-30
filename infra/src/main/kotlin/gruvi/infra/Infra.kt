@@ -6,6 +6,7 @@ import gruvi.event.Log
 import gruvi.graph.Links
 import gruvi.infra.db.Db
 import gruvi.infra.db.Hold
+import gruvi.infra.db.Ids
 import gruvi.infra.db.Journal
 import gruvi.infra.db.Marks
 import gruvi.infra.db.Past
@@ -43,13 +44,14 @@ class Infra(
     val ok = Http.ok()
     private val http = Http.ktor(ok)
     private val tube = Tube(http, kv, Token(ctx))
-    private val db = Db.open(ctx)
+    private val ids = Ids(kv.get("dev") ?: Ids.fresh().also { kv.set("dev", it) })
+    private val db = Db.open(ctx, ids.dev)
     private val dao = db.dao()
-    val lib: Lib = Store(dao, clock)
+    val lib: Lib = Store(dao, clock, ids)
     val catalog: Catalog = tube.music
     val streams: Streams = tube.audio
     val pins: Pins = Pinned(dao)
-    val log: Log = Journal(dao)
+    val log: Log = Journal(dao, ids)
     val lyrics: Lyrics = Lrclib(http)
     val history: History = Past(db.mind())
     val links: Links = Ties(db.mind())

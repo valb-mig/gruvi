@@ -38,19 +38,23 @@ data class AlbumRow(
     val at: Long,
 )
 
-@Entity(tableName = "playlist")
+@Entity(tableName = "playlist", indices = [Index("uid", unique = true)])
 data class ListRow(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val at: Long,
+    @ColumnInfo(defaultValue = "") val uid: String,
+    @ColumnInfo(defaultValue = "") val dev: String,
 )
 
-@Entity(tableName = "entry", indices = [Index("list", "pos"), Index("track")])
+@Entity(tableName = "entry", indices = [Index("list", "pos"), Index("track"), Index("uid", unique = true)])
 data class EntryRow(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val list: Long,
     val pos: Int,
     val track: String,
+    @ColumnInfo(defaultValue = "") val uid: String,
+    @ColumnInfo(defaultValue = "") val dev: String,
 )
 
 @Entity(tableName = "liked")
@@ -66,7 +70,7 @@ data class PinRow(
     val by: String,
 )
 
-@Entity(tableName = "event", indices = [Index("kind", "at"), Index("track"), Index("session")])
+@Entity(tableName = "event", indices = [Index("kind", "at"), Index("track"), Index("session"), Index("uid", unique = true)])
 data class EventRow(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val kind: String,
@@ -79,6 +83,8 @@ data class EventRow(
     val ms: Long,
     val query: String?,
     @ColumnInfo(defaultValue = "NULL") val artist: String? = null,
+    @ColumnInfo(defaultValue = "") val uid: String,
+    @ColumnInfo(defaultValue = "") val dev: String,
 )
 
 data class ListInfo(
