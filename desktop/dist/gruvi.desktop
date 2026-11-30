@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=gruvi
+GenericName=Player de música
+Comment=Player pessoal de YouTube Music
+Exec=gruvi
+Icon=gruvi
+Categories=AudioVideo;Audio;Player;
+Keywords=music;youtube;player;
+StartupWMClass=gruvi
+Terminal=false

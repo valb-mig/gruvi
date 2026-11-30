@@ -1,0 +1,98 @@
+package gruvi.app
+
+import gruvi.event.Session
+import gruvi.event.Tracker
+import gruvi.infra.Infra
+import gruvi.infra.job.Jobs
+import gruvi.infra.media.Deck
+import gruvi.infra.media.Diary
+import gruvi.infra.media.Endless
+import gruvi.infra.media.Feed
+import gruvi.infra.media.Proxy
+import gruvi.infra.media.Saver
+import gruvi.infra.media.Watch
+import gruvi.jvm.media.Line
+import gruvi.mix.Chef
+import gruvi.moods.Moods
+import gruvi.play.Health
+import gruvi.source.Resolve
+import gruvi.time.Clock
+import gruvi.util.soft
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.launch
+
+class Graph {
+    private val clock: Clock = Clock.Sys
+    private val infra = Infra(clock, Build.LASTFM)
+    val kv = infra.kv
+    val ok = infra.ok
+    val lib = infra.lib
+    val catalog = infra.catalog
+    val lyrics = infra.lyrics
+    val settings = infra.settings
+    val net = infra.net
+    val art = infra.art
+    val resolve = Resolve(infra.pins, catalog)
+    val line = Line(resolve, infra.streams, catalog, infra.kv) { settings.tier.value.on(net.metered()) }
+    val health = Health(clock)
+    val tracker = Tracker(infra.log, clock, Session(clock), net)
+    val bg = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    val feed = Feed(ok, line, infra.cache, infra.vault)
+    private val proxy = Proxy(feed)
+    val deck = Deck(infra.mpv(kv.get("volume")?.toIntOrNull() ?: 80), proxy)
+    val saves = Saver(infra.hold, feed, bg)
+    val mixes = infra.mixes
+    val moods = Moods(infra.history, infra.labels, clock)
+    val chef =
+        Chef(infra.history, infra.links, catalog, mixes, lib, infra.drops, infra.labels, infra.tags, clock) { settings.novelty.value }
+    val jobs = Jobs(chef, mixes, feed, kv, bg)
+    private val diary = Diary(tracker, bg)
+    private val keep = Keep(deck, kv, bg)
+
+    init {
+        deck.listen(Watch(deck, feed, health, net, clock, bg))
+        deck.listen(diary)
+        deck.listen(Endless(deck, catalog, line, bg))
+        deck.volume(kv.get("volume")?.toIntOrNull() ?: 80)
+        keep.load()
+        bg.launch { soft { infra.warm() } }
+        jobs.start()
+        saves.pump()
+        bg.launch {
+            deck.now
+                .mapNotNull { it.track?.artists?.firstOrNull { a -> a.id != null } }
+                .distinctUntilChanged()
+                .collect { soft { chef.touch(it) } }
+        }
+        bg.launch {
+            deck.now
+                .map { it.volume }
+                .distinctUntilChanged()
+                .collect { kv.set("volume", it.toString()) }
+        }
+    }
+
+    fun like() {
+        val t = deck.now.value.track ?: return
+        bg.launch {
+            val on = !lib.liked(t.id).first()
+            lib.like(t, on)
+            tracker.like(t, on)
+        }
+    }
+
+    fun close() {
+        keep.save()
+        diary.close()
+        Thread.sleep(300)
+        deck.close()
+        proxy.close()
+        infra.close()
+    }
+}

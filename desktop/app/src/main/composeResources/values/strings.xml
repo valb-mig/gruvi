@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">gruvi</string>
+
+    <string name="likes">Curtidas</string>
+    <string name="recent">Tocadas recentemente</string>
+    <string name="recent_short">Histórico</string>
+    <string name="queue">Fila</string>
+    <string name="albums">Álbuns</string>
+    <string name="artists">Artistas</string>
+    <string name="songs">Músicas</string>
+    <string name="lists">Playlists</string>
+    <string name="library">Biblioteca</string>
+
+
+    <string name="home_empty">Tudo começa numa busca</string>
+    <string name="home_empty_sub">Procure uma música. A partir da primeira, o gruvi começa a te conhecer.</string>
+    <string name="search_cta">Buscar música</string>
+    <string name="search_hint">Músicas, artistas, álbuns</string>
+    <string name="no_results">Nada encontrado</string>
+
+    <string name="play">Tocar</string>
+    <string name="shuffle">Aleatório</string>
+    <string name="play_next">Tocar a seguir</string>
+    <string name="add_queue">Adicionar à fila</string>
+    <string name="add_list">Adicionar à playlist</string>
+    <string name="like">Curtir</string>
+    <string name="unlike">Remover das curtidas</string>
+    <string name="radio">Rádio da música</string>
+    <string name="go_artist">Ir para o artista</string>
+    <string name="go_album">Ir para o álbum</string>
+
+    <string name="new_list">Nova playlist</string>
+    <string name="list_name">Nome da playlist</string>
+    <string name="rename">Renomear</string>
+    <string name="delete_list">Apagar playlist</string>
+    <string name="remove_from_list">Remover da playlist</string>
+    <string name="move_up">Mover para cima</string>
+    <string name="list_empty">Playlist vazia</string>
+    <string name="list_empty_sub">Use o menu de uma música para adicionar aqui.</string>
+    <string name="likes_empty">Nenhuma curtida ainda</string>
+    <string name="likes_empty_sub">Toque no coração de uma música para guardar aqui.</string>
+    <string name="recent_empty">Nada tocado ainda</string>
+    <string name="queue_empty">Fila vazia</string>
+
+    <string name="follow">Seguir</string>
+    <string name="following">Seguindo</string>
+    <string name="top_songs">Mais tocadas</string>
+    <string name="singles">Singles e EPs</string>
+    <string name="fans">Fãs também curtem</string>
+
+    <string name="now_playing">TOCANDO AGORA</string>
+    <string name="source_wait">Buscando fonte</string>
+    <string name="source_title">Fonte do áudio</string>
+    <string name="source_sub">Escolha qual versão do YouTube toca esta música. A escolha fica salva.</string>
+    <string name="source_auto">Automático</string>
+    <string name="source_auto_sub">Prefere a versão de áudio original</string>
+    <string name="no_lyrics">Sem letra</string>
+    <string name="no_lyrics_sub">O LRCLIB não tem letra para esta música.</string>
+
+    <string name="oops">Não deu certo</string>
+    <string name="retry">Tentar de novo</string>
+
+    <string name="diag">Diagnóstico</string>
+    <string name="diag_now">Agora</string>
+    <string name="diag_idle">Nada tocando</string>
+    <string name="diag_track">Música</string>
+    <string name="diag_source">Fonte</string>
+    <string name="diag_client">Cliente</string>
+    <string name="diag_format">Formato</string>
+    <string name="diag_expires">Link expira</string>
+    <string name="diag_tier">Qualidade</string>
+    <string name="diag_log">Histórico do player</string>
+
+    <string name="kind_topic">Áudio</string>
+    <string name="kind_clip">Clipe</string>
+    <string name="kind_upload">Upload</string>
+    <string name="kind_live">Ao vivo</string>
+    <string name="kind_other">Vídeo</string>
+
+    <string name="fault_forbidden">Bloqueado</string>
+    <string name="fault_expired">Link expirou</string>
+    <string name="fault_token">Token recusado</string>
+    <string name="fault_unplayable">Indisponível</string>
+    <string name="fault_network">Sem rede</string>
+    <string name="fault_decode">Erro no áudio</string>
+    <string name="fault_stall">Travou</string>
+    <string name="fault_unknown">Erro</string>
+
+    <string name="step_refresh">renovando link</string>
+    <string name="step_switch">trocando cliente</string>
+    <string name="step_mint">renovando token</string>
+    <string name="step_wait">esperando rede</string>
+    <string name="step_alt">tentando outra versão</string>
+    <string name="step_give">pulando</string>
+
+    <string name="state_idle">Parado</string>
+    <string name="state_resolving">Buscando fonte</string>
+    <string name="state_loading">Carregando</string>
+    <string name="state_playing">Tocando</string>
+    <string name="state_paused">Pausado</string>
+    <string name="state_stalled">Travado, sem dados chegando</string>
+    <string name="state_dead">Falhou: %1$s</string>
+
+    <string name="and">e</string>
+    <string name="made">Feito pra você</string>
+    <string name="made_sub">Atualiza todo dia às 6h</string>
+    <string name="daily">Daily %1$d</string>
+    <string name="repeat_title">No repeat</string>
+    <string name="repeat_sub">O que você mais ouviu no mês</string>
+    <string name="again_title">Lembra disso?</string>
+    <string name="again_sub">Favoritas que você deixou de ouvir</string>
+    <string name="hints">Você pode gostar de</string>
+    <string name="because">porque você ouve %1$s</string>
+    <string name="less">Menos disso</string>
+    <string name="less_artist">Menos deste artista</string>
+    <string name="taste">Seu gosto</string>
+    <string name="taste_sub">Calculado só com o que você ouve, tudo neste PC.</string>
+    <string name="novelty">Conhecido ou descoberta</string>
+    <string name="novelty_sub">Quanto das Dailies vem de artistas novos</string>
+    <string name="familiar">Conhecido</string>
+    <string name="discover">Descoberta</string>
+    <string name="remake">Refazer mixes agora</string>
+    <string name="remaking">Refazendo, aparece no Início em instantes</string>
+    <string name="groups">Seus grupos</string>
+    <string name="groups_sub">Artistas que andam juntos no que você ouve</string>
+    <string name="share">%1$d% do que você ouve</string>
+    <string name="becomes_daily">vira Daily</string>
+    <string name="your_artists">Seus artistas</string>
+    <string name="now_title">Agora</string>
+    <string name="now_sub">Pra sua %1$s de %2$s</string>
+    <string name="part_dawn">madrugada</string>
+    <string name="part_morning">manhã</string>
+    <string name="part_afternoon">tarde</string>
+    <string name="part_night">noite</string>
+    <string-array name="days">
+        <item>segunda</item>
+        <item>terça</item>
+        <item>quarta</item>
+        <item>quinta</item>
+        <item>sexta</item>
+        <item>sábado</item>
+        <item>domingo</item>
+    </string-array>
+    <string name="genres">Gêneros que você pode gostar</string>
+    <string name="gate">Porta de entrada: %1$s</string>
+    <string name="weekly_title">Descobertas da semana</string>
+    <string name="weekly_sub">Artistas novos pra você: %1$s</string>
+    <string name="fresh_title">Lançamentos</string>
+    <string name="fresh_sub">Novidades de %1$s</string>
+    <string name="based_title">Baseado em %1$s</string>
+    <string name="based_sub">Parecidas com a sua playlist</string>
+    <string name="based">Baseado nas suas playlists</string>
+    <string name="smart">Shuffle esperto</string>
+    <string name="extend">Estender playlist</string>
+    <string name="extend_sub">Sugestões que combinam com o que já está aqui</string>
+    <string name="add_all">Adicionar todas</string>
+    <string name="add_to">Adicionar a %1$s</string>
+    <string name="added">Adicionada</string>
+    <string name="download">Baixar</string>
+    <string name="downloaded">Baixada</string>
+    <string name="downloading">Baixando %1$d de %2$d</string>
+    <string name="undownload">Remover downloads</string>
+    <string name="saved">Baixadas</string>
+    <string name="saved_empty">Nada baixado ainda</string>
+    <string name="saved_empty_sub">Baixe playlists, álbuns ou curtidas para ouvir sem internet.</string>
+    <string name="moods">Seus Moods</string>
+    <string name="moods_sub">Sua máquina do tempo</string>
+    <string name="your_month">Seu mês</string>
+    <string name="your_phases">Suas fases</string>
+    <string name="moods_empty">Sua máquina do tempo começa agora</string>
+    <string name="moods_empty_sub">Ouça por alguns dias e suas fases e o seu mês aparecem aqui.</string>
+    <string name="so_far">até agora</string>
+    <string name="send">Salvar e copiar</string>
+    <string name="back_in_time">Voltar no tempo</string>
+    <string name="my_phase">Minha fase</string>
+    <string name="phase_songs">As músicas dessa fase</string>
+    <string name="you_listened">Você ouviu</string>
+    <string name="more_than">%1$d% a mais que em %2$s</string>
+    <string name="less_than">%1$d% a menos que em %2$s</string>
+    <string name="artist_month">Artista do mês</string>
+    <string name="song_month">Música do mês</string>
+    <string name="your_hour">Seu horário</string>
+    <string name="you_dawn">Você é da madrugada</string>
+    <string name="you_morning">Você é da manhã</string>
+    <string name="you_afternoon">Você é da tarde</string>
+    <string name="you_night">Você é da noite</string>
+    <string name="discoveries">Descobertas</string>
+    <string name="change">Seu gosto mudou?</string>
+    <string name="same_as">%1$d% do seu top é o mesmo de %2$s</string>
+    <string name="first_month">Seu primeiro mês por aqui</string>
+    <string name="rose">Quem mais subiu: %1$s</string>
+    <string name="summary">Seu mês em resumo</string>
+    <string name="label_minutes">Minutos</string>
+    <string name="label_artist">Artista</string>
+    <string name="label_song">Música</string>
+    <string name="label_hour">Horário</string>
+    <string name="made_with">gruvi</string>
+    <string name="taste_empty">Ainda aprendendo</string>
+    <string name="taste_empty_sub">Ouça algumas músicas e o gruvi começa a montar seu perfil.</string>
+    <string name="home">Início</string>
+    <string name="find">Buscar</string>
+    <string name="lyrics">Letra</string>
+    <string name="mini">Mini player</string>
+    <string name="show">Mostrar o gruvi</string>
+    <string name="quit">Sair</string>
+    <string name="toggle">Tocar ou pausar</string>
+    <string name="next">Próxima</string>
+    <string name="prev">Anterior</string>
+    <string name="kept">Salvo em %1$s e copiado</string>
+    <string name="nothing">Nada tocando</string>
+</resources>

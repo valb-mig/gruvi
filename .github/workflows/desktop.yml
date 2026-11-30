@@ -1,0 +1,64 @@
+name: desktop
+
+on:
+  push:
+    branches: [release-desktop]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop
+  cancel-in-progress: false
+
+jobs:
+  linux:
+    name: linux
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: versão do gradle.properties
+        id: version
+        run: |
+          v=$(sed -n 's/^version=//p' desktop/gradle.properties)
+          [ -n "$v" ] || { echo "::error::versão não encontrada em desktop/gradle.properties"; exit 1; }
+          echo "tag=desktop-v$v" >> "$GITHUB_OUTPUT"
+
+      - name: conferir a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::$TAG já foi publicada. Suba a versão em desktop/gradle.properties antes de dar push na release-desktop."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            17
+          cache: gradle
+
+      - name: testar e empacotar
+        env:
+          LASTFM_KEY: ${{ secrets.LASTFM_KEY }}
+          GRUVI_JDK: ${{ env.JAVA_HOME_21_X64 }}
+        run: |
+          ./gradlew --no-daemon -p core ktlintCheck :domain:test
+          ./gradlew --no-daemon -p desktop -Ptestjdk=21 -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64 ktlintCheck :infra:test :app:createReleaseDistributable
+          tar -C desktop/app/build/compose/binaries/main-release/app -czf gruvi-desktop.tar.gz gruvi
+
+      - name: publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          cat > notes.md <<'NOTES'
+          Extraia em `~/.local/opt` e rode `~/.local/opt/gruvi/bin/gruvi`. Precisa do `mpv` instalado (libmpv). Para instalar com atalho no launcher, use `desktop/dist/install.sh` a partir do código.
+          NOTES
+          gh release create "$TAG" gruvi-desktop.tar.gz --target "$GITHUB_SHA" --title "gruvi desktop $TAG" --notes-file notes.md --latest=false

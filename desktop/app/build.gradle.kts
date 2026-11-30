@@ -1,0 +1,121 @@
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import java.util.Properties
+
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.cmp)
+}
+
+val local =
+    Properties().apply {
+        rootProject
+            .file("local.properties")
+            .takeIf { it.exists() }
+            ?.reader()
+            ?.use(::load)
+    }
+val lastfm = System.getenv("LASTFM_KEY") ?: local.getProperty("lastfm.key").orEmpty()
+val runtime = providers.environmentVariable("GRUVI_JDK").getOrElse("/usr/lib/jvm/java-27-openjdk")
+
+kotlin {
+    jvmToolchain(17)
+}
+
+java {
+    disableAutoTargetJvm()
+}
+
+val meta by tasks.registering {
+    val out = layout.buildDirectory.dir("meta")
+    val v = version.toString()
+    val key = lastfm
+    inputs.property("v", v)
+    inputs.property("key", key)
+    outputs.dir(out)
+    doLast {
+        val f = out.get().file("gruvi/app/Build.kt").asFile
+        f.parentFile.mkdirs()
+        f.writeText("package gruvi.app\n\nobject Build {\n    const val VERSION = \"$v\"\n    const val LASTFM = \"$key\"\n}\n")
+    }
+}
+
+sourceSets.main {
+    kotlin.srcDir(meta)
+}
+
+compose.resources {
+    packageOfResClass = "gruvi.ui.res"
+    nameOfResClass = "R"
+    publicResClass = false
+    generateResClass = always
+}
+
+dependencies {
+    implementation(project(":infra"))
+    implementation(libs.cmp.desktop)
+    implementation(libs.cmp.foundation)
+    implementation(libs.cmp.ui)
+    implementation(libs.cmp.resources)
+    implementation(libs.coroutines.swing)
+    implementation(libs.serialization.json)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.okhttp)
+    implementation(libs.tray)
+    testImplementation(libs.junit4)
+}
+
+tasks.test {
+    javaLauncher.set(
+        javaToolchains.launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(providers.gradleProperty("testjdk").getOrElse("27").toInt()))
+        },
+    )
+    systemProperty("shot", providers.gradleProperty("shot").getOrElse(""))
+    systemProperty("pages", providers.gradleProperty("pages").getOrElse("home"))
+    systemProperty("play", providers.gradleProperty("play").getOrElse(""))
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
+    testLogging {
+        showStandardStreams = true
+        events("passed", "failed", "skipped")
+    }
+}
+
+compose.desktop {
+    application {
+        mainClass = "gruvi.app.MainKt"
+        javaHome = runtime
+        jvmArgs +=
+            listOf(
+                "-Xmx512m",
+                "-XX:+UseSerialGC",
+                "-Dsun.java2d.uiScale.enabled=true",
+                "--enable-native-access=ALL-UNNAMED",
+                "--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED",
+            )
+        nativeDistributions {
+            targetFormats(TargetFormat.AppImage)
+            packageName = "gruvi"
+            packageVersion = version.toString()
+            description = "gruvi"
+            vendor = "gruvi"
+            modules(
+                "java.instrument",
+                "java.management",
+                "java.naming",
+                "java.sql",
+                "jdk.crypto.ec",
+                "jdk.httpserver",
+                "jdk.net",
+                "jdk.security.auth",
+                "jdk.unsupported",
+            )
+            linux {
+                iconFile.set(project.file("icon.png"))
+            }
+        }
+        buildTypes.release.proguard {
+            isEnabled.set(false)
+        }
+    }
+}

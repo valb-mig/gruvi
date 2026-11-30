@@ -1,0 +1,67 @@
+package gruvi.app
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.unit.Density
+import gruvi.ui.Key
+import gruvi.ui.LocalGraph
+import gruvi.ui.Root
+import gruvi.ui.Shell
+import gruvi.ui.Side
+import gruvi.ui.kit.Theme
+import org.jetbrains.skia.EncodedImageFormat
+import org.junit.Assume
+import org.junit.Test
+import java.io.File
+
+class ShotTest {
+    @Test
+    fun shots() {
+        Assume.assumeTrue(System.getProperty("shot") == "1")
+        val g = Graph()
+        val out = File("build/shots").apply { mkdirs() }
+        val pages = (System.getProperty("pages") ?: "home").split(",")
+        val vol = g.deck.now.value.volume
+        var who: gruvi.track.Artist? = null
+        if (System.getProperty("play") == "1") {
+            g.deck.volume(0)
+            val songs = kotlinx.coroutines.runBlocking { g.catalog.songs("deftones digital bath") }
+            g.deck.play(songs, 0, gruvi.event.Ctx.From.Search)
+            who = songs.first().artists.firstOrNull { it.id != null }
+            Thread.sleep(6_000)
+        }
+        for (p in pages) {
+            val shell = Shell()
+            when (p) {
+                "search" -> shell.nav.tab(Key.Search)
+                "library" -> shell.nav.tab(Key.Library)
+                "likes" -> shell.nav.tab(Key.Likes)
+                "moods" -> shell.nav.tab(Key.Moods)
+                "taste" -> shell.nav.tab(Key.Taste)
+                "diag" -> shell.nav.tab(Key.Diag)
+                "saved" -> shell.nav.tab(Key.Saved)
+                "queue" -> shell.side = Side.Queue
+                "words" -> shell.side = Side.Words
+                "full" -> shell.full = true
+                "artist" -> who?.let { shell.nav.go(Key.Artist(it.id!!.v, it.name)) }
+            }
+            val scene =
+                ImageComposeScene(1280, 820, Density(1f)) {
+                    CompositionLocalProvider(LocalGraph provides g) { Theme { Root(shell) } }
+                }
+            var t = 0L
+            repeat(40) {
+                scene.render(t)
+                Thread.sleep(200)
+                t += 200_000_000L
+            }
+            val img = scene.render(t)
+            File(out, "$p.png").writeBytes(img.encodeToData(EncodedImageFormat.PNG)!!.bytes)
+            scene.close()
+            println("shot $p")
+        }
+        g.deck.volume(vol)
+        Thread.sleep(500)
+        g.close()
+    }
+}
