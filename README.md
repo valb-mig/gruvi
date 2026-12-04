@@ -4,7 +4,7 @@
 
 <h1 align="center">gruvi</h1>
 
-<p align="center">Player pessoal de YouTube Music para Android e Linux: você vê de onde vem o áudio, vê por que a música parou e recebe mixes montados só com o que você ouve, tudo calculado no próprio celular.</p>
+<p align="center">Player pessoal e não oficial de YouTube Music para Android e Linux: você vê de onde vem o áudio, vê por que a música parou e recebe mixes montados só com o que você ouve, tudo calculado no próprio celular.</p>
 
 <p align="center"><a href="https://github.com/valb-mig/gruvi/releases/latest/download/gruvi.apk">Baixar o APK</a> · <a href="https://github.com/valb-mig/gruvi/releases">Releases</a></p>
 
@@ -147,6 +147,10 @@ O PC tem o próprio workflow, [desktop](.github/workflows/desktop.yml): suba `ve
 - [LRCLIB](https://lrclib.net) para as letras e [Last.fm](https://www.last.fm/api) para as tags.
 - Ícones [Lucide](https://lucide.dev) (ISC) e fonte [Inter](https://rsms.me/inter/) (OFL).
 
+## Aviso
+
+O gruvi é um cliente não oficial, sem vínculo com o Google ou com o YouTube. YouTube e YouTube Music são marcas do Google LLC. O app não hospeda nem redistribui músicas: toca o que o YouTube Music entrega, e os downloads ficam na pasta de dados do próprio app, só para ouvir offline. O projeto não tem fins comerciais. Usar um cliente não oficial pode ir contra os Termos de Serviço do YouTube, e quem usa assume esse risco.
+
 ## Licença
 
-Projeto pessoal, sem distribuição pública. Como inclui código GPL-3, qualquer distribuição do app precisa seguir a GPL-3.
+[GPL-3.0](LICENSE). O código e os recursos de terceiros estão nos Créditos, e a origem de cada um está no [ADR](ADR.md).
