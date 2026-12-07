@@ -14,8 +14,16 @@ class Tracker(
 ) {
     suspend fun start(t: Track, from: From) = put(Kind.Start, from, t)
 
-    suspend fun stop(t: Track, from: From, played: Long, ended: Boolean) =
-        put(Judge.of(played, t.ms, ended), from, t, played)
+    suspend fun stop(
+        t: Track,
+        from: From,
+        played: Long,
+        ended: Boolean,
+        len: Long? = null,
+    ) {
+        val known = if (t.ms == null && len != null && len > 0) t.copy(ms = len) else t
+        put(Judge.of(played, known.ms, ended), from, known, played)
+    }
 
     suspend fun repeat(t: Track, from: From) = put(Kind.Repeat, from, t)
 

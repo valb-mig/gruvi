@@ -14,5 +14,6 @@ data class Artist(
         val albums: List<Album>,
         val singles: List<Album>,
         val related: List<Artist>,
+        val videos: List<Track> = emptyList(),
     )
 }

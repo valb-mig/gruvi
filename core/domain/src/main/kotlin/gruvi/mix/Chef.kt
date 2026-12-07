@@ -8,6 +8,7 @@ import gruvi.graph.Group
 import gruvi.graph.Groups
 import gruvi.graph.Links
 import gruvi.lib.Lib
+import gruvi.show.Reel
 import gruvi.tag.Genres
 import gruvi.tag.Labels
 import gruvi.tag.Tags
@@ -35,6 +36,7 @@ class Chef(
     private val labels: Labels,
     private val tags: Tags?,
     private val clock: Clock,
+    private val reel: Reel?,
     private val novelty: () -> Double,
 ) {
     data class Look(
@@ -79,7 +81,7 @@ class Chef(
             }
         val weekly = prev.kept(Mix.Kind.Weekly, Week.since(at, off, DayOfWeek.MONDAY)) ?: weekly(s, hints, pages)
         val fresh = prev.kept(Mix.Kind.Fresh, Week.since(at, off, DayOfWeek.FRIDAY)) ?: fresh(s, pages)
-        val extra = listOfNotNull(weekly, fresh, Picks.repeat(s.events, s.p), Picks.again(s.p))
+        val extra = listOfNotNull(weekly, fresh, Picks.repeat(s.events, s.p), Picks.again(s.p), soft { reel?.mix(s.p) })
         store.save(listOfNotNull(now(s, pages)) + dailies + extra + based(s, pages), hints.take(HINTS), Genres.suggest(s.p, hints, lab))
     }
 

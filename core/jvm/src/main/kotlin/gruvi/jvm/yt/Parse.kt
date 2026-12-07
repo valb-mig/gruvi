@@ -141,6 +141,15 @@ internal object Parse {
         return Album(Album.Id(id), r["title"].text() ?: return null, m.artists, m.year, art(r["thumbnailRenderer"]))
     }
 
+    fun clip(
+        r: JsonElement?,
+        who: Artist,
+    ): Track? {
+        val id = r.find("watchEndpoint")["videoId"].str ?: return null
+        val title = r["title"].text() ?: return null
+        return Track(Track.Id(id), title, listOf(who), art = art(r["thumbnailRenderer"]), kind = Kind.Upload)
+    }
+
     fun artist(r: JsonElement?): Artist? {
         val nav = browse(r)
         val id = nav["browseId"].str ?: return null
