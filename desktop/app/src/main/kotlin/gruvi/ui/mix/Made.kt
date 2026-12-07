@@ -35,6 +35,9 @@ import gruvi.ui.kit.Option
 import gruvi.ui.kit.Pad
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
+import gruvi.ui.kit.tint
+import gruvi.ui.kit.tone
+import gruvi.ui.kit.wash
 import gruvi.ui.res.R
 import gruvi.ui.res.again_sub
 import gruvi.ui.res.again_title
@@ -55,6 +58,8 @@ import gruvi.ui.res.part_morning
 import gruvi.ui.res.part_night
 import gruvi.ui.res.repeat_sub
 import gruvi.ui.res.repeat_title
+import gruvi.ui.res.shows_sub
+import gruvi.ui.res.shows_title
 import gruvi.ui.res.songs
 import gruvi.ui.res.weekly_sub
 import gruvi.ui.res.weekly_title
@@ -72,6 +77,7 @@ fun names(list: List<String>): String {
 fun title(m: Mix): String =
     when (m.kind) {
         Mix.Kind.Now -> stringResource(R.string.now_title)
+        Mix.Kind.Shows -> stringResource(R.string.shows_title)
         Mix.Kind.Daily ->
             m.name?.replaceFirstChar { it.uppercase() }
                 ?: stringResource(R.string.daily, (m.id.removePrefix("daily").toIntOrNull() ?: 0) + 1)
@@ -86,6 +92,7 @@ fun title(m: Mix): String =
 fun sub(m: Mix): String =
     when (m.kind) {
         Mix.Kind.Now -> moment(m.name)
+        Mix.Kind.Shows -> stringResource(R.string.shows_sub, names(m.seeds.map { it.name }))
         Mix.Kind.Daily -> names(m.seeds.map { it.name })
         Mix.Kind.Weekly -> stringResource(R.string.weekly_sub, names(m.seeds.map { it.name }))
         Mix.Kind.Fresh -> stringResource(R.string.fresh_sub, names(m.seeds.map { it.name }))
@@ -117,7 +124,9 @@ fun MixPage(k: Key.Mix) {
     val g = LocalGraph.current
     val all by remember { g.mixes.mixes() }.collectAsState(null)
     val on = current()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = Pad) {
+    val tint = tint(all?.firstOrNull { it.id == k.id }?.items?.firstOrNull()?.track?.art)
+    val base = Kit.c.surface
+    LazyColumn(Modifier.fillMaxSize().wash(base, 480.dp, 0.3f) { tint.tone(base) }, contentPadding = Pad) {
         item { Top() }
         val list = all
         if (list == null) {

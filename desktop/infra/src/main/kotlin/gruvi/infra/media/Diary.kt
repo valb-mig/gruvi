@@ -9,12 +9,18 @@ import kotlinx.coroutines.launch
 class Diary(
     private val tracker: Tracker,
     private val bg: CoroutineScope,
+    private val len: () -> Long,
 ) : Deck.Ear {
     private var cur: Track? = null
     private var from = From.Other
     private var played = 0L
     private var since = 0L
     private var on = false
+    private var known = 0L
+
+    override fun changed() {
+        if (cur != null) len().takeIf { it > 0 }?.let { known = it }
+    }
 
     override fun playing(on: Boolean) {
         this.on = on
@@ -38,6 +44,7 @@ class Diary(
         val f = c.from
         cur = t
         from = f
+        known = t.ms ?: 0
         if (on) since = System.nanoTime() / 1_000_000
         bg.launch {
             if (why == Deck.Why.Repeat) tracker.repeat(t, f)
@@ -50,8 +57,10 @@ class Diary(
         val t = cur ?: return
         val f = from
         val ms = played
+        val n = known.takeIf { it > 0 }
         cur = null
         played = 0
-        bg.launch { tracker.stop(t, f, ms, ended) }
+        known = 0
+        bg.launch { tracker.stop(t, f, ms, ended, n) }
     }
 }

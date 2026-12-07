@@ -25,10 +25,18 @@ class ShotTest {
         var who: gruvi.track.Artist? = null
         if (System.getProperty("play") == "1") {
             g.deck.volume(0)
-            val songs = kotlinx.coroutines.runBlocking { g.catalog.songs("deftones digital bath") }
+            val q = System.getProperty("query")?.ifBlank { null } ?: "deftones digital bath"
+            val songs =
+                kotlinx.coroutines.runBlocking {
+                    gruvi.catalog.Link.id(q)?.let { listOfNotNull(g.catalog.track(it)) } ?: g.catalog.songs(q)
+                }
             g.deck.play(songs, 0, gruvi.event.Ctx.From.Search)
             who = songs.first().artists.firstOrNull { it.id != null }
             Thread.sleep(6_000)
+            System.getProperty("seek")?.toLongOrNull()?.let {
+                g.deck.seek(it)
+                Thread.sleep(2_000)
+            }
         }
         for (p in pages) {
             val shell = Shell()
@@ -39,6 +47,7 @@ class ShotTest {
                 "moods" -> shell.nav.tab(Key.Moods)
                 "taste" -> shell.nav.tab(Key.Taste)
                 "diag" -> shell.nav.tab(Key.Diag)
+                "settings" -> shell.nav.tab(Key.Settings)
                 "saved" -> shell.nav.tab(Key.Saved)
                 "queue" -> shell.side = Side.Queue
                 "words" -> shell.side = Side.Words

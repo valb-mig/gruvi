@@ -11,11 +11,17 @@ import gruvi.infra.media.Feed
 import gruvi.infra.media.Proxy
 import gruvi.infra.media.Saver
 import gruvi.infra.media.Watch
+import gruvi.jvm.kv.Shows
 import gruvi.jvm.media.Line
 import gruvi.mix.Chef
 import gruvi.moods.Moods
 import gruvi.play.Health
+import gruvi.show.Reel
+import gruvi.show.Scout
+import gruvi.show.Show
+import gruvi.show.Tunes
 import gruvi.source.Resolve
+import gruvi.taste.Faves
 import gruvi.time.Clock
 import gruvi.util.soft
 import kotlinx.coroutines.CoroutineScope
@@ -48,11 +54,15 @@ class Graph {
     val deck = Deck(infra.mpv(kv.get("volume")?.toIntOrNull() ?: 80), proxy)
     val saves = Saver(infra.hold, feed, bg)
     val mixes = infra.mixes
-    val moods = Moods(infra.history, infra.labels, clock)
+    val scout = Scout(catalog, Shows(infra.kv))
+    private val tunes = Tunes(infra.history)
+    val moods = Moods(tunes, infra.labels, clock)
+    val faves = Faves(infra.history, clock)
+    private val reel = Reel(infra.history, scout, catalog, clock)
     val chef =
-        Chef(infra.history, infra.links, catalog, mixes, lib, infra.drops, infra.labels, infra.tags, clock) { settings.novelty.value }
+        Chef(tunes, infra.links, catalog, mixes, lib, infra.drops, infra.labels, infra.tags, clock, reel) { settings.novelty.value }
     val jobs = Jobs(chef, mixes, feed, kv, bg)
-    private val diary = Diary(tracker, bg)
+    private val diary = Diary(tracker, bg) { deck.now.value.len }
     private val keep = Keep(deck, kv, bg)
 
     init {
@@ -66,7 +76,7 @@ class Graph {
         saves.pump()
         bg.launch {
             deck.now
-                .mapNotNull { it.track?.artists?.firstOrNull { a -> a.id != null } }
+                .mapNotNull { it.track?.takeUnless(Show::of)?.artists?.firstOrNull { a -> a.id != null } }
                 .distinctUntilChanged()
                 .collect { soft { chef.touch(it) } }
         }
