@@ -9,6 +9,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.media3.common.util.UnstableApi
 import gruvi.app.Deck.Cue
@@ -17,6 +18,7 @@ import gruvi.event.Ctx.From
 import gruvi.lib.Playlist
 import gruvi.lib.Saves
 import gruvi.mix.Discover
+import gruvi.share.Pack
 import gruvi.track.Track
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
@@ -37,9 +39,12 @@ import gruvi.ui.kit.LocalSheets
 import gruvi.ui.kit.Option
 import gruvi.ui.kit.Pad
 import gruvi.ui.kit.span
+import gruvi.ui.share.Scan
+import gruvi.ui.share.send
 import gruvi.util.soft
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -130,6 +135,7 @@ fun ListPage(k: Key.Playlist) {
     val g = LocalGraph.current
     val nav = LocalNav.current
     val sheets = LocalSheets.current
+    val ctx = LocalContext.current
     val id = Playlist.Id(k.id)
     val name by remember(k.id) { g.lib.lists() }.collectAsState(null)
     val title = name?.firstOrNull { it.id == id }?.name ?: k.name
@@ -152,6 +158,16 @@ fun ListPage(k: Key.Playlist) {
                 sheets.open {
                     Option(Icons.Edit, stringResource(R.string.rename), {
                         sheets.open { Make(title) { n -> g.bg.launch { g.lib.rename(id, n) } } }
+                    })
+                    Option(Icons.Share, stringResource(R.string.export_file), {
+                        g.bg.launch {
+                            val p = Pack.Songs(title, g.lib.list(id).first())
+                            withContext(Dispatchers.Main) { p.send(ctx, title) }
+                        }
+                        sheets.close()
+                    })
+                    Option(Icons.Qr, stringResource(R.string.show_qr), {
+                        sheets.open { Scan { Pack.Songs(title, g.lib.list(id).first()) } }
                     })
                     Option(Icons.Trash, stringResource(R.string.delete_list), {
                         g.bg.launch { g.lib.drop(id) }

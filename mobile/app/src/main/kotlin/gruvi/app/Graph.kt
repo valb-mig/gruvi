@@ -9,11 +9,13 @@ import gruvi.infra.job.Jobs
 import gruvi.infra.media.Feed
 import gruvi.infra.media.Parts
 import gruvi.infra.media.Stash
+import gruvi.jvm.kv.Book
 import gruvi.jvm.kv.Shows
 import gruvi.jvm.media.Line
 import gruvi.mix.Chef
 import gruvi.moods.Moods
 import gruvi.play.Health
+import gruvi.share.Take
 import gruvi.show.Reel
 import gruvi.show.Scout
 import gruvi.show.Show
@@ -56,8 +58,11 @@ class Graph(ctx: Context) {
     val moods = Moods(tunes, infra.labels, clock)
     val faves = Faves(infra.history, clock)
     private val reel = Reel(infra.history, scout, catalog, clock)
+    val kv = infra.kv
+    val book = Book(kv)
+    val take = Take(catalog, lib, book)
     val chef =
-        Chef(tunes, infra.links, catalog, mixes, lib, infra.drops, infra.labels, infra.tags, clock, reel) { settings.novelty.value }
+        Chef(tunes, infra.links, catalog, mixes, lib, infra.drops, infra.labels, infra.tags, clock, reel, book) { settings.novelty.value }
 
     init {
         bg.launch { soft { infra.warm() } }

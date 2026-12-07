@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -120,6 +121,31 @@ fun Wide(
     onClick: () -> Unit,
     width: Dp = 260.dp,
 ) = Tile(title, sub, onClick, size = width) { Poster(art, Modifier.width(width), round = Radius.l, ratio = 16f / 9f) }
+
+@Composable
+fun Lit(
+    arts: List<Art?>,
+    title: String,
+    sub: String?,
+    onClick: () -> Unit,
+    wide: Boolean = false,
+) {
+    Column(
+        Modifier.width(if (wide) 304.dp else 148.dp).tap(onClick = onClick),
+        verticalArrangement = Arrangement.spacedBy(Space.s),
+    ) {
+        Halo(arts, wide = wide) {
+            Row(Modifier.padding(Space.l), verticalAlignment = Alignment.CenterVertically) {
+                arts.firstOrNull { it != null }?.let {
+                    Cover(it, 26.dp, circle = true)
+                    Spacer(Modifier.width(Space.s))
+                }
+                T(title, style = Kit.t.head.copy(fontWeight = FontWeight.Bold))
+            }
+        }
+        sub?.let { T(it, Modifier.padding(horizontal = Space.xs), style = Kit.t.sub, color = Kit.c.sub, lines = 2) }
+    }
+}
 
 @Composable
 fun Mosaic(

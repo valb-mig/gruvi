@@ -54,6 +54,7 @@ import gruvi.ui.kit.Pad
 import gruvi.ui.kit.Seek
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
+import gruvi.ui.share.Swap
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -71,6 +72,7 @@ fun Taste() {
             val nav = LocalNav.current
             Action(stringResource(R.string.moods), { nav.go(Key.Moods) }, Modifier.padding(horizontal = Space.l), icon = Icons.Hourglass)
         }
+        item { Swap() }
         when (val r = res) {
             Res.Wait -> item { Busy() }
             is Res.Err -> item { Oops(r.e) { tick++ } }

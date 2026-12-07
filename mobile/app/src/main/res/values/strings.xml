@@ -127,21 +127,20 @@
     <string name="share">%1$d%% do que você ouve</string>
     <string name="becomes_daily">vira Daily</string>
     <string name="your_artists">Seus artistas</string>
-    <string name="now_title">Agora</string>
-    <string name="now_sub">Pra sua %1$s de %2$s</string>
+    <string name="now_title">Continuar</string>
+    <string name="day">Seu dia</string>
+    <string name="today">Hoje</string>
+    <string name="now_label">Agora</string>
+    <string name="next_label">Em seguida</string>
+    <string name="day_sub">%1$s · manhã, tarde e noite</string>
+    <string name="keep_list">Salvar</string>
+    <string name="kept_list">Playlist salva</string>
+    <string name="keep_fail">Não deu pra salvar</string>
+    <string name="styles">Seus estilos</string>
     <string name="part_dawn">madrugada</string>
     <string name="part_morning">manhã</string>
     <string name="part_afternoon">tarde</string>
     <string name="part_night">noite</string>
-    <string-array name="days">
-        <item>segunda</item>
-        <item>terça</item>
-        <item>quarta</item>
-        <item>quinta</item>
-        <item>sexta</item>
-        <item>sábado</item>
-        <item>domingo</item>
-    </string-array>
     <string name="genres">Gêneros que você pode gostar</string>
     <string name="gate">Porta de entrada: %1$s</string>
     <string name="weekly_title">Descobertas da semana</string>
@@ -206,4 +205,23 @@
     <string name="no_setlist_sub">Este vídeo não lista as músicas na descrição.</string>
     <string name="search_in">Buscar em %1$s</string>
     <string name="faves">Suas músicas favoritas</string>
+    <string name="export_file">Exportar arquivo</string>
+    <string name="show_qr">Mostrar QR</string>
+    <string name="qr_scan">Aponte a câmera do outro celular</string>
+    <string name="qr_big">Grande demais pro QR. Use o arquivo.</string>
+    <string name="swap">Compartilhar</string>
+    <string name="swap_sub">Mande seu gosto pra alguém ou traga o de um amigo.</string>
+    <string name="my_taste">Compartilhar meu gosto</string>
+    <string name="my_taste_sub">Vão os artistas que você mais ouve e as favoritas. O histórico fica aqui.</string>
+    <string name="your_name">Seu nome</string>
+    <string name="send_file">Enviar arquivo</string>
+    <string name="import_file">Importar arquivo</string>
+    <string name="guest">Gosto de %1$s</string>
+    <string name="guest_sub">%1$d artistas</string>
+    <string name="importing">Importando…</string>
+    <string name="got_list">Playlist importada</string>
+    <string name="got_taste">Gosto de %1$s adicionado</string>
+    <string name="bad_file">Arquivo inválido</string>
+    <string name="duo_title">Você + %1$s</string>
+    <string name="duo_sub">Seu gosto misturado com o de %1$s</string>
 </resources>

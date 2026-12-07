@@ -40,14 +40,13 @@ import gruvi.ui.kit.Glyph
 import gruvi.ui.kit.Header
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
+import gruvi.ui.kit.Lit
 import gruvi.ui.kit.LocalSheets
-import gruvi.ui.kit.Mosaic
 import gruvi.ui.kit.Pad
 import gruvi.ui.kit.Pill
 import gruvi.ui.kit.Shelf
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
-import gruvi.ui.kit.Tile
 import gruvi.ui.kit.Wide
 import gruvi.ui.kit.span
 import gruvi.ui.kit.tap
@@ -90,7 +89,15 @@ fun Home() {
         }
         val (based, all) = mixes.partition { it.kind == Mix.Kind.Based }
         val shows = all.firstOrNull { it.kind == Mix.Kind.Shows }
-        val made = all - setOfNotNull(shows)
+        val now = all.firstOrNull { it.kind == Mix.Kind.Now }
+        val whole = all.firstOrNull { it.kind == Mix.Kind.Day }
+        val parts = all.filter { it.kind == Mix.Kind.Part }
+        val day = listOfNotNull(now, whole) + parts
+        val styles = all.filter { it.kind == Mix.Kind.Style }
+        val made = all - setOfNotNull(shows) - day.toSet() - styles.toSet()
+        if (day.isNotEmpty()) {
+            item(key = "day") { Today(now, whole, parts) }
+        }
         shows?.let { m ->
             item(key = "shows") {
                 Shelf(stringResource(R.string.shows_title), null, Icons.Wave, { nav.go(Key.Mix(m.id)) }) {
@@ -104,6 +111,13 @@ fun Home() {
             item(key = "made") {
                 Shelf(stringResource(R.string.made), stringResource(R.string.made_sub), Icons.Wave, { nav.go(Key.Taste) }) {
                     items(made, key = { it.id }) { m -> MixCard(m) }
+                }
+            }
+        }
+        if (styles.isNotEmpty()) {
+            item(key = "styles") {
+                Shelf(stringResource(R.string.styles), null, Icons.Disc) {
+                    items(styles, key = { it.id }) { m -> MixCard(m) }
                 }
             }
         }
@@ -216,7 +230,7 @@ fun Home() {
 @Composable
 private fun MixCard(m: Mix) {
     val nav = LocalNav.current
-    Tile(title(m), sub(m), { nav.go(Key.Mix(m.id)) }) { Mosaic(m.items.map { it.track.art }, 140.dp) }
+    Lit(m.items.map { it.track.art }, title(m), sub(m), { nav.go(Key.Mix(m.id)) }, wide = m.kind == Mix.Kind.Day)
 }
 
 @UnstableApi
