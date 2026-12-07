@@ -14,7 +14,7 @@ data class Mix(
     val ref: String? = null,
     val name: String? = null,
 ) {
-    enum class Kind { Now, Daily, Weekly, Fresh, Based, Repeat, Again, Shows }
+    enum class Kind { Now, Daily, Weekly, Fresh, Based, Repeat, Again, Shows, Duo }
 
     val tracks: List<Track> get() = items.map { it.track }
 }
