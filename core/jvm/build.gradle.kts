@@ -18,6 +18,7 @@ dependencies {
     implementation(libs.ktor.negotiation)
     implementation(libs.ktor.json)
     implementation(libs.serialization.json)
+    implementation(libs.zxing)
     testImplementation(libs.junit4)
     testImplementation(libs.coroutines.test)
 }
