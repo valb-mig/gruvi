@@ -44,6 +44,8 @@ class Shelf(private val mind: Mind) : Mixes {
 
     override suspend fun put(m: Mix) = mind.putMix(MixRow(m.id, m.kind.name, m.seeds.json(), m.items.items(), m.made, -1, m.ref, m.name))
 
+    override suspend fun drop(id: String) = mind.dropMix(id)
+
     override suspend fun made(): Long? = mind.made()
 
     private fun rows(hints: List<Hint>) =

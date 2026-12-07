@@ -15,6 +15,7 @@ import gruvi.share.with
 import gruvi.show.Reel
 import gruvi.tag.Genres
 import gruvi.tag.Labels
+import gruvi.tag.Tag
 import gruvi.tag.Tags
 import gruvi.taste.History
 import gruvi.taste.Moment
@@ -44,6 +45,10 @@ class Chef(
     private val guests: Guests?,
     private val novelty: () -> Double,
 ) {
+    private var ran = 0L
+    private var cooked = false
+    private var seen: Long? = null
+
     data class Look(
         val groups: List<Cluster>,
         val artists: List<Row>,
@@ -66,6 +71,7 @@ class Chef(
     private var taste: Pair<Long, Map<Artist.Id, Double>>? = null
 
     suspend fun cook() {
+        cooked = true
         grow(state().p.top(GROW))
         val s = state()
         val at = s.p.at
@@ -86,19 +92,25 @@ class Chef(
             }
         val weekly = prev.kept(Mix.Kind.Weekly, Week.since(at, off, DayOfWeek.MONDAY)) ?: weekly(s, hints, pages)
         val fresh = prev.kept(Mix.Kind.Fresh, Week.since(at, off, DayOfWeek.FRIDAY)) ?: fresh(s, pages)
+        val styles = prev.filter {
+            it.kind == Mix.Kind.Style && it.made >= Week.since(at, off, DayOfWeek.MONDAY)
+        }.ifEmpty { styles(s, pages, lab) }
         val duos = guests?.all()?.first().orEmpty().mapNotNull { g -> soft { duo(s, g, pages) } }
         val extra = listOfNotNull(weekly, fresh, Picks.repeat(s.events, s.p), Picks.again(s.p), soft { reel?.mix(s.p) }) + duos
-        store.save(listOfNotNull(now(s, pages)) + dailies + extra + based(s, pages), hints.take(HINTS), Genres.suggest(s.p, hints, lab))
+        store.save(day(s, prev, pages) + dailies + extra + styles + based(s, pages), hints.take(HINTS), Genres.suggest(s.p, hints, lab))
     }
 
     suspend fun now() {
-        now(state(), Pages(catalog))?.let { store.put(it) }
+        val prev = store.mixes().first()
+        val fresh = day(state(), prev, Pages(catalog))
+        prev.filter { m -> m.kind in DAY && fresh.none { it.id == m.id } }.forEach { store.drop(it.id) }
+        fresh.forEach { store.put(it) }
     }
 
     suspend fun late(): Boolean {
         val at = clock.now()
-        val m = store.mixes().first().firstOrNull { it.kind == Mix.Kind.Now } ?: return true
-        return at - m.made > MOMENT || Moment.parse(m.name)?.part != Moment.of(at, clock.off(at)).part
+        val part = Moment.of(at, clock.off(at)).part
+        return at - ran > MOMENT || part != Moment.of(ran, clock.off(ran)).part || session(history.events(at - LIVE), at) != seen
     }
 
     suspend fun touch(a: Artist) {
@@ -136,7 +148,9 @@ class Chef(
         return Look(clusters, rows)
     }
 
-    suspend fun stale(): Boolean = store.made()?.let { clock.now() - it > Profile.DAY } ?: true
+    suspend fun stale(): Boolean =
+        (!cooked && store.mixes().first().none { it.kind == Mix.Kind.Style }) ||
+            store.made()?.let { clock.now() - it > Profile.DAY } ?: true
 
     private suspend fun affinity(): Map<Artist.Id, Double> {
         val now = clock.now()
@@ -205,26 +219,86 @@ class Chef(
         return Picks.hints(s.p, s.g, links.who(near) + s.p.who, n)
     }
 
-    private suspend fun now(s: State, pages: Pages): Mix? {
+    private fun session(
+        events: List<Event>,
+        at: Long,
+    ): Long? = events.lastOrNull { Profile.weight(it.kind) > 0 && it.track != null }?.takeIf { at - it.at < LIVE }?.ctx?.session
+
+    private suspend fun day(
+        s: State,
+        prev: List<Mix>,
+        pages: Pages,
+    ): List<Mix> {
         val at = s.p.at
-        val m = Moment.of(at, clock.off(at))
+        val parts =
+            Day.today(at, clock.off(at)).mapNotNull { m ->
+                prev.firstOrNull { it.kind == Mix.Kind.Part && it.name == m.key() && at - it.made < Profile.DAY }
+                    ?: soft { part(s, m, pages) }
+            }
+        seen = session(s.events, at)
+        ran = at
+        return listOfNotNull(seen?.let { soft { live(s, it, pages) } }, Day.main(parts, at)) + parts
+    }
+
+    private suspend fun live(
+        s: State,
+        session: Long,
+        pages: Pages,
+    ): Mix? {
+        val at = s.p.at
+        val heard = s.events.filter { it.ctx.session == session && Profile.weight(it.kind) > 0 }.mapNotNull { it.track }
+        val seeds = heard.distinctBy { it.id }.takeLast(2)
+        val who = heard.mapNotNull { it.artists.firstOrNull()?.id }.filter { it !in s.p.banned }.distinct().takeLast(3)
+        val fit = Moment.affinity(s.events, Moment.of(at, clock.off(at)), at).filterKeys { it !in s.p.banned }.toMutableMap()
+        val top = fit.values.maxOrNull() ?: 1.0
+        who.forEach { fit.merge(it, top, Double::plus) }
+        val items = Now.build(s.p, fit, s.g, radio(seeds) + who.flatMap { pages.top(it) }, seed(at, 99))
+        return items.takeIf {
+            it.size >= MIN
+        }?.let { Mix("now", Mix.Kind.Now, who.mapNotNull(s.p.who::get), it, at, ref = session.toString()) }
+    }
+
+    private suspend fun part(
+        s: State,
+        m: Moment,
+        pages: Pages,
+    ): Mix? {
+        val at = s.p.at
         val fit = Moment.affinity(s.events, m, at).filterKeys { it !in s.p.banned }
         if (fit.isEmpty()) return null
         val tops = fit.entries.sortedByDescending { it.value }.map { it.key }.take(3)
-        val good = s.events.filter { Profile.weight(it.kind) > 0 && it.track != null }
-        val live =
-            good.lastOrNull()?.takeIf { at - it.at < SESSION }?.let { l ->
-                good.filter { it.ctx.session == l.ctx.session }.mapNotNull { it.track }.distinctBy { it.id }.takeLast(2)
-            }
         val seeds =
-            live ?: s.p.songs.entries
-                .sortedByDescending { it.value }
-                .mapNotNull { s.p.tracks[it.key] }
-                .filter { it.artists.firstOrNull()?.id in tops }
+            s.events
+                .filter { Profile.weight(it.kind) > 0 && m.near(Moment.of(it.at, it.off)) >= 1.0 }
+                .mapNotNull { it.track }
+                .filter { it.id !in s.p.hidden }
+                .groupBy { it.id }
+                .values
+                .sortedByDescending { it.size }
                 .take(2)
-        val items = Now.build(s.p, fit, s.g, radio(seeds) + tops.flatMap { pages.top(it) }, seed(at, 99))
-        return items.takeIf { it.size >= MIN }?.let { Mix("now", Mix.Kind.Now, tops.mapNotNull(s.p.who::get), it, at, name = m.key()) }
+                .map { it.first() }
+        val items = Now.build(s.p, fit, s.g, radio(seeds) + tops.flatMap { pages.top(it) }, seed(at, 90 + m.part.ordinal))
+        return items.takeIf { it.size >= MIN }?.let {
+            Mix("part:${m.part.name}", Mix.Kind.Part, tops.mapNotNull(s.p.who::get), it, at, name = m.key())
+        }
     }
+
+    private suspend fun styles(
+        s: State,
+        pages: Pages,
+        lab: Map<Artist.Id, List<Tag>>,
+    ): List<Mix> =
+        Groups
+            .of(s.p, s.g)
+            .mapNotNull { gr -> Genres.name(gr.members, s.p, lab)?.let { gr to it } }
+            .distinctBy { it.second }
+            .take(STYLES)
+            .mapIndexedNotNull { i, (gr, name) ->
+                val items = Blend.daily(gr, s.p, s.g, pool(gr, s, pages, REACH), maxOf(novelty(), STYLE_NEW), seed(s.p.at, 50 + i), STYLE)
+                items.takeIf {
+                    it.size >= MIN
+                }?.let { Mix("style$i", Mix.Kind.Style, gr.members.take(3).mapNotNull(s.p.who::get), it, s.p.at, name = name) }
+            }
 
     private suspend fun weekly(s: State, hints: List<Hint>, pages: Pages): Mix? {
         val tops = hints.mapNotNull { h -> h.artist.id?.let { it to pages.top(it) } }.toMap()
@@ -259,7 +333,12 @@ class Chef(
             }
         }
 
-    private suspend fun pool(gr: Group, s: State, pages: Pages): List<Track> {
+    private suspend fun pool(
+        gr: Group,
+        s: State,
+        pages: Pages,
+        reach: Int = 2,
+    ): List<Track> {
         val own = gr.members.toSet()
         val seeds =
             s.p.songs.entries
@@ -267,7 +346,7 @@ class Chef(
                 .mapNotNull { s.p.tracks[it.key] }
                 .filter { it.artists.firstOrNull()?.id in own }
                 .take(SEEDS)
-        return radio(seeds) + (gr.members.take(2) + near(gr.members, own, s)).flatMap { pages.top(it) }
+        return radio(seeds) + (gr.members.take(reach) + near(gr.members, own, s)).flatMap { pages.top(it) }
     }
 
     private suspend fun pool(base: List<Track>, s: State, pages: Pages): List<Track> {
@@ -317,5 +396,11 @@ class Chef(
         const val BASE = 5
         const val LISTS = 3
         const val DUO = 8
+        const val LIVE = 2 * 3_600_000L
+        val DAY = setOf(Mix.Kind.Now, Mix.Kind.Day, Mix.Kind.Part)
+        const val STYLES = 6
+        const val STYLE = 50
+        const val STYLE_NEW = 0.25
+        const val REACH = 5
     }
 }

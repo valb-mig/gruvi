@@ -66,6 +66,9 @@ interface Mind {
     @Upsert
     suspend fun putMix(m: MixRow)
 
+    @Query("DELETE FROM mix WHERE id = :id")
+    suspend fun dropMix(id: String)
+
     @Query("SELECT id FROM `release` WHERE id IN (:ids)")
     suspend fun released(ids: List<String>): List<String>
 
