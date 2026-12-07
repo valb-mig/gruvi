@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import gruvi.app.R
+import gruvi.catalog.Link
 import gruvi.event.Ctx.From
 import gruvi.track.Album
 import gruvi.track.Artist
@@ -55,7 +56,7 @@ import gruvi.util.soft
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private enum class Tab { Songs, Artists, Albums }
+private enum class Tab { Songs, Artists, Albums, Videos }
 
 @UnstableApi
 @Composable
@@ -69,7 +70,7 @@ fun Search() {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val recent by remember { g.lib.searches() }.collectAsState(emptyList())
     val hints by produceState(emptyList<String>(), q, sent) {
-        if (q.isBlank() || q == sent) {
+        if (q.isBlank() || q == sent || Link.id(q) != null) {
             value = emptyList()
             return@produceState
         }
@@ -82,7 +83,7 @@ fun Search() {
             q = v
             sent = v
             keys?.hide()
-            g.bg.launch { g.tracker.search(v) }
+            if (Link.id(v) == null) g.bg.launch { g.tracker.search(v) }
         }
     }
     LaunchedEffect(Unit) { if (sent.isEmpty()) focus.requestFocus() }
@@ -99,12 +100,14 @@ fun Search() {
             Field(q, { q = it }, stringResource(R.string.search_hint), Modifier.weight(1f), focus, onDone = { send(q) })
         }
         when {
+            sent.isNotEmpty() && q == sent && Link.id(sent) != null -> Found(sent, Tab.Videos)
             sent.isNotEmpty() && q == sent -> {
                 Pill(
                     listOf(
                         0 to stringResource(R.string.songs),
                         1 to stringResource(R.string.artists),
                         2 to stringResource(R.string.albums),
+                        3 to stringResource(R.string.videos),
                     ),
                     tab,
                     { tab = it },
@@ -150,10 +153,13 @@ private fun Found(q: String, tab: Tab) {
     val on = current()
     var retry by remember { mutableIntStateOf(0) }
     val res by load(q, tab, retry) {
+        val link = Link.id(q)
+        if (link != null) return@load listOfNotNull(g.catalog.track(link))
         when (tab) {
             Tab.Songs -> g.chef.rank(g.catalog.songs(q))
             Tab.Artists -> g.chef.rankArtists(g.catalog.artists(q))
             Tab.Albums -> g.catalog.albums(q)
+            Tab.Videos -> g.catalog.videos(q)
         }
     }
     when (val r = res) {

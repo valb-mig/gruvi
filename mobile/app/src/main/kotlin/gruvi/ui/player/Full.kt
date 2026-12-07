@@ -17,11 +17,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -31,10 +35,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import gruvi.app.R
 import gruvi.event.Ctx.From
+import gruvi.show.Cast
+import gruvi.show.Show
 import gruvi.source.Fmt
 import gruvi.track.Track
 import gruvi.ui.Key
@@ -47,6 +54,7 @@ import gruvi.ui.common.position
 import gruvi.ui.common.tone
 import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Chip
+import gruvi.ui.kit.Empty
 import gruvi.ui.kit.Fab
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
@@ -58,6 +66,7 @@ import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
 import gruvi.ui.kit.clock
 import gruvi.ui.kit.tap
+import gruvi.util.soft
 import kotlinx.coroutines.launch
 
 @UnstableApi
@@ -110,6 +119,8 @@ private fun Body(close: () -> Unit) {
             Btn(Icons.More, { now.track?.let { t -> sheets.open { TrackMenu(t, From.Other) } } })
         }
         val t = now.track ?: return@Column
+        val show = Show.of(t)
+        val cast by produceState<Cast?>(null, t.id) { value = if (show) soft { g.scout.of(t) } else null }
         Box(
             Modifier
                 .weight(1f)
@@ -117,9 +128,15 @@ private fun Body(close: () -> Unit) {
                 .padding(vertical = Space.l),
             contentAlignment = Alignment.Center,
         ) {
-            if (words) Words(t) else Poster(t.art, round = Radius.l)
+            if (words && show) {
+                Cues(cast)
+            } else if (words) {
+                Words(t, 26.sp)
+            } else {
+                Poster(t.art, round = Radius.l, ratio = if (show) 16f / 9f else 1f)
+            }
         }
-        Title(t, close)
+        Title(t, cast?.artists?.takeIf { it.isNotEmpty() }?.joinToString { it.name } ?: t.by, close)
         Badges(t, close)
         val pos by position(g.deck)
         Seek(pos, now.len, g.deck::seek, Modifier.padding(top = Space.m))
@@ -166,8 +183,34 @@ private fun Body(close: () -> Unit) {
 
 @UnstableApi
 @Composable
+private fun Cues(c: Cast?) {
+    val g = LocalGraph.current
+    val cues = c?.cues.orEmpty()
+    if (cues.isEmpty()) return Empty(Icons.Mic, stringResource(R.string.no_setlist), stringResource(R.string.no_setlist_sub))
+    val pos by position(g.deck, 1_000)
+    val on = cues.indexOfLast { (it.at ?: Long.MAX_VALUE) <= pos }
+    LazyColumn(Modifier.fillMaxSize()) {
+        itemsIndexed(cues) { i, cue ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .then(cue.at?.let { ms -> Modifier.tap(press = 0.98f) { g.deck.seek(ms) } } ?: Modifier)
+                    .padding(vertical = Space.s),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Space.m),
+            ) {
+                T(cue.at?.let(::clock) ?: "${i + 1}", Modifier.width(56.dp), style = Kit.t.sub, color = Kit.c.sub)
+                T(cue.title, style = Kit.t.head, color = if (i == on) Kit.c.text else Kit.c.sub, lines = 2)
+            }
+        }
+    }
+}
+
+@UnstableApi
+@Composable
 private fun Title(
     t: Track,
+    by: String,
     close: () -> Unit,
 ) {
     val g = LocalGraph.current
@@ -177,7 +220,7 @@ private fun Title(
         Column(Modifier.weight(1f)) {
             T(t.title, style = Kit.t.title)
             T(
-                t.by,
+                by,
                 Modifier.tap {
                     t.artists.firstOrNull { it.id != null }?.let {
                         close()

@@ -51,6 +51,7 @@ fun names(list: List<String>): String {
 fun title(m: Mix): String =
     when (m.kind) {
         Mix.Kind.Now -> stringResource(R.string.now_title)
+        Mix.Kind.Shows -> stringResource(R.string.shows_title)
         Mix.Kind.Daily ->
             m.name?.replaceFirstChar { it.uppercase() }
                 ?: stringResource(R.string.daily, (m.id.removePrefix("daily").toIntOrNull() ?: 0) + 1)
@@ -65,6 +66,7 @@ fun title(m: Mix): String =
 fun sub(m: Mix): String =
     when (m.kind) {
         Mix.Kind.Now -> moment(m.name)
+        Mix.Kind.Shows -> stringResource(R.string.shows_sub, names(m.seeds.map { it.name }))
         Mix.Kind.Daily -> names(m.seeds.map { it.name })
         Mix.Kind.Weekly -> stringResource(R.string.weekly_sub, names(m.seeds.map { it.name }))
         Mix.Kind.Fresh -> stringResource(R.string.fresh_sub, names(m.seeds.map { it.name }))

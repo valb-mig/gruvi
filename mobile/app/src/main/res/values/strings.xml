@@ -198,4 +198,12 @@
     <string name="made_with">gruvi</string>
     <string name="taste_empty">Ainda aprendendo</string>
     <string name="taste_empty_sub">Ouça algumas músicas e o gruvi começa a montar seu perfil.</string>
+    <string name="videos">Vídeos</string>
+    <string name="shows_title">Vídeos pra você</string>
+    <string name="shows_sub">Shows, Tiny Desks e sets de %1$s</string>
+    <string name="setlist">Setlist</string>
+    <string name="no_setlist">Sem setlist</string>
+    <string name="no_setlist_sub">Este vídeo não lista as músicas na descrição.</string>
+    <string name="search_in">Buscar em %1$s</string>
+    <string name="faves">Suas músicas favoritas</string>
 </resources>

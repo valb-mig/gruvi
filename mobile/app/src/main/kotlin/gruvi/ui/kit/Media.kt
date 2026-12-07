@@ -70,8 +70,9 @@ fun Poster(
     modifier: Modifier = Modifier,
     round: Dp = Radius.l,
     circle: Boolean = false,
+    ratio: Float = 1f,
 ) {
-    BoxWithConstraints(modifier.fillMaxWidth().aspectRatio(1f)) {
+    BoxWithConstraints(modifier.fillMaxWidth().aspectRatio(ratio)) {
         val px = with(LocalDensity.current) { maxWidth.roundToPx() }
         Pic(art, px, Modifier.matchParentSize().clip(if (circle) CircleShape else RoundedCornerShape(round)))
     }
@@ -110,6 +111,15 @@ fun Card(
     circle: Boolean = false,
     long: (() -> Unit)? = null,
 ) = Tile(title, sub, onClick, modifier, size, circle, long) { Cover(art, size, round = Radius.l, circle = circle) }
+
+@Composable
+fun Wide(
+    art: Art?,
+    title: String,
+    sub: String?,
+    onClick: () -> Unit,
+    width: Dp = 260.dp,
+) = Tile(title, sub, onClick, size = width) { Poster(art, Modifier.width(width), round = Radius.l, ratio = 16f / 9f) }
 
 @Composable
 fun Mosaic(

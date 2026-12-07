@@ -17,8 +17,13 @@ class Diary(
     private var from = From.Other
     private var played = 0L
     private var since = 0L
+    private var known = 0L
 
     fun attach() = player.addListener(this)
+
+    override fun onPlaybackStateChanged(state: Int) {
+        if (state == Player.STATE_READY && cur != null) player.duration.takeIf { it > 0 }?.let { known = it }
+    }
 
     override fun onIsPlayingChanged(playing: Boolean) {
         if (playing) since = SystemClock.elapsedRealtime() else bank()
@@ -40,6 +45,7 @@ class Diary(
         val again = reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT
         cur = t
         from = f
+        known = t.ms ?: 0
         if (player.isPlaying) since = SystemClock.elapsedRealtime()
         p.bg.launch {
             if (again) p.tracker.repeat(t, f)
@@ -52,8 +58,10 @@ class Diary(
         val t = cur ?: return
         val f = from
         val ms = played
+        val n = known.takeIf { it > 0 }
         cur = null
         played = 0
-        p.bg.launch { p.tracker.stop(t, f, ms, ended) }
+        known = 0
+        p.bg.launch { p.tracker.stop(t, f, ms, ended, n) }
     }
 }

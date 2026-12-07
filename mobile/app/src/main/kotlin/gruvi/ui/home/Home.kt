@@ -48,6 +48,7 @@ import gruvi.ui.kit.Shelf
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
 import gruvi.ui.kit.Tile
+import gruvi.ui.kit.Wide
 import gruvi.ui.kit.span
 import gruvi.ui.kit.tap
 import gruvi.ui.mix.Less
@@ -87,7 +88,18 @@ fun Home() {
                 }
             }
         }
-        val (based, made) = mixes.partition { it.kind == Mix.Kind.Based }
+        val (based, all) = mixes.partition { it.kind == Mix.Kind.Based }
+        val shows = all.firstOrNull { it.kind == Mix.Kind.Shows }
+        val made = all - setOfNotNull(shows)
+        shows?.let { m ->
+            item(key = "shows") {
+                Shelf(stringResource(R.string.shows_title), null, Icons.Wave, { nav.go(Key.Mix(m.id)) }) {
+                    itemsIndexed(m.items, key = { _, it -> it.track.id.v }) { i, it ->
+                        Wide(it.track.art, it.track.title, it.why?.name, { g.deck.play(m.tracks, i, From.Mix) }, 240.dp)
+                    }
+                }
+            }
+        }
         if (made.isNotEmpty()) {
             item(key = "made") {
                 Shelf(stringResource(R.string.made), stringResource(R.string.made_sub), Icons.Wave, { nav.go(Key.Taste) }) {
