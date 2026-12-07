@@ -107,18 +107,24 @@ private fun LazyListScope.look(
 }
 
 @Composable
-private fun Knob() {
+fun Novelty(modifier: Modifier = Modifier) {
     val g = LocalGraph.current
     val nov by g.settings.novelty.collectAsState()
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
+        T(stringResource(R.string.familiar), style = Kit.t.tiny, color = Kit.c.sub)
+        Seek((nov * 1000).toLong(), 1000, { g.settings.novelty(it / 1000.0) }, Modifier.weight(1f))
+        T(stringResource(R.string.discover), style = Kit.t.tiny, color = Kit.c.sub)
+    }
+}
+
+@Composable
+private fun Knob() {
+    val g = LocalGraph.current
     var sent by remember { mutableStateOf(false) }
     Column(Modifier.padding(horizontal = Space.l, vertical = Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
         T(stringResource(R.string.novelty), style = Kit.t.head)
         T(stringResource(R.string.novelty_sub), style = Kit.t.sub, color = Kit.c.sub)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-            T(stringResource(R.string.familiar), style = Kit.t.tiny, color = Kit.c.sub)
-            Seek((nov * 1000).toLong(), 1000, { g.settings.novelty(it / 1000.0) }, Modifier.weight(1f))
-            T(stringResource(R.string.discover), style = Kit.t.tiny, color = Kit.c.sub)
-        }
+        Novelty()
         if (sent) {
             Chip(stringResource(R.string.remaking), tone = Kit.c.ok)
         } else {

@@ -49,7 +49,7 @@
     <string name="singles">Singles e EPs</string>
     <string name="fans">Fãs também curtem</string>
 
-    <string name="now_playing">TOCANDO AGORA</string>
+    <string name="now_playing">Tocando agora</string>
     <string name="source_wait">Buscando fonte</string>
     <string name="source_title">Fonte do áudio</string>
     <string name="source_sub">Escolha qual versão do YouTube toca esta música. A escolha fica salva.</string>
@@ -209,4 +209,26 @@
     <string name="prev">Anterior</string>
     <string name="kept">Salvo em %1$s e copiado</string>
     <string name="nothing">Nada tocando</string>
+    <string name="settings">Configurações</string>
+    <string name="find_key">Ctrl F</string>
+    <string name="audio">Áudio</string>
+    <string name="quality">Qualidade</string>
+    <string name="quality_sub">Vale pra tocar e pra baixar.</string>
+    <string name="eco_sub">Menor bitrate. Poupa dados e cache.</string>
+    <string name="auto_sub">Max em rede livre, Eco em rede medida.</string>
+    <string name="max_sub">Melhor stream disponível, sempre.</string>
+    <string name="picks">Recomendações</string>
+    <string name="advanced">Avançado</string>
+    <string name="diag_sub">Fonte, codec e saúde do player.</string>
+    <string name="version">gruvi %1$s</string>
+    <string name="live">ao vivo</string>
+    <string name="art_mode">Capa</string>
+    <string name="videos">Vídeos</string>
+    <string name="shows_title">Vídeos pra você</string>
+    <string name="shows_sub">Shows, Tiny Desks e sets de %1$s</string>
+    <string name="setlist">Setlist</string>
+    <string name="no_setlist">Sem setlist</string>
+    <string name="no_setlist_sub">Este vídeo não lista as músicas na descrição.</string>
+    <string name="search_in">Buscar em %1$s</string>
+    <string name="faves">Suas músicas favoritas</string>
 </resources>

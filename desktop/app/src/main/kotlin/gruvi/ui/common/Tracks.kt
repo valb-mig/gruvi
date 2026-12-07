@@ -42,6 +42,7 @@ import gruvi.ui.kit.Rule
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
 import gruvi.ui.kit.clock
+import gruvi.ui.player.Sources
 import gruvi.ui.res.R
 import gruvi.ui.res.add_list
 import gruvi.ui.res.add_queue
@@ -53,6 +54,7 @@ import gruvi.ui.res.new_list
 import gruvi.ui.res.play_next
 import gruvi.ui.res.radio
 import gruvi.ui.res.songs
+import gruvi.ui.res.source_title
 import gruvi.ui.res.unlike
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -150,6 +152,7 @@ fun TrackMenu(
             sheets.close()
         })
         Option(Icons.ListAdd, stringResource(R.string.add_list), { sheets.open { ListPick(t) } })
+        Option(Icons.Wave, stringResource(R.string.source_title), { sheets.open { Sources(t) } })
         Option(if (liked) Icons.Liked else Icons.Heart, stringResource(if (liked) R.string.unlike else R.string.like), {
             g.bg.launch {
                 g.lib.like(t, !liked)

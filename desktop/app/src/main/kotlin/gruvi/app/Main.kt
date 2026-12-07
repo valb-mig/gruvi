@@ -6,7 +6,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -34,6 +33,8 @@ import gruvi.ui.LocalGraph
 import gruvi.ui.Root
 import gruvi.ui.Shell
 import gruvi.ui.kit.Theme
+import gruvi.ui.kit.bitmap
+import gruvi.ui.kit.logo
 import gruvi.ui.player.Float
 import gruvi.ui.res.R
 import gruvi.ui.res.mini
@@ -48,7 +49,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.swing.Swing
 import okio.Path.Companion.toOkioPath
-import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
 
 fun main(args: Array<String>) {
@@ -94,22 +94,7 @@ private fun quit(g: Graph) {
     kotlin.system.exitProcess(0)
 }
 
-private val icon by lazy {
-    BitmapPainter(
-        Graph::class.java
-            .getResourceAsStream("/icon.png")!!
-            .use { it.readBytes() }
-            .decodeToImageBitmap(),
-    )
-}
-private val glyph by lazy {
-    BitmapPainter(
-        Graph::class.java
-            .getResourceAsStream("/tray.png")!!
-            .use { it.readBytes() }
-            .decodeToImageBitmap(),
-    )
-}
+private val glyph by lazy { bitmap("/tray.png") }
 
 @Composable
 private fun ApplicationScope.Shelltray(
@@ -154,7 +139,7 @@ private fun ApplicationScope.Main(
         state = state,
         visible = shell.shown,
         title = "gruvi",
-        icon = icon,
+        icon = logo,
         onKeyEvent = { keys(it, g, shell) },
     ) {
         val focused = LocalWindowInfo.current.isWindowFocused
@@ -172,7 +157,7 @@ private fun ApplicationScope.Mini(shell: Shell) {
         onCloseRequest = { shell.mini = false },
         state = state,
         title = "gruvi mini",
-        icon = icon,
+        icon = logo,
         undecorated = true,
         resizable = false,
         alwaysOnTop = true,

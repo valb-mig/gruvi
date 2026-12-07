@@ -9,6 +9,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import gruvi.event.Ctx.From
 import gruvi.infra.media.Deck.Cue
 import gruvi.lib.Playlist
@@ -34,6 +35,9 @@ import gruvi.ui.kit.LocalSheets
 import gruvi.ui.kit.Option
 import gruvi.ui.kit.Pad
 import gruvi.ui.kit.span
+import gruvi.ui.kit.tint
+import gruvi.ui.kit.tone
+import gruvi.ui.kit.wash
 import gruvi.ui.res.R
 import gruvi.ui.res.delete_list
 import gruvi.ui.res.home_empty_sub
@@ -74,7 +78,9 @@ private fun Tracks(
     val list by remember(flow) { flow }.collectAsState(null)
     val states by remember { g.saves.states() }.collectAsState(emptyMap())
     val on = current()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = Pad) {
+    val tint = tint(list?.firstOrNull()?.art)
+    val base = Kit.c.surface
+    LazyColumn(Modifier.fillMaxSize().wash(base, 420.dp, 0.3f) { tint.tone(base) }, contentPadding = Pad) {
         item { Top(back = back, trail = { more?.invoke() }) }
         val l = list ?: return@LazyColumn
         item { Hero(title, "${count(R.plurals.songs, l.size)} · ${span(l.sumOf { it.ms ?: 0 })}") }

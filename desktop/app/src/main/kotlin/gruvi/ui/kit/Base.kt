@@ -10,11 +10,13 @@ import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
@@ -98,3 +100,8 @@ fun Glyph(
 ) {
     Image(icon, null, modifier.size(size), colorFilter = ColorFilter.tint(tint))
 }
+
+fun Modifier.reveal(
+    shown: State<Float>,
+    keep: Boolean = false,
+): Modifier = graphicsLayer { alpha = if (keep) 1f else shown.value }

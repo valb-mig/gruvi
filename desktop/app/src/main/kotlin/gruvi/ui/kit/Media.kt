@@ -122,6 +122,15 @@ fun Card(
 ) = Tile(title, sub, onClick, modifier, size, circle, long) { Cover(art, size, round = Radius.l, circle = circle) }
 
 @Composable
+fun Wide(
+    art: Art?,
+    title: String,
+    sub: String?,
+    onClick: () -> Unit,
+    width: Dp = 260.dp,
+) = Tile(title, sub, onClick, size = width) { Poster(art, Modifier.width(width), round = Radius.l, ratio = 16f / 9f) }
+
+@Composable
 fun Mosaic(
     arts: List<Art?>,
     size: Dp,

@@ -104,6 +104,8 @@ object Icons {
 
     val Plus = icon("Plus", "M5 12h14", "M12 5v14")
 
+    val Panel = icon("Panel", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2H5a2 2 0 0 1 -2 -2V5a2 2 0 0 1 2 -2z", "M9 3v18")
+
     val Queue = icon("Queue", "M16 5H3", "M11 12H3", "M11 19H3", "M21 16V5", "M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0")
 
     val Library = icon("Library", "m16 6 4 14", "M12 6v14", "M8 8v12", "M4 4v16")
