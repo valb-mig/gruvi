@@ -1,6 +1,7 @@
 package gruvi.infra.os
 
 import java.io.File
+import java.util.concurrent.TimeUnit
 
 object Dirs {
     private val home = File(System.getProperty("user.home"))
@@ -18,4 +19,20 @@ object Dirs {
         root: File,
         name: String,
     ): File = root.resolve(name).apply { mkdirs() }
+
+    fun user(
+        kind: String,
+        fallback: String,
+    ): File {
+        val dir =
+            runCatching {
+                val p = ProcessBuilder("xdg-user-dir", kind).start()
+                p.waitFor(2, TimeUnit.SECONDS)
+                p.inputStream
+                    .bufferedReader()
+                    .readText()
+                    .trim()
+            }.getOrNull()
+        return dir?.takeIf { it.isNotBlank() }?.let(::File) ?: home.resolve(fallback)
+    }
 }

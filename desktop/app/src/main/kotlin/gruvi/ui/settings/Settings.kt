@@ -20,19 +20,28 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import gruvi.app.Build
+import gruvi.share.Pack
 import gruvi.source.Tier
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
+import gruvi.ui.LocalShell
+import gruvi.ui.kit.Action
+import gruvi.ui.kit.Field
+import gruvi.ui.kit.Ghost
 import gruvi.ui.kit.Glyph
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
+import gruvi.ui.kit.LocalSheets
 import gruvi.ui.kit.Pad
 import gruvi.ui.kit.Radius
 import gruvi.ui.kit.Space
@@ -47,15 +56,33 @@ import gruvi.ui.res.auto_sub
 import gruvi.ui.res.diag
 import gruvi.ui.res.diag_sub
 import gruvi.ui.res.eco_sub
+import gruvi.ui.res.guest
+import gruvi.ui.res.guest_sub
+import gruvi.ui.res.intake
+import gruvi.ui.res.intake_sub
 import gruvi.ui.res.max_sub
+import gruvi.ui.res.my_name
+import gruvi.ui.res.my_name_sub
+import gruvi.ui.res.my_taste
+import gruvi.ui.res.my_taste_sub
+import gruvi.ui.res.name_first
 import gruvi.ui.res.novelty
 import gruvi.ui.res.novelty_sub
+import gruvi.ui.res.open
+import gruvi.ui.res.open_file
+import gruvi.ui.res.paste_link
 import gruvi.ui.res.picks
 import gruvi.ui.res.quality
 import gruvi.ui.res.quality_sub
 import gruvi.ui.res.settings
+import gruvi.ui.res.sharing
 import gruvi.ui.res.version
+import gruvi.ui.share.Ways
+import gruvi.ui.share.pick
+import gruvi.ui.share.receive
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import gruvi.ui.kit.Option as SheetOption
 
 @Composable
 fun Settings() {
@@ -82,6 +109,7 @@ fun Settings() {
                         Novelty(Modifier.width(300.dp))
                     }
                 }
+                Share()
                 Group(stringResource(R.string.advanced)) {
                     Option({ nav.go(Key.Diag) }) {
                         Label(stringResource(R.string.diag), stringResource(R.string.diag_sub))
@@ -98,6 +126,86 @@ fun Settings() {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun Share() {
+    val g = LocalGraph.current
+    val shell = LocalShell.current
+    val sheets = LocalSheets.current
+    val guests by g.book.all().collectAsState()
+    var me by remember { mutableStateOf(g.me) }
+    val first = stringResource(R.string.name_first)
+    Group(stringResource(R.string.sharing)) {
+        Option {
+            Label(stringResource(R.string.my_name), stringResource(R.string.my_name_sub))
+            Field(
+                me,
+                {
+                    me = it
+                    g.me = it
+                },
+                "",
+                Modifier.width(240.dp),
+                icon = false,
+            )
+        }
+        Option({
+            val n = me.trim()
+            if (n.isEmpty()) shell.note = first else sheets.open { Mine(n) }
+        }) {
+            Label(stringResource(R.string.my_taste), stringResource(R.string.my_taste_sub))
+            Glyph(Icons.Right, size = 18.dp, tint = Kit.c.faint)
+        }
+        Option({ sheets.open { Intake { t -> g.bg.launch { receive(g, shell, t) } } } }) {
+            Label(stringResource(R.string.intake), stringResource(R.string.intake_sub))
+            Glyph(Icons.Right, size = 18.dp, tint = Kit.c.faint)
+        }
+        guests.forEach { u ->
+            Option {
+                Label(stringResource(R.string.guest, u.name), stringResource(R.string.guest_sub))
+                Ghost(Icons.Trash, { g.forget(u.name) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun Mine(name: String) {
+    val g = LocalGraph.current
+    val title = stringResource(R.string.guest, name)
+    Column(Modifier.padding(bottom = Space.s)) {
+        T(title, Modifier.padding(horizontal = Space.xl, vertical = Space.m), style = Kit.t.head)
+        Ways(title) { Pack.Taste(g.chef.portrait(name)) }
+    }
+}
+
+@Composable
+private fun Intake(go: (String) -> Unit) {
+    val sheets = LocalSheets.current
+    var link by remember { mutableStateOf("") }
+    val title = stringResource(R.string.intake)
+    val send = {
+        if (link.isNotBlank()) {
+            sheets.close()
+            go(link)
+        }
+    }
+    Column(Modifier.padding(bottom = Space.s)) {
+        T(title, Modifier.padding(horizontal = Space.xl, vertical = Space.m), style = Kit.t.head)
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = Space.s),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
+        ) {
+            Field(link, { link = it }, stringResource(R.string.paste_link), Modifier.weight(1f), icon = false, onDone = send)
+            Action(stringResource(R.string.open), send, main = true)
+        }
+        SheetOption(Icons.File, stringResource(R.string.open_file), {
+            sheets.close()
+            pick(title)?.let(go)
+        })
     }
 }
 

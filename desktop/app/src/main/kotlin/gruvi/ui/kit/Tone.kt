@@ -33,7 +33,7 @@ val Ease = CubicBezierEasing(0.22f, 0.8f, 0.24f, 1f)
 
 val LocalTone = staticCompositionLocalOf<State<Color>> { error("tone") }
 
-private const val PX = 48
+internal const val PX = 48
 
 private val tints =
     object : LinkedHashMap<String, Tint>(64, 0.75f, true) {

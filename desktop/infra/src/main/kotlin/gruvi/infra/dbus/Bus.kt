@@ -21,6 +21,10 @@ object Bus {
         runCatching { conn?.getRemoteObject(NAME, PATH, Root::class.java)?.raise() }
     }
 
+    fun open(uri: String) {
+        runCatching { conn?.getRemoteObject(NAME, PATH, Player::class.java)?.openUri(uri) }
+    }
+
     fun close() {
         runCatching { conn?.close() }
     }

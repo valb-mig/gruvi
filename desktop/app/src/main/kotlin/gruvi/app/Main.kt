@@ -43,6 +43,8 @@ import gruvi.ui.res.prev
 import gruvi.ui.res.quit
 import gruvi.ui.res.show
 import gruvi.ui.res.toggle
+import gruvi.ui.share.receive
+import gruvi.ui.share.uri
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -53,14 +55,17 @@ import org.jetbrains.compose.resources.stringResource
 
 fun main(args: Array<String>) {
     name()
+    val link = args.filterNot { it.startsWith("--") }.firstNotNullOfOrNull(::uri)
     if (!Bus.claim()) {
-        Bus.raise()
+        if (link != null) Bus.open(link) else Bus.raise()
         return
     }
     val g = Graph()
     val shell = Shell().apply { shown = "--tray" !in args }
     val ui = CoroutineScope(SupervisorJob() + Dispatchers.Swing)
-    Mpris(g.deck, { ui.launch { shell.shown = true } }, { ui.launch { quit(g) } }, g.bg)
+    val open: (String) -> Unit = { t -> uri(t)?.let { ui.launch { receive(g, shell, it) } } }
+    Mpris(g.deck, { ui.launch { shell.shown = true } }, { ui.launch { quit(g) } }, open, g.bg)
+    link?.let(open)
     Ping(g, shell, g.bg).start()
     application(exitProcessOnExit = true) {
         setSingletonImageLoaderFactory { ctx ->

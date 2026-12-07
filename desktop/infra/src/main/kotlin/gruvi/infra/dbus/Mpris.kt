@@ -12,6 +12,7 @@ class Mpris(
     private val deck: Deck,
     private val show: () -> Unit,
     private val exit: () -> Unit,
+    private val open: (String) -> Unit,
     scope: CoroutineScope,
 ) : Root,
     Player,
@@ -58,7 +59,7 @@ class Mpris(
         if (track.path == tid(last)) moved(pos / 1000)
     }
 
-    override fun openUri(uri: String) {}
+    override fun openUri(uri: String) = open(uri)
 
     private fun moved(ms: Long) {
         val to = ms.coerceIn(0, last.len.takeIf { it > 0 } ?: Long.MAX_VALUE)
@@ -99,7 +100,7 @@ class Mpris(
             "HasTrackList" to Variant(false),
             "Identity" to Variant("gruvi"),
             "DesktopEntry" to Variant("gruvi"),
-            "SupportedUriSchemes" to Variant(emptyList<String>(), "as"),
+            "SupportedUriSchemes" to Variant(listOf("gruvi", "file"), "as"),
             "SupportedMimeTypes" to Variant(emptyList<String>(), "as"),
         )
 

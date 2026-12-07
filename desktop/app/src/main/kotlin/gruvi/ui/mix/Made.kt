@@ -21,11 +21,13 @@ import gruvi.taste.Moment
 import gruvi.track.Artist
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
+import gruvi.ui.LocalShell
 import gruvi.ui.common.Plays
 import gruvi.ui.common.Top
 import gruvi.ui.common.TrackLine
 import gruvi.ui.common.count
 import gruvi.ui.common.current
+import gruvi.ui.kit.Action
 import gruvi.ui.kit.Busy
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
@@ -46,11 +48,15 @@ import gruvi.ui.res.based_sub
 import gruvi.ui.res.based_title
 import gruvi.ui.res.because
 import gruvi.ui.res.daily
-import gruvi.ui.res.days
+import gruvi.ui.res.day_title
+import gruvi.ui.res.duo_sub
+import gruvi.ui.res.duo_title
 import gruvi.ui.res.fresh_sub
 import gruvi.ui.res.fresh_title
+import gruvi.ui.res.keep_list
+import gruvi.ui.res.kept_name
 import gruvi.ui.res.less_artist
-import gruvi.ui.res.now_sub
+import gruvi.ui.res.list_kept
 import gruvi.ui.res.now_title
 import gruvi.ui.res.part_afternoon
 import gruvi.ui.res.part_dawn
@@ -63,9 +69,12 @@ import gruvi.ui.res.shows_title
 import gruvi.ui.res.songs
 import gruvi.ui.res.weekly_sub
 import gruvi.ui.res.weekly_title
+import gruvi.util.soft
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun names(list: List<String>): String {
@@ -86,12 +95,16 @@ fun title(m: Mix): String =
         Mix.Kind.Based -> stringResource(R.string.based_title, m.name.orEmpty())
         Mix.Kind.Repeat -> stringResource(R.string.repeat_title)
         Mix.Kind.Again -> stringResource(R.string.again_title)
+        Mix.Kind.Duo -> stringResource(R.string.duo_title, m.name.orEmpty())
+        Mix.Kind.Style -> m.name?.replaceFirstChar { it.uppercase() }.orEmpty()
+        Mix.Kind.Part -> part(m.name)
+        Mix.Kind.Day -> stringResource(R.string.day_title)
     }
 
 @Composable
 fun sub(m: Mix): String =
     when (m.kind) {
-        Mix.Kind.Now -> moment(m.name)
+        Mix.Kind.Now, Mix.Kind.Style, Mix.Kind.Part, Mix.Kind.Day -> names(m.seeds.map { it.name })
         Mix.Kind.Shows -> stringResource(R.string.shows_sub, names(m.seeds.map { it.name }))
         Mix.Kind.Daily -> names(m.seeds.map { it.name })
         Mix.Kind.Weekly -> stringResource(R.string.weekly_sub, names(m.seeds.map { it.name }))
@@ -99,21 +112,20 @@ fun sub(m: Mix): String =
         Mix.Kind.Based -> stringResource(R.string.based_sub)
         Mix.Kind.Repeat -> stringResource(R.string.repeat_sub)
         Mix.Kind.Again -> stringResource(R.string.again_sub)
+        Mix.Kind.Duo -> stringResource(R.string.duo_sub, m.name.orEmpty())
     }
 
 @Composable
-private fun moment(key: String?): String {
+private fun part(key: String?): String {
     val m = Moment.parse(key) ?: return ""
-    val part =
-        stringResource(
-            when (m.part) {
-                Moment.Part.Dawn -> R.string.part_dawn
-                Moment.Part.Morning -> R.string.part_morning
-                Moment.Part.Afternoon -> R.string.part_afternoon
-                Moment.Part.Night -> R.string.part_night
-            },
-        )
-    return stringResource(R.string.now_sub, part, stringArrayResource(R.array.days)[m.day - 1])
+    return stringResource(
+        when (m.part) {
+            Moment.Part.Dawn -> R.string.part_dawn
+            Moment.Part.Morning -> R.string.part_morning
+            Moment.Part.Afternoon -> R.string.part_afternoon
+            Moment.Part.Night -> R.string.part_night
+        },
+    ).replaceFirstChar { it.uppercase() }
 }
 
 @Composable
@@ -157,8 +169,20 @@ private fun Head(m: Mix) {
             align = TextAlign.Center,
         )
         T(count(R.plurals.songs, m.items.size), style = Kit.t.tiny, color = Kit.c.faint)
-        Plays({ g.deck.play(m.tracks, 0, From.Mix) }, { g.deck.play(m.tracks, 0, From.Mix, shuffle = true) })
+        Plays({ g.deck.play(m.tracks, 0, From.Mix) }, { g.deck.play(m.tracks, 0, From.Mix, shuffle = true) }) {
+            Keep(m)
+        }
     }
+}
+
+@Composable
+private fun Keep(m: Mix) {
+    val g = LocalGraph.current
+    val shell = LocalShell.current
+    val name = stringResource(R.string.kept_name, title(m), LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM")))
+    Action(stringResource(R.string.keep_list), {
+        g.bg.launch { soft { g.list(name, m.tracks) }?.let { shell.note = getString(R.string.list_kept) } }
+    }, icon = Icons.ListAdd)
 }
 
 @Composable

@@ -1,6 +1,12 @@
 package gruvi.ui.kit
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -19,12 +25,16 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -106,6 +116,42 @@ fun Tile(
         cover()
         T(title, style = Kit.t.strong.copy(fontSize = 13.sp), align = if (circle) TextAlign.Center else null)
         sub?.let { T(it, style = Kit.t.sub.copy(fontSize = 12.sp, lineHeight = 16.sp), color = Kit.c.sub, lines = 2) }
+    }
+}
+
+@Composable
+fun Lit(
+    title: String,
+    sub: String?,
+    arts: List<Art>,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = 168.dp,
+    wide: Boolean = false,
+) {
+    val src = remember { MutableInteractionSource() }
+    val hover by src.collectIsHoveredAsState()
+    val k by animateFloatAsState(if (hover) 1.02f else 1f, tween(300, easing = Ease), label = "lit")
+    val width = if (wide) size * 2 + Space.m else size
+    Column(
+        modifier.width(width).hoverable(src).tap(onClick = onClick),
+        verticalArrangement = Arrangement.spacedBy(Space.s),
+    ) {
+        Box(
+            Modifier.size(width, size).graphicsLayer {
+                scaleX = k
+                scaleY = k
+            },
+        ) {
+            Halo(arts, wide, Modifier.matchParentSize())
+            Row(Modifier.padding(Space.l), verticalAlignment = Alignment.CenterVertically) {
+                Cover(arts.firstOrNull(), 26.dp, Modifier.border(1.dp, Kit.c.line, CircleShape), circle = true)
+                Spacer(Modifier.width(Space.s))
+                T(title, style = Kit.t.strong.copy(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold))
+            }
+        }
+        val small = Kit.t.sub.copy(fontSize = 13.sp, lineHeight = 18.sp)
+        sub?.let { T(it, Modifier.padding(horizontal = 4.dp), style = small, color = Kit.c.sub, lines = 2) }
     }
 }
 

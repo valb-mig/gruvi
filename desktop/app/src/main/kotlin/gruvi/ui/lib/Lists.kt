@@ -15,6 +15,7 @@ import gruvi.infra.media.Deck.Cue
 import gruvi.lib.Playlist
 import gruvi.lib.Saves
 import gruvi.mix.Discover
+import gruvi.share.Pack
 import gruvi.track.Track
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
@@ -56,9 +57,11 @@ import gruvi.ui.res.saved_empty
 import gruvi.ui.res.saved_empty_sub
 import gruvi.ui.res.songs
 import gruvi.ui.res.undownload
+import gruvi.ui.share.Ways
 import gruvi.util.soft
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
@@ -170,6 +173,7 @@ fun ListPage(k: Key.Playlist) {
                     Option(Icons.Edit, stringResource(R.string.rename), {
                         sheets.open { Make(title) { n -> g.bg.launch { g.lib.rename(id, n) } } }
                     })
+                    Ways(title) { Pack.Songs(title, g.lib.list(id).first()) }
                     Option(Icons.Trash, stringResource(R.string.delete_list), {
                         g.bg.launch { g.lib.drop(id) }
                         sheets.close()

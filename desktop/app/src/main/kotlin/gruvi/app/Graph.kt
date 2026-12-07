@@ -11,11 +11,15 @@ import gruvi.infra.media.Feed
 import gruvi.infra.media.Proxy
 import gruvi.infra.media.Saver
 import gruvi.infra.media.Watch
+import gruvi.jvm.codec.pack
+import gruvi.jvm.kv.Book
 import gruvi.jvm.kv.Shows
 import gruvi.jvm.media.Line
 import gruvi.mix.Chef
 import gruvi.moods.Moods
 import gruvi.play.Health
+import gruvi.share.Pack
+import gruvi.share.Take
 import gruvi.show.Reel
 import gruvi.show.Scout
 import gruvi.show.Show
@@ -23,6 +27,7 @@ import gruvi.show.Tunes
 import gruvi.source.Resolve
 import gruvi.taste.Faves
 import gruvi.time.Clock
+import gruvi.track.Track
 import gruvi.util.soft
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -59,8 +64,10 @@ class Graph {
     val moods = Moods(tunes, infra.labels, clock)
     val faves = Faves(infra.history, clock)
     private val reel = Reel(infra.history, scout, catalog, clock)
+    val book = Book(kv)
+    private val take = Take(catalog, lib, book)
     val chef =
-        Chef(tunes, infra.links, catalog, mixes, lib, infra.drops, infra.labels, infra.tags, clock, reel) { settings.novelty.value }
+        Chef(tunes, infra.links, catalog, mixes, lib, infra.drops, infra.labels, infra.tags, clock, reel, book) { settings.novelty.value }
     val jobs = Jobs(chef, mixes, feed, kv, bg)
     private val diary = Diary(tracker, bg) { deck.now.value.len }
     private val keep = Keep(deck, kv, bg)
@@ -94,6 +101,28 @@ class Graph {
             val on = !lib.liked(t.id).first()
             lib.like(t, on)
             tracker.like(t, on)
+        }
+    }
+
+    var me: String
+        get() = kv.get("share.name").orEmpty()
+        set(v) = kv.set("share.name", v.trim().ifEmpty { null })
+
+    suspend fun open(text: String): Pack? =
+        pack(text)?.also {
+            take.keep(it)
+            if (it is Pack.Taste) jobs.soon()
+        }
+
+    suspend fun list(
+        name: String,
+        tracks: List<Track>,
+    ) = take.keep(Pack.Songs(name, tracks))
+
+    fun forget(name: String) {
+        bg.launch {
+            book.drop(name)
+            jobs.soon()
         }
     }
 

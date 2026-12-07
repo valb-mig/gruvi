@@ -127,21 +127,20 @@
     <string name="share">%1$d% do que você ouve</string>
     <string name="becomes_daily">vira Daily</string>
     <string name="your_artists">Seus artistas</string>
-    <string name="now_title">Agora</string>
-    <string name="now_sub">Pra sua %1$s de %2$s</string>
+    <string name="now_title">Continuar</string>
+    <string name="day">Hoje</string>
+    <string name="day_title">Seu dia</string>
+    <string name="day_now">Agora</string>
+    <string name="day_next">Em seguida</string>
+    <string name="day_parts">manhã, tarde e noite</string>
+    <string name="keep_list">Salvar como playlist</string>
+    <string name="kept_name">%1$s · %2$s</string>
+    <string name="list_kept">Playlist salva</string>
+    <string name="styles">Seus estilos</string>
     <string name="part_dawn">madrugada</string>
     <string name="part_morning">manhã</string>
     <string name="part_afternoon">tarde</string>
     <string name="part_night">noite</string>
-    <string-array name="days">
-        <item>segunda</item>
-        <item>terça</item>
-        <item>quarta</item>
-        <item>quinta</item>
-        <item>sexta</item>
-        <item>sábado</item>
-        <item>domingo</item>
-    </string-array>
     <string name="genres">Gêneros que você pode gostar</string>
     <string name="gate">Porta de entrada: %1$s</string>
     <string name="weekly_title">Descobertas da semana</string>
@@ -231,4 +230,29 @@
     <string name="no_setlist_sub">Este vídeo não lista as músicas na descrição.</string>
     <string name="search_in">Buscar em %1$s</string>
     <string name="faves">Suas músicas favoritas</string>
+    <string name="sharing">Compartilhar</string>
+    <string name="out_file">Exportar arquivo</string>
+    <string name="out_qr">Mostrar QR</string>
+    <string name="out_link">Copiar link</string>
+    <string name="qr_sub">Aponte a câmera do celular para abrir no gruvi</string>
+    <string name="qr_big">Grande demais para o QR. Use o arquivo.</string>
+    <string name="link_copied">Link copiado</string>
+    <string name="my_name">Seu nome</string>
+    <string name="my_name_sub">Aparece para quem recebe seu gosto</string>
+    <string name="my_taste">Compartilhar meu gosto</string>
+    <string name="my_taste_sub">Seus artistas e músicas mais ouvidos</string>
+    <string name="name_first">Escreva seu nome primeiro</string>
+    <string name="intake">Importar</string>
+    <string name="intake_sub">Playlist ou gosto de alguém, por arquivo ou link</string>
+    <string name="open_file">Abrir arquivo</string>
+    <string name="paste_link">Cole o link gruvi://</string>
+    <string name="open">Abrir</string>
+    <string name="guest">Gosto de %1$s</string>
+    <string name="guest_sub">Entra nas suas recomendações</string>
+    <string name="intake_wait">Importando…</string>
+    <string name="intake_list">Playlist importada</string>
+    <string name="intake_taste">Gosto de %1$s adicionado</string>
+    <string name="intake_bad">Arquivo ou link inválido</string>
+    <string name="duo_title">Você + %1$s</string>
+    <string name="duo_sub">Misturando o seu gosto com o de %1$s</string>
 </resources>

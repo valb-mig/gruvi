@@ -1,30 +1,20 @@
 package gruvi.ui.home
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import gruvi.event.Ctx.From
 import gruvi.mix.Mix
 import gruvi.moods.Recap
@@ -36,25 +26,18 @@ import gruvi.ui.common.count
 import gruvi.ui.kit.Action
 import gruvi.ui.kit.Card
 import gruvi.ui.kit.Empty
-import gruvi.ui.kit.Fab
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
+import gruvi.ui.kit.Lit
 import gruvi.ui.kit.LocalSheets
-import gruvi.ui.kit.Mosaic
 import gruvi.ui.kit.Pad
-import gruvi.ui.kit.Radius
 import gruvi.ui.kit.Shelf
 import gruvi.ui.kit.Space
-import gruvi.ui.kit.T
-import gruvi.ui.kit.Tile
 import gruvi.ui.kit.Wide
 import gruvi.ui.kit.span
-import gruvi.ui.kit.tap
-import gruvi.ui.kit.tint
 import gruvi.ui.kit.wash
 import gruvi.ui.mix.Less
 import gruvi.ui.mix.because
-import gruvi.ui.mix.names
 import gruvi.ui.mix.sub
 import gruvi.ui.mix.title
 import gruvi.ui.moods.Months
@@ -62,6 +45,7 @@ import gruvi.ui.res.R
 import gruvi.ui.res.albums
 import gruvi.ui.res.artists
 import gruvi.ui.res.based
+import gruvi.ui.res.day
 import gruvi.ui.res.gate
 import gruvi.ui.res.genres
 import gruvi.ui.res.hints
@@ -73,9 +57,11 @@ import gruvi.ui.res.recent
 import gruvi.ui.res.search_cta
 import gruvi.ui.res.shows_title
 import gruvi.ui.res.songs
+import gruvi.ui.res.styles
 import gruvi.util.soft
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -113,17 +99,17 @@ fun Home() {
             }
         }
         val (based, all) = mixes.partition { it.kind == Mix.Kind.Based }
+        val parts = all.filter { it.kind == Mix.Kind.Part }
+        val day = all.firstOrNull { it.kind == Mix.Kind.Day }
         val now = all.firstOrNull { it.kind == Mix.Kind.Now }
+        val styles = all.filter { it.kind == Mix.Kind.Style }
         val shows = all.firstOrNull { it.kind == Mix.Kind.Shows }
-        val made = all - setOfNotNull(now, shows)
-        now?.let { item(key = "now") { Now(it) } }
-        if (made.isNotEmpty()) {
-            item(key = "made") {
-                Shelf(stringResource(R.string.made), onMore = { nav.go(Key.Taste) }) {
-                    items(made, key = { it.id }) { m -> MixCard(m) }
-                }
-            }
+        val made = all - setOfNotNull(now, day, shows) - parts.toSet() - styles.toSet()
+        if (parts.isNotEmpty() || now != null || day != null) {
+            item(key = "today") { Column { Today(parts, now, day) } }
         }
+        row("made", R.string.made, made) { nav.go(Key.Taste) }
+        row("styles", R.string.styles, styles)
         shows?.let { m ->
             item(key = "shows") {
                 Shelf(stringResource(R.string.shows_title), onMore = { nav.go(Key.Mix(m.id)) }) {
@@ -241,36 +227,19 @@ fun Home() {
 @Composable
 private fun MixCard(m: Mix) {
     val nav = LocalNav.current
-    Tile(title(m), sub(m), { nav.go(Key.Mix(m.id)) }, size = 168.dp) { Mosaic(m.items.map { it.track.art }, 168.dp) }
+    Lit(title(m), sub(m), m.items.mapNotNull { it.track.art }.distinct().take(3), { nav.go(Key.Mix(m.id)) }, wide = m.kind == Mix.Kind.Day)
 }
 
-@Composable
-private fun Now(m: Mix) {
-    val g = LocalGraph.current
-    val nav = LocalNav.current
-    val t = tint(m.items.firstOrNull()?.track?.art)
-    val from = t?.let { lerp(Kit.c.raised, Color(it.deep), 0.85f) } ?: Kit.c.raised
-    Row(
-        Modifier
-            .padding(horizontal = Space.l)
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Radius.xl))
-            .background(Brush.horizontalGradient(listOf(from, Kit.c.raised)))
-            .tap(press = 0.99f) { nav.go(Key.Mix(m.id)) }
-            .padding(Space.xl),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Space.xl),
-    ) {
-        Mosaic(m.items.map { it.track.art }, 176.dp)
-        Column(Modifier.weight(1f)) {
-            T(title(m), style = Kit.t.sub, color = Kit.c.sub)
-            T(sub(m), Modifier.padding(vertical = Space.xs), style = Kit.t.big.copy(fontSize = 32.sp, lineHeight = 36.sp), lines = 2)
-            T(
-                listOf(names(m.seeds.map { it.name }), count(R.plurals.songs, m.items.size)).filter { it.isNotEmpty() }.joinToString(" · "),
-                style = Kit.t.body,
-                color = Kit.c.sub,
-            )
+private fun LazyListScope.row(
+    key: String,
+    title: StringResource,
+    list: List<Mix>,
+    more: (() -> Unit)? = null,
+) {
+    if (list.isEmpty()) return
+    item(key = key) {
+        Shelf(stringResource(title), onMore = more) {
+            items(list, key = { it.id }) { m -> MixCard(m) }
         }
-        Fab(Icons.PlayFill, { g.deck.play(m.tracks, 0, From.Mix) }, size = 56.dp)
     }
 }
