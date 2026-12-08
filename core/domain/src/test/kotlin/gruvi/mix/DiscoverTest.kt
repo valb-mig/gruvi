@@ -57,6 +57,34 @@ class DiscoverTest {
     }
 
     @Test
+    fun freshSkipsTheSameSongInTwoReleases() {
+        val song = track("Caught In The Echo", "Foo Fighters")
+        val foo = listOf(artist("Foo Fighters"))
+        val single = Album.Page(Album(Album.Id("MPRE1"), "Caught In The Echo", foo), listOf(song))
+        val album = Album.Page(Album(Album.Id("MPRE2"), "Album", foo), listOf(song, track("Other", "Foo Fighters")))
+        val items = Discover.fresh(listOf(single, album), p)
+        assertEquals(2, items.size)
+        assertEquals(items.map { it.track.id }.distinct(), items.map { it.track.id })
+    }
+
+    @Test
+    fun runsGroupNeighboursByWhy() {
+        val korn = artist("Korn")
+        val foo = artist("Foo Fighters")
+        val items =
+            listOf(
+                Item(track("a", "Korn"), korn),
+                Item(track("b", "Korn"), korn),
+                Item(track("c", "Foo"), foo),
+                Item(track("d", "Korn"), korn),
+            )
+        val runs = items.runs()
+        assertEquals(listOf("Korn", "Foo Fighters", "Korn"), runs.map { it.first?.name })
+        assertEquals(listOf(0, 1), runs.first().second.map { it.index })
+        assertEquals(3, runs.last().second.single().index)
+    }
+
+    @Test
     fun weaveInsertsEveryThird() {
         assertEquals(listOf(1, 2, 3, 0, 4, 5, 6, 0, 7), Discover.weave(listOf(1, 2, 3, 4, 5, 6, 7), listOf(0, 0, 0), 3))
         assertEquals(listOf(1, 2), Discover.weave(listOf(1, 2), listOf(9), 3))

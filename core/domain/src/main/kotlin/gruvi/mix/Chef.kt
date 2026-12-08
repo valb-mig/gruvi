@@ -248,7 +248,7 @@ class Chef(
         val at = s.p.at
         val heard = s.events.filter { it.ctx.session == session && Profile.weight(it.kind) > 0 }.mapNotNull { it.track }
         val seeds = heard.distinctBy { it.id }.takeLast(2)
-        val who = heard.mapNotNull { it.artists.firstOrNull()?.id }.filter { it !in s.p.banned }.distinct().takeLast(3)
+        val who = heard.asReversed().mapNotNull { it.artists.firstOrNull()?.id }.filter { it !in s.p.banned }.distinct().take(3)
         val fit = Moment.affinity(s.events, Moment.of(at, clock.off(at)), at).filterKeys { it !in s.p.banned }.toMutableMap()
         val top = fit.values.maxOrNull() ?: 1.0
         who.forEach { fit.merge(it, top, Double::plus) }
@@ -366,7 +366,10 @@ class Chef(
 
     private suspend fun radio(seeds: List<Track>): List<Track> = seeds.flatMap { soft { catalog.radio(it.id) }.orEmpty() }
 
-    private fun List<Mix>.kept(kind: Mix.Kind, since: Long): Mix? = firstOrNull { it.kind == kind && it.made >= since }
+    private fun List<Mix>.kept(
+        kind: Mix.Kind,
+        since: Long,
+    ): Mix? = firstOrNull { it.kind == kind && it.made >= since }?.let { m -> m.copy(items = m.items.distinctBy { it.track.id }) }
 
     private fun Album.withArtists(a: Album): Album = if (artists.isEmpty()) copy(artists = a.artists) else this
 

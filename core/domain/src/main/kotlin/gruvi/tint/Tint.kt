@@ -16,7 +16,7 @@ data class Tint(
             return Tint(tone.fit(0.40, 0.55, 0.16).argb(), deep.fit(0.14, 0.20, 0.06).argb())
         }
 
-        private fun groups(pts: List<Lab>): List<Pair<Lab, Int>> {
+        internal fun groups(pts: List<Lab>): List<Pair<Lab, Int>> {
             val sorted = pts.sortedBy { it.l }
             var centers = List(K) { sorted[(it * (sorted.size - 1)) / (K - 1)] }
             var owner = IntArray(pts.size)
