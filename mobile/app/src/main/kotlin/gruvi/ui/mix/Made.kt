@@ -204,13 +204,17 @@ private fun Why(
 
 @UnstableApi
 @Composable
-fun Less(a: Artist) {
+fun Less(
+    a: Artist,
+    done: () -> Unit = {},
+) {
     val g = LocalGraph.current
     val sheets = LocalSheets.current
     Option(Icons.Close, stringResource(R.string.less_artist), {
         g.bg.launch {
             g.tracker.less(a)
             g.chef.refresh()
+            done()
         }
         sheets.close()
     }, tone = Kit.c.sub)

@@ -88,6 +88,7 @@ fun Tile(
     size: Dp = 140.dp,
     circle: Boolean = false,
     long: (() -> Unit)? = null,
+    mark: (@Composable () -> Unit)? = null,
     cover: @Composable () -> Unit,
 ) {
     Column(
@@ -96,7 +97,11 @@ fun Tile(
         horizontalAlignment = if (circle) Alignment.CenterHorizontally else Alignment.Start,
     ) {
         cover()
-        T(title, style = Kit.t.strong.copy(fontSize = 13.sp), align = if (circle) TextAlign.Center else null)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            val align = if (circle) TextAlign.Center else null
+            T(title, Modifier.weight(1f, fill = false), style = Kit.t.strong.copy(fontSize = 13.sp), align = align)
+            mark?.invoke()
+        }
         sub?.let { T(it, style = Kit.t.sub.copy(fontSize = 12.sp, lineHeight = 16.sp), color = Kit.c.sub, lines = 2) }
     }
 }
@@ -111,7 +116,8 @@ fun Card(
     size: Dp = 140.dp,
     circle: Boolean = false,
     long: (() -> Unit)? = null,
-) = Tile(title, sub, onClick, modifier, size, circle, long) { Cover(art, size, round = Radius.l, circle = circle) }
+    mark: (@Composable () -> Unit)? = null,
+) = Tile(title, sub, onClick, modifier, size, circle, long, mark) { Cover(art, size, round = Radius.l, circle = circle) }
 
 @Composable
 fun Wide(

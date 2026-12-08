@@ -45,4 +45,14 @@
         <item quantity="many">%1$d artistas novos</item>
         <item quantity="other">%1$d artistas novos</item>
     </plurals>
+    <plurals name="near">
+        <item quantity="one">%1$d parecida</item>
+        <item quantity="many">%1$d parecidas</item>
+        <item quantity="other">%1$d parecidas</item>
+    </plurals>
+    <plurals name="fresh">
+        <item quantity="one">%1$d nova</item>
+        <item quantity="many">%1$d novas</item>
+        <item quantity="other">%1$d novas</item>
+    </plurals>
 </resources>
