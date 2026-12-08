@@ -20,9 +20,11 @@ import gruvi.tag.Tags
 import gruvi.taste.History
 import gruvi.taste.Moment
 import gruvi.taste.Profile
+import gruvi.taste.Trend
 import gruvi.time.Clock
 import gruvi.time.Week
 import gruvi.track.Album
+import gruvi.track.Art
 import gruvi.track.Artist
 import gruvi.track.Track
 import gruvi.util.soft
@@ -53,9 +55,9 @@ class Chef(
         val groups: List<Cluster>,
         val artists: List<Row>,
     ) {
-        data class Cluster(val artists: List<Artist>, val share: Double, val daily: Boolean, val genre: String?)
+        data class Cluster(val artists: List<Artist>, val share: Double, val daily: Boolean, val genre: String?, val mix: Mix?)
 
-        data class Row(val artist: Artist, val phase: Double, val now: Double, val anchored: Boolean)
+        data class Row(val artist: Artist, val phase: Double, val anchored: Boolean, val genre: String?, val trend: Trend)
     }
 
     private data class State(val events: List<Event>, val p: Profile, val g: Graph, val own: Profile = p)
@@ -137,15 +139,38 @@ class Chef(
         val all = Groups.of(p, s.g)
         val daily = Groups.daily(all).toSet()
         val lab = labels.all()
+        val mixes = store.mixes().first().filter { it.kind == Mix.Kind.Daily || it.kind == Mix.Kind.Style }
+        val shown = lib.artists().first().mapNotNull { x -> x.id?.let { id -> x.art?.let { id to it } } }.toMap()
+        val heard = covers(p)
+        val who = { a: Artist.Id -> p.who[a]?.let { it.copy(art = shown[a] ?: it.art ?: heard[a]) } }
         val clusters =
             all.take(8).map { c ->
-                Look.Cluster(c.members.mapNotNull(p.who::get), c.share, c in daily, Genres.name(c.members, p, lab))
+                Look.Cluster(c.members.mapNotNull(who), c.share, c in daily, Genres.name(c.members, p, lab), of(c.members, mixes))
             }
+        val genre = clusters.flatMap { c -> c.artists.mapNotNull { a -> a.id?.let { it to c.genre } } }.toMap()
+        val top = p.top(40)
+        val trend = Trend.of(p, top)
         val rows =
-            p.top(40).mapNotNull { a ->
-                p.who[a]?.let { Look.Row(it, p.phase[a] ?: 0.0, p.now[a] ?: 0.0, a in p.anchor) }
+            top.mapNotNull { a ->
+                who(a)?.let { Look.Row(it, p.phase[a] ?: 0.0, a in p.anchor, genre[a], trend[a] ?: Trend.Flat) }
             }
         return Look(clusters, rows)
+    }
+
+    private fun covers(p: Profile): Map<Artist.Id, Art> =
+        p.tracks.values
+            .sortedByDescending { p.songs[it.id] ?: 0.0 }
+            .mapNotNull { t -> t.art?.let { art -> t.artists.firstOrNull()?.id?.let { it to art } } }
+            .distinctBy { it.first }
+            .toMap()
+
+    private fun of(
+        members: List<Artist.Id>,
+        mixes: List<Mix>,
+    ): Mix? {
+        val set = members.toSet()
+        val own = mixes.filter { m -> m.seeds.count { it.id in set } * 2 > m.seeds.size }
+        return own.firstOrNull { it.kind == Mix.Kind.Daily } ?: own.firstOrNull()
     }
 
     suspend fun stale(): Boolean =
