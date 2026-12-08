@@ -80,7 +80,11 @@ private suspend fun tiny(
     }
 }
 
-private fun Aura.bitmap(): ImageBitmap {
+internal fun raster(
+    px: IntArray,
+    w: Int,
+    h: Int,
+): ImageBitmap {
     val bytes = ByteBuffer.allocate(px.size * 4).order(ByteOrder.LITTLE_ENDIAN).apply { asIntBuffer().put(px) }.array()
     return Image.makeRaster(ImageInfo(w, h, ColorType.BGRA_8888, ColorAlphaType.OPAQUE), bytes, w * 4).toComposeImageBitmap()
 }
@@ -93,7 +97,7 @@ private suspend fun glow(
 ): ImageBitmap? {
     synchronized(halos) { halos[key] }?.let { return it }
     val covers = arts.mapNotNull { tiny(ctx, it) }
-    val img = withContext(Dispatchers.Default) { Aura.of(covers, wide)?.bitmap() } ?: return null
+    val img = withContext(Dispatchers.Default) { Aura.of(covers, wide)?.let { raster(it.px, it.w, it.h) } } ?: return null
     synchronized(halos) { halos[key] = img }
     return img
 }

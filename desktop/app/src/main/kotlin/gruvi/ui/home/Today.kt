@@ -1,7 +1,6 @@
 package gruvi.ui.home
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +35,8 @@ import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
 import gruvi.ui.common.count
+import gruvi.ui.kit.Block
+import gruvi.ui.kit.Clear
 import gruvi.ui.kit.Fab
 import gruvi.ui.kit.Header
 import gruvi.ui.kit.Icons
@@ -57,8 +58,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private val big = RoundedCornerShape(32.dp)
 private val small = RoundedCornerShape(24.dp)
-private val glass = Color(0x0DFFFCF5)
-private val glassEdge = Color(0x24FFFCF5)
 
 private fun light(part: Moment.Part?): Color =
     when (part) {
@@ -83,7 +82,6 @@ private val Mix.part: Moment.Part? get() = Moment.parse(name)?.part
 @Composable
 fun Today(
     parts: List<Mix>,
-    now: Mix?,
     day: Mix?,
 ) {
     val at = Clock.Sys.now()
@@ -100,13 +98,12 @@ fun Today(
         main?.let { Big(it, it.part == cur) }
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(Space.m)) {
             rest.forEach { Side(it) }
-            now?.let { Glass(it, sub(it)) }
             day?.let { Glass(it, listOf(count(R.plurals.songs, it.items.size), stringResource(R.string.day_parts)).joinToString(" · ")) }
         }
     }
 }
 
-private val huge
+internal val huge
     @Composable get() = Kit.t.big.copy(fontSize = 44.sp, lineHeight = 48.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-1).sp)
 
 @Composable
@@ -174,21 +171,17 @@ private fun Glass(
 ) {
     val g = LocalGraph.current
     val nav = LocalNav.current
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(small)
-            .background(glass)
-            .border(1.dp, glassEdge, small)
-            .tap(press = 0.99f) { nav.go(Key.Mix(m.id)) }
-            .padding(horizontal = Space.l, vertical = Space.m),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Space.m),
-    ) {
-        Fab(Icons.PlayFill, { g.deck.play(m.tracks, 0, From.Mix) }, size = 36.dp)
-        Column(Modifier.weight(1f)) {
-            T(title(m), style = Kit.t.strong.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold))
-            T(line, style = Kit.t.sub, color = Kit.c.sub)
+    Block({ nav.go(Key.Mix(m.id)) }, Modifier.fillMaxWidth(), back = { Clear() }) {
+        Row(
+            Modifier.padding(horizontal = Space.l, vertical = Space.m),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Space.m),
+        ) {
+            Fab(Icons.PlayFill, { g.deck.play(m.tracks, 0, From.Mix) }, size = 36.dp)
+            Column(Modifier.weight(1f)) {
+                T(title(m), style = Kit.t.strong.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold))
+                T(line, style = Kit.t.sub, color = Kit.c.sub)
+            }
         }
     }
 }

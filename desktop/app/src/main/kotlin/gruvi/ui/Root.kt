@@ -60,7 +60,6 @@ import gruvi.ui.kit.SheetHost
 import gruvi.ui.kit.Sheets
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
-import gruvi.ui.kit.ToneHost
 import gruvi.ui.kit.logo
 import gruvi.ui.kit.tap
 import gruvi.ui.lib.Library
@@ -92,8 +91,6 @@ import gruvi.ui.res.taste
 import gruvi.ui.search.Search
 import gruvi.ui.settings.Settings
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -220,50 +217,46 @@ val LocalShell = staticCompositionLocalOf<Shell> { error("shell") }
 
 @Composable
 fun Root(shell: Shell) {
-    val g = LocalGraph.current
-    val art by remember { g.deck.now.map { it.track?.art }.distinctUntilChanged() }.collectAsState(null)
     CompositionLocalProvider(LocalSheets provides shell.sheets, LocalNav provides shell.nav, LocalShell provides shell) {
-        ToneHost(art) {
-            BoxWithConstraints(
-                Modifier
-                    .fillMaxSize()
-                    .background(Kit.c.bg),
-            ) {
-                val thin = shell.rail || maxWidth < 1100.dp
-                Column(Modifier.fillMaxSize()) {
-                    Row(Modifier.weight(1f).fillMaxWidth()) {
-                        Rail(shell.nav, thin)
+        BoxWithConstraints(
+            Modifier
+                .fillMaxSize()
+                .background(Kit.c.bg),
+        ) {
+            val thin = shell.rail || maxWidth < 1100.dp
+            Column(Modifier.fillMaxSize()) {
+                Row(Modifier.weight(1f).fillMaxWidth()) {
+                    Rail(shell.nav, thin)
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .padding(top = Space.s, end = Space.s)
+                            .clip(RoundedCornerShape(Radius.l))
+                            .background(Kit.c.surface),
+                    ) {
+                        Page(shell.nav.top)
+                    }
+                    shell.side?.let {
                         Box(
                             Modifier
-                                .weight(1f)
+                                .width(360.dp)
                                 .fillMaxHeight()
                                 .padding(top = Space.s, end = Space.s)
                                 .clip(RoundedCornerShape(Radius.l))
                                 .background(Kit.c.surface),
                         ) {
-                            Page(shell.nav.top)
-                        }
-                        shell.side?.let {
-                            Box(
-                                Modifier
-                                    .width(360.dp)
-                                    .fillMaxHeight()
-                                    .padding(top = Space.s, end = Space.s)
-                                    .clip(RoundedCornerShape(Radius.l))
-                                    .background(Kit.c.surface),
-                            ) {
-                                Pane(it)
-                            }
+                            Pane(it)
                         }
                     }
-                    Bar()
                 }
-                AnimatedVisibility(shell.full, enter = fadeIn(tween(180)), exit = fadeOut(tween(150))) {
-                    Stage { shell.full = false }
-                }
-                SheetHost(shell.sheets)
-                shell.note?.let { Note(it) { shell.note = null } }
+                Bar()
             }
+            AnimatedVisibility(shell.full, enter = fadeIn(tween(180)), exit = fadeOut(tween(150))) {
+                Stage { shell.full = false }
+            }
+            SheetHost(shell.sheets)
+            shell.note?.let { Note(it) { shell.note = null } }
         }
     }
 }

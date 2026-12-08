@@ -252,16 +252,18 @@ fun Line(
     Row(
         modifier
             .fillMaxWidth()
+            .then(if (active) Modifier.background(glass, RoundedCornerShape(Radius.m)) else Modifier)
             .tap(press = 0.985f, long = long, onClick = onClick)
             .padding(start = Space.l, end = Space.s, top = 7.dp, bottom = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
-        if (lead != null) lead() else Cover(art, 48.dp, circle = circle)
+        lead?.invoke()
+        if (lead == null || art != null) Cover(art, 48.dp, circle = circle)
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (active) Glyph(Icons.Wave, size = 14.dp, tint = Kit.c.ok)
-                T(title, style = Kit.t.strong, color = if (active) Kit.c.ok else Kit.c.text)
+                if (active && lead == null) Glyph(Icons.Wave, size = 14.dp, tint = Kit.c.text)
+                T(title, style = Kit.t.strong)
             }
             sub?.let { T(it, style = Kit.t.sub, color = Kit.c.sub) }
         }

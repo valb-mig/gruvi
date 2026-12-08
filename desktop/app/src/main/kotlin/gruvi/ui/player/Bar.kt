@@ -79,6 +79,14 @@ fun Bar() {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Btn(
+                Icons.Pip,
+                { shell.mini = !shell.mini },
+                Modifier.reveal(shown, shell.mini),
+                size = 36.dp,
+                glyph = 18.dp,
+                tint = if (shell.mini) Kit.c.text else Kit.c.sub,
+            )
+            Btn(
                 Icons.Mic,
                 { shell.toggle(Side.Words) },
                 size = 36.dp,
@@ -105,14 +113,6 @@ fun Bar() {
                 } else {
                     Kit.c.sub
                 },
-            )
-            Btn(
-                Icons.Pip,
-                { shell.mini = !shell.mini },
-                Modifier.reveal(shown, shell.mini),
-                size = 36.dp,
-                glyph = 18.dp,
-                tint = if (shell.mini) Kit.c.text else Kit.c.sub,
             )
             Volume(now.volume)
         }
