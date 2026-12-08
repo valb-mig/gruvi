@@ -88,7 +88,7 @@ import gruvi.ui.res.moods
 import gruvi.ui.res.recent_short
 import gruvi.ui.res.saved
 import gruvi.ui.res.taste
-import gruvi.ui.search.Search
+import gruvi.ui.search.Finder
 import gruvi.ui.settings.Settings
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.StringResource
@@ -102,8 +102,6 @@ sealed interface Key {
     data object Library : Key
 
     data object Likes : Key
-
-    data object Search : Key
 
     data object Recent : Key
 
@@ -183,6 +181,7 @@ class Shell {
     var full by mutableStateOf(false)
     var side by mutableStateOf<Side?>(null)
     var find by mutableIntStateOf(0)
+    var finder by mutableStateOf(false)
     var note by mutableStateOf<String?>(null)
     var focused by mutableStateOf(false)
     val stack = mutableStateListOf<Key>(Key.Home)
@@ -195,6 +194,10 @@ class Shell {
                 sheets.close()
                 true
             }
+            finder -> {
+                finder = false
+                true
+            }
             full -> {
                 full = false
                 true
@@ -204,7 +207,7 @@ class Shell {
 
     fun search() {
         full = false
-        if (nav.top != Key.Search) nav.go(Key.Search)
+        finder = true
         find++
     }
 
@@ -255,6 +258,7 @@ fun Root(shell: Shell) {
             AnimatedVisibility(shell.full, enter = fadeIn(tween(180)), exit = fadeOut(tween(150))) {
                 Stage { shell.full = false }
             }
+            Finder(shell)
             SheetHost(shell.sheets)
             shell.note?.let { Note(it) { shell.note = null } }
         }
@@ -267,7 +271,6 @@ private fun Page(k: Key) {
         Key.Home -> Home()
         Key.Library -> Library()
         Key.Likes -> Likes()
-        Key.Search -> Search()
         Key.Recent -> Recent()
         Key.Queue -> QueuePage()
         Key.Diag -> Diag()
@@ -316,10 +319,7 @@ private fun Rail(
         horizontalAlignment = if (thin) Alignment.CenterHorizontally else Alignment.Start,
     ) {
         Brand(thin, nav.tab == Key.Settings, { open(Key.Settings) }) { shell.rail = !shell.rail }
-        Find(thin) {
-            shell.search()
-            open(Key.Search)
-        }
+        Find(thin) { shell.search() }
         groups.forEachIndexed { i, group ->
             if (i > 0) Spacer(Modifier.height(Space.xl))
             group.forEach { (k, icon, label) -> Item(icon, stringResource(label), nav.tab == k, thin) { open(k) } }

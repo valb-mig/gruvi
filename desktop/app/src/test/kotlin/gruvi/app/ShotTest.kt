@@ -41,7 +41,7 @@ class ShotTest {
         for (p in pages) {
             val shell = Shell()
             when (p) {
-                "search" -> shell.nav.tab(Key.Search)
+                "search" -> shell.search()
                 "library" -> shell.nav.tab(Key.Library)
                 "likes" -> shell.nav.tab(Key.Likes)
                 "moods" -> shell.nav.tab(Key.Moods)

@@ -26,6 +26,7 @@ import gruvi.track.covers
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
+import gruvi.ui.LocalShell
 import gruvi.ui.common.TrackMenu
 import gruvi.ui.common.count
 import gruvi.ui.common.cover
@@ -74,6 +75,7 @@ import org.jetbrains.compose.resources.stringResource
 fun Home() {
     val g = LocalGraph.current
     val nav = LocalNav.current
+    val shell = LocalShell.current
     val sheets = LocalSheets.current
     val recent by remember { g.lib.recent(20) }.collectAsState(null)
     val lists by remember { g.lib.lists() }.collectAsState(emptyList())
@@ -100,7 +102,7 @@ fun Home() {
                     Empty(Icons.Search, stringResource(R.string.home_empty), stringResource(R.string.home_empty_sub)) {
                         Action(
                             stringResource(R.string.search_cta),
-                            { nav.go(Key.Search) },
+                            { shell.search() },
                             icon = Icons.Search,
                             main = true,
                         )
