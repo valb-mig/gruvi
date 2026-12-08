@@ -1,11 +1,14 @@
 package gruvi.ui.mix
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -14,30 +17,37 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import gruvi.app.R
 import gruvi.event.Ctx.From
 import gruvi.mix.Hint
 import gruvi.mix.Mix
+import gruvi.mix.runs
 import gruvi.taste.Moment
+import gruvi.track.Art
 import gruvi.track.Artist
+import gruvi.track.covers
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.common.Plays
+import gruvi.ui.common.Poster
+import gruvi.ui.common.Stuck
 import gruvi.ui.common.Top
 import gruvi.ui.common.TrackLine
-import gruvi.ui.common.count
 import gruvi.ui.common.current
+import gruvi.ui.common.faces
+import gruvi.ui.common.facts
 import gruvi.ui.kit.Action
 import gruvi.ui.kit.Busy
+import gruvi.ui.kit.Cover
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.LocalSheets
-import gruvi.ui.kit.Mosaic
 import gruvi.ui.kit.Option
 import gruvi.ui.kit.Pad
+import gruvi.ui.kit.Sky
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
 import gruvi.ui.share.list
@@ -109,19 +119,24 @@ fun MixPage(k: Key.Mix) {
     val g = LocalGraph.current
     val all by remember { g.mixes.mixes() }.collectAsState(null)
     val on = current()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = Pad) {
-        item { Top() }
-        val list = all
-        if (list == null) {
-            item { Busy() }
-            return@LazyColumn
+    val state = rememberLazyListState()
+    val m = all?.firstOrNull { it.id == k.id }
+    Box(Modifier.fillMaxSize().background(Kit.c.bg)) {
+        LazyColumn(Modifier.fillMaxSize(), state, contentPadding = Pad) {
+            if (m == null) {
+                item { Top() }
+                if (all == null) item { Busy() }
+                return@LazyColumn
+            }
+            item { Head(m) }
+            m.items.runs().forEach { (why, run) ->
+                why?.let { a -> item(key = "w${run.first().index}") { Why(a, run.first().value.track.art) } }
+                items(run, key = { "${it.index}${it.value.track.id.v}" }) { (i, it) ->
+                    TrackLine(it.track, From.Mix, it.track.id.v == on, { g.deck.play(m.tracks, i, From.Mix) }, n = i + 1, cover = true)
+                }
+            }
         }
-        val m = list.firstOrNull { it.id == k.id } ?: return@LazyColumn
-        item { Head(m) }
-        itemsIndexed(m.items, key = { i, it -> "$i${it.track.id.v}" }) { i, it ->
-            val note = it.why?.let { a -> stringResource(R.string.because, a.name) }
-            TrackLine(it.track, From.Mix, it.track.id.v == on, { g.deck.play(m.tracks, i, From.Mix) }, note = note)
-        }
+        m?.let { Stuck(state, title(it), it.tracks.covers()) { g.deck.play(it.tracks, 0, From.Mix) } }
     }
 }
 
@@ -129,23 +144,61 @@ fun MixPage(k: Key.Mix) {
 @Composable
 private fun Head(m: Mix) {
     val g = LocalGraph.current
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Mosaic(m.items.map { it.track.art }, 220.dp)
-        T(title(m), Modifier.padding(top = Space.l), style = Kit.t.title)
-        T(
-            sub(m),
-            Modifier.padding(horizontal = Space.xl, vertical = Space.xs),
-            style = Kit.t.sub,
-            color = Kit.c.sub,
-            lines = 2,
-            align = TextAlign.Center,
-        )
-        T(count(R.plurals.songs, m.items.size), style = Kit.t.tiny, color = Kit.c.faint)
-        val ctx = LocalContext.current
-        val name = "${title(m)} · ${LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM"))}"
-        Plays({ g.deck.play(m.tracks, 0, From.Mix) }, { g.deck.play(m.tracks, 0, From.Mix, shuffle = true) }) {
-            Action(stringResource(R.string.keep_list), { g.list(ctx, name, m.tracks) }, icon = Icons.ListAdd)
+    val ctx = LocalContext.current
+    val part = Moment.parse(m.name)?.part
+    val name = "${title(m)} · ${LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM"))}"
+    Poster(
+        title(m),
+        m.tracks.covers(1).firstOrNull(),
+        facts(m.tracks),
+        top = { Top() },
+        label = label(m),
+        sub = sub(m),
+        faces = faces(m.tracks, From.Mix),
+        icon = {
+            when (m.kind) {
+                Mix.Kind.Part, Mix.Kind.Day -> Sky(part, it)
+                else -> Mark(m, it)
+            }
+        },
+        actions = {
+            Plays({
+                g.deck.play(m.tracks, 0, From.Mix)
+            }, { g.deck.play(m.tracks, 0, From.Mix, shuffle = true) }, Modifier.padding(top = Space.s)) {
+                Action(stringResource(R.string.keep_list), { g.list(ctx, name, m.tracks) }, icon = Icons.ListAdd)
+            }
+        },
+    )
+}
+
+@Composable
+private fun label(m: Mix): String {
+    val renew =
+        when (m.kind) {
+            Mix.Kind.Daily -> R.string.renew_day
+            Mix.Kind.Weekly -> R.string.renew_monday
+            Mix.Kind.Fresh -> R.string.renew_friday
+            else -> null
         }
+    return listOfNotNull(stringResource(R.string.mix_label), renew?.let { stringResource(it) }).joinToString(" · ")
+}
+
+@Composable
+private fun Why(
+    a: Artist,
+    art: Art?,
+) {
+    Row(
+        Modifier.padding(start = Space.l, end = Space.l, top = Space.l, bottom = Space.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
+    ) {
+        Cover(a.art ?: art, 22.dp, circle = true)
+        T(
+            stringResource(R.string.because, a.name).replaceFirstChar { it.uppercase() },
+            style = Kit.t.sub.copy(fontWeight = FontWeight.SemiBold),
+            color = Kit.c.sub,
+        )
     }
 }
 

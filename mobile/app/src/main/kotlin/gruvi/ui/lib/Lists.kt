@@ -1,9 +1,13 @@
 package gruvi.ui.lib
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -20,16 +24,19 @@ import gruvi.lib.Saves
 import gruvi.mix.Discover
 import gruvi.share.Pack
 import gruvi.track.Track
+import gruvi.track.covers
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
-import gruvi.ui.common.Hero
 import gruvi.ui.common.Plays
+import gruvi.ui.common.Poster
 import gruvi.ui.common.Save
+import gruvi.ui.common.Stuck
 import gruvi.ui.common.Top
 import gruvi.ui.common.TrackLine
-import gruvi.ui.common.count
 import gruvi.ui.common.current
+import gruvi.ui.common.faces
+import gruvi.ui.common.facts
 import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Empty
 import gruvi.ui.kit.Ghost
@@ -38,7 +45,7 @@ import gruvi.ui.kit.Kit
 import gruvi.ui.kit.LocalSheets
 import gruvi.ui.kit.Option
 import gruvi.ui.kit.Pad
-import gruvi.ui.kit.span
+import gruvi.ui.kit.Space
 import gruvi.ui.share.Scan
 import gruvi.ui.share.send
 import gruvi.util.soft
@@ -56,6 +63,7 @@ private fun Tracks(
     from: From,
     back: Boolean,
     empty: @Composable () -> Unit,
+    label: String? = null,
     more: (@Composable () -> Unit)? = null,
     actions: (@Composable RowScope.(List<Track>) -> Unit)? = null,
     extra: (@Composable (Int, Track) -> Unit)? = null,
@@ -64,25 +72,53 @@ private fun Tracks(
     val list by remember(flow) { flow }.collectAsState(null)
     val states by remember { g.saves.states() }.collectAsState(emptyMap())
     val on = current()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = Pad) {
-        item { Top(back = back, trail = { more?.invoke() }) }
-        val l = list ?: return@LazyColumn
-        item { Hero(title, "${count(R.plurals.songs, l.size)} · ${span(l.sumOf { it.ms ?: 0 })}") }
-        if (l.isEmpty()) {
-            item { empty() }
-            return@LazyColumn
+    val state = rememberLazyListState()
+    val top: @Composable () -> Unit = { Top(back = back, trail = { more?.invoke() }) }
+    Box(Modifier.fillMaxSize().background(Kit.c.bg)) {
+        LazyColumn(Modifier.fillMaxSize(), state, contentPadding = Pad) {
+            val l = list
+            if (l == null) {
+                item { top() }
+                return@LazyColumn
+            }
+            item {
+                Poster(
+                    title,
+                    l.covers(1).firstOrNull(),
+                    facts(l),
+                    top,
+                    label = label,
+                    faces = faces(l, from),
+                    actions =
+                    l.takeIf { it.isNotEmpty() }?.let {
+                        {
+                            Plays({
+                                g.deck.play(l, 0, from)
+                            }, { g.deck.play(l, 0, from, shuffle = true) }, Modifier.padding(top = Space.s)) {
+                                actions?.invoke(this, l)
+                            }
+                        }
+                    },
+                )
+            }
+            if (l.isEmpty()) {
+                item { empty() }
+                return@LazyColumn
+            }
+            itemsIndexed(l, key = { i, t -> "$i${t.id.v}" }) { i, t ->
+                TrackLine(
+                    t,
+                    from,
+                    t.id.v == on,
+                    { g.deck.play(l, i, from) },
+                    n = i + 1,
+                    saved = states[t.id] == Saves.State.Done,
+                    cover = true,
+                    extra = extra?.let { { it(i, t) } },
+                )
+            }
         }
-        item { Plays({ g.deck.play(l, 0, from) }, { g.deck.play(l, 0, from, shuffle = true) }) { actions?.invoke(this, l) } }
-        itemsIndexed(l, key = { i, t -> "$i${t.id.v}" }) { i, t ->
-            TrackLine(
-                t,
-                from,
-                t.id.v == on,
-                { g.deck.play(l, i, from) },
-                saved = states[t.id] == Saves.State.Done,
-                extra = extra?.let { { it(i, t) } },
-            )
-        }
+        list?.takeIf { it.isNotEmpty() }?.let { l -> Stuck(state, title, l.covers()) { g.deck.play(l, 0, from) } }
     }
 }
 
@@ -153,6 +189,7 @@ fun ListPage(k: Key.Playlist) {
         From.Playlist,
         back = true,
         empty = { Empty(Icons.ListAdd, stringResource(R.string.list_empty), stringResource(R.string.list_empty_sub)) },
+        label = stringResource(R.string.list_label),
         more = {
             Ghost(Icons.More, {
                 sheets.open {

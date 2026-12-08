@@ -30,18 +30,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import coil3.SingletonImageLoader
-import coil3.request.ImageRequest
-import coil3.request.SuccessResult
-import coil3.request.allowHardware
-import coil3.toBitmap
-import gruvi.jvm.yt.Thumb
 import gruvi.tint.Aura
 import gruvi.track.Art
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private const val SRC = 16
 private const val WIDE = 2.08f
 
 private val glows =
@@ -53,16 +46,9 @@ private suspend fun tiny(
     ctx: Context,
     art: Art,
 ): IntArray? {
-    val req =
-        ImageRequest
-            .Builder(ctx)
-            .data(Thumb.at(art.url, SRC))
-            .size(SRC)
-            .allowHardware(false)
-            .build()
-    val img = (SingletonImageLoader.get(ctx).execute(req) as? SuccessResult)?.image ?: return null
+    val src = shrink(ctx, art, PX) ?: return null
     return withContext(Dispatchers.Default) {
-        val bmp = Bitmap.createScaledBitmap(img.toBitmap(), Aura.TINY, Aura.TINY, true)
+        val bmp = Bitmap.createScaledBitmap(src, Aura.TINY, Aura.TINY, true)
         IntArray(Aura.TINY * Aura.TINY).also { bmp.getPixels(it, 0, Aura.TINY, 0, 0, Aura.TINY, Aura.TINY) }
     }
 }
