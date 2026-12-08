@@ -53,7 +53,11 @@ class ShotTest {
                 "words" -> shell.side = Side.Words
                 "full" -> shell.full = true
                 "artist" -> who?.let { shell.nav.go(Key.Artist(it.id!!.v, it.name)) }
-                else -> if (p.startsWith("mix:")) shell.nav.go(Key.Mix(p.removePrefix("mix:")))
+                else ->
+                    when {
+                        p.startsWith("mix:") -> shell.nav.go(Key.Mix(p.removePrefix("mix:")))
+                        p.startsWith("album:") -> shell.nav.go(Key.Album(p.removePrefix("album:"), ""))
+                    }
             }
             val scene =
                 ImageComposeScene(1280, 820, Density(1f)) {

@@ -139,6 +139,8 @@
     <string name="day_parts">manhã, tarde e noite</string>
     <string name="keep_list">Salvar</string>
     <string name="ends">acaba às %1$s</string>
+    <string name="album">Álbum</string>
+    <string name="feat">part. %1$s</string>
     <string name="mix_label">Mix</string>
     <string name="renew_day">renova todo dia</string>
     <string name="renew_monday">renova toda segunda</string>

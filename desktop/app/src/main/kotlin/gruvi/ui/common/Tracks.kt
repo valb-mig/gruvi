@@ -120,14 +120,15 @@ fun TrackLine(
     saved: Boolean = false,
     cover: Boolean = n == null,
     extra: (@Composable () -> Unit)? = null,
+    by: String? = t.by,
 ) {
     val sheets = LocalSheets.current
     val menu = { sheets.open { TrackMenu(t, from, extra) } }
     val num: (@Composable () -> Unit)? = n?.let { { Num(it, active) } }
-    val side = n != null && cover
+    val side = n != null
     Line(
         title = t.title,
-        sub = listOfNotNull(t.by.ifBlank { null }, note ?: t.ms?.takeUnless { side }?.let(::clock)).joinToString(" · "),
+        sub = listOfNotNull(by?.ifBlank { null }, note ?: t.ms?.takeUnless { side }?.let(::clock)).joinToString(" · ").ifEmpty { null },
         onClick = onPlay,
         art = t.art.takeIf { cover },
         active = active,

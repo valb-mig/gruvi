@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -28,8 +29,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -50,8 +55,10 @@ private fun Pic(
     art: Art?,
     px: Int,
     modifier: Modifier,
+    fill: Color = Kit.c.raised,
+    align: Alignment = Alignment.Center,
 ) {
-    Box(modifier.background(Kit.c.raised), contentAlignment = Alignment.Center) {
+    Box(modifier.background(fill), contentAlignment = Alignment.Center) {
         if (art == null) {
             Glyph(Icons.Music, size = 28.dp, tint = Kit.c.faint)
         } else {
@@ -65,6 +72,7 @@ private fun Pic(
                 model = req,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
+                alignment = align,
                 modifier = Modifier.matchParentSize(),
             )
         }
@@ -94,6 +102,31 @@ fun Poster(
     BoxWithConstraints(modifier.fillMaxWidth().aspectRatio(ratio)) {
         val px = with(LocalDensity.current) { maxWidth.roundToPx() }
         Pic(art, px, Modifier.matchParentSize().clip(if (circle) CircleShape else RoundedCornerShape(round)))
+    }
+}
+
+@Composable
+fun Bleed(
+    art: Art?,
+    base: Color,
+    modifier: Modifier = Modifier,
+    part: Float = 1f,
+) {
+    if (art == null) return
+    BoxWithConstraints(modifier) {
+        val w = maxWidth * part
+        val px = with(LocalDensity.current) { maxOf(w, maxHeight).roundToPx() }
+        val shade =
+            Modifier.drawWithCache {
+                val side = Brush.horizontalGradient(0f to base, 0.5f to Color.Transparent)
+                val fade = Brush.verticalGradient(0.45f to Color.Transparent, 1f to base)
+                onDrawWithContent {
+                    drawContent()
+                    if (part < 1f) drawRect(side)
+                    drawRect(fade)
+                }
+            }
+        Pic(art, px, Modifier.align(Alignment.TopEnd).width(w).fillMaxHeight().then(shade), Color.Transparent, BiasAlignment(0f, -0.45f))
     }
 }
 
