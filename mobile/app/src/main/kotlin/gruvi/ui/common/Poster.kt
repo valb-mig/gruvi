@@ -41,6 +41,7 @@ import gruvi.ui.kit.Pill
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
 import gruvi.ui.kit.span
+import gruvi.ui.kit.tap
 import kotlinx.coroutines.launch
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -84,9 +85,11 @@ fun Poster(
     faces: List<Face> = emptyList(),
     icon: (@Composable (Modifier) -> Unit)? = null,
     actions: (@Composable () -> Unit)? = null,
+    onSub: (() -> Unit)? = null,
+    back: @Composable BoxScope.() -> Unit = { Backdrop(art, Kit.c.bg, Modifier.matchParentSize(), alpha = 0.42f, zoom = 1f, from = 0.5f) },
 ) {
     Box(Modifier.fillMaxWidth().heightIn(min = 360.dp)) {
-        Backdrop(art, Kit.c.bg, Modifier.matchParentSize(), alpha = 0.42f, zoom = 1f, from = 0.5f)
+        back()
         icon?.invoke(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 48.dp, end = Space.l).width(120.dp))
         top()
         Column(
@@ -100,7 +103,7 @@ fun Poster(
                 }
             }
             T(title, style = huge, lines = 2)
-            sub?.let { T(it, style = Kit.t.body, color = Kit.c.sub, lines = 2) }
+            sub?.let { T(it, onSub?.let { Modifier.tap(onClick = it) } ?: Modifier, style = Kit.t.body, color = Kit.c.sub, lines = 2) }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
                 if (faces.isNotEmpty()) Faces(faces.map { it.art }, 28.dp, Kit.c.bg) { faces[it].play() }
                 T(facts, style = Kit.t.sub, color = Kit.c.faint)
