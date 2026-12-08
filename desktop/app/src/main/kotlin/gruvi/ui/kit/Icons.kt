@@ -240,6 +240,10 @@ object Icons {
 
     val Share = icon("Share", "M12 2v13", "m16 6-4-4-4 4", "M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8")
 
+    val Rise = icon("Rise", "M7 17 17 7", "M8 7h9v9")
+
+    val Fall = icon("Fall", "m7 7 10 10", "M17 8v9H8")
+
     val Qr =
         icon(
             "Qr",

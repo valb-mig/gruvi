@@ -29,7 +29,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import gruvi.app.Build
-import gruvi.share.Pack
 import gruvi.source.Tier
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
@@ -65,7 +64,6 @@ import gruvi.ui.res.my_name
 import gruvi.ui.res.my_name_sub
 import gruvi.ui.res.my_taste
 import gruvi.ui.res.my_taste_sub
-import gruvi.ui.res.name_first
 import gruvi.ui.res.novelty
 import gruvi.ui.res.novelty_sub
 import gruvi.ui.res.open
@@ -77,7 +75,7 @@ import gruvi.ui.res.quality_sub
 import gruvi.ui.res.settings
 import gruvi.ui.res.sharing
 import gruvi.ui.res.version
-import gruvi.ui.share.Ways
+import gruvi.ui.share.mine
 import gruvi.ui.share.pick
 import gruvi.ui.share.receive
 import kotlinx.coroutines.launch
@@ -136,7 +134,6 @@ private fun Share() {
     val sheets = LocalSheets.current
     val guests by g.book.all().collectAsState()
     var me by remember { mutableStateOf(g.me) }
-    val first = stringResource(R.string.name_first)
     Group(stringResource(R.string.sharing)) {
         Option {
             Label(stringResource(R.string.my_name), stringResource(R.string.my_name_sub))
@@ -151,10 +148,7 @@ private fun Share() {
                 icon = false,
             )
         }
-        Option({
-            val n = me.trim()
-            if (n.isEmpty()) shell.note = first else sheets.open { Mine(n) }
-        }) {
+        Option(mine()) {
             Label(stringResource(R.string.my_taste), stringResource(R.string.my_taste_sub))
             Glyph(Icons.Right, size = 18.dp, tint = Kit.c.faint)
         }
@@ -168,16 +162,6 @@ private fun Share() {
                 Ghost(Icons.Trash, { g.forget(u.name) })
             }
         }
-    }
-}
-
-@Composable
-private fun Mine(name: String) {
-    val g = LocalGraph.current
-    val title = stringResource(R.string.guest, name)
-    Column(Modifier.padding(bottom = Space.s)) {
-        T(title, Modifier.padding(horizontal = Space.xl, vertical = Space.m), style = Kit.t.head)
-        Ways(title) { Pack.Taste(g.chef.portrait(name)) }
     }
 }
 

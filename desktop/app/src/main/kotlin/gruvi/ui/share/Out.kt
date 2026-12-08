@@ -30,7 +30,9 @@ import gruvi.ui.kit.Option
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
 import gruvi.ui.res.R
+import gruvi.ui.res.guest
 import gruvi.ui.res.link_copied
+import gruvi.ui.res.name_first
 import gruvi.ui.res.out_file
 import gruvi.ui.res.out_link
 import gruvi.ui.res.out_qr
@@ -66,6 +68,28 @@ fun Ways(
             if (Clip.put(l.toByteArray())) shell.note = getString(R.string.link_copied)
         }
     })
+}
+
+@Composable
+fun mine(): () -> Unit {
+    val g = LocalGraph.current
+    val shell = LocalShell.current
+    val sheets = LocalSheets.current
+    val first = stringResource(R.string.name_first)
+    return {
+        val n = g.me.trim()
+        if (n.isEmpty()) shell.note = first else sheets.open { Mine(n) }
+    }
+}
+
+@Composable
+private fun Mine(name: String) {
+    val g = LocalGraph.current
+    val title = stringResource(R.string.guest, name)
+    Column(Modifier.padding(bottom = Space.s)) {
+        T(title, Modifier.padding(horizontal = Space.xl, vertical = Space.m), style = Kit.t.head)
+        Ways(title) { Pack.Taste(g.chef.portrait(name)) }
+    }
 }
 
 @Composable

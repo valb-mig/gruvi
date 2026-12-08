@@ -124,9 +124,12 @@
     <string name="remaking">Refazendo, aparece no Início em instantes</string>
     <string name="groups">Seus grupos</string>
     <string name="groups_sub">Artistas que andam juntos no que você ouve</string>
-    <string name="share">%1$d% do que você ouve</string>
     <string name="becomes_daily">vira Daily</string>
     <string name="your_artists">Seus artistas</string>
+    <string name="artists_sub">A seta mostra quem subiu ou esfriou nesta semana</string>
+    <string name="in_library">na biblioteca</string>
+    <string name="split">A cada %1$d músicas das Dailies</string>
+    <string name="split_own">%1$d de quem você ouve</string>
     <string name="now_title">Continuar</string>
     <string name="resume">Continuar %1$s</string>
     <string name="day">Hoje</string>
