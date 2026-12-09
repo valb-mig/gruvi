@@ -269,7 +269,7 @@ private fun Arrow(t: Trend) {
 }
 
 @Composable
-fun Novelty(modifier: Modifier = Modifier) {
+private fun Novelty(modifier: Modifier = Modifier) {
     val g = LocalGraph.current
     val nov by g.settings.novelty.collectAsState()
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
@@ -280,13 +280,13 @@ fun Novelty(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Dial() {
+fun Dial(modifier: Modifier = Modifier.padding(horizontal = Space.l, vertical = Space.xl).widthIn(max = 560.dp)) {
     val g = LocalGraph.current
     val nov by g.settings.novelty.collectAsState()
     val start = remember { nov }
     var sent by remember { mutableStateOf(false) }
     val (own, near, fresh) = Blend.quotas(SPLIT, nov)
-    Box(Modifier.padding(horizontal = Space.l, vertical = Space.xl).widthIn(max = 560.dp).clip(RoundedCornerShape(Radius.xl))) {
+    Box(modifier.clip(RoundedCornerShape(Radius.xl))) {
         Clear()
         Column(Modifier.padding(Space.xl), verticalArrangement = Arrangement.spacedBy(Space.l)) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

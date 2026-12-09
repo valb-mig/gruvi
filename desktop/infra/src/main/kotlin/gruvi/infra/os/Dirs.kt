@@ -20,6 +20,10 @@ object Dirs {
         name: String,
     ): File = root.resolve(name).apply { mkdirs() }
 
+    fun open(dir: File) {
+        runCatching { ProcessBuilder("xdg-open", dir.path).start() }
+    }
+
     fun user(
         kind: String,
         fallback: String,

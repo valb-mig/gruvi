@@ -49,6 +49,8 @@ class Graph {
     val settings = infra.settings
     val net = infra.net
     val art = infra.art
+
+    fun usage() = infra.usage()
     val resolve = Resolve(infra.pins, catalog)
     val line = Line(resolve, infra.streams, catalog, infra.kv) { settings.tier.value.on(net.metered()) }
     val health = Health(clock)

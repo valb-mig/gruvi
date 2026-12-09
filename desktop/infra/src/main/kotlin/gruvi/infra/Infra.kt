@@ -19,6 +19,7 @@ import gruvi.infra.media.Bin
 import gruvi.infra.media.Net
 import gruvi.infra.mpv.Mpv
 import gruvi.infra.os.Dirs
+import gruvi.infra.os.Usage
 import gruvi.jvm.kv.Settings
 import gruvi.jvm.lyric.Lrclib
 import gruvi.jvm.net.Http
@@ -35,6 +36,8 @@ import gruvi.tag.Tags
 import gruvi.taste.History
 import gruvi.time.Clock
 import java.io.File
+
+private const val CAP = 2L * 1024 * 1024 * 1024
 
 class Infra(
     clock: Clock,
@@ -62,9 +65,11 @@ class Infra(
     val tags: Tags? = lastfm.takeIf { it.isNotBlank() }?.let { Lastfm(http, it) }
     val settings = Settings(kv)
     val net = Net()
-    val cache = Bin(Dirs.sub(Dirs.cache, "audio"), 2L * 1024 * 1024 * 1024)
+    val cache = Bin(Dirs.sub(Dirs.cache, "audio"), CAP)
     val vault = Bin(Dirs.sub(Dirs.data, "vault"))
     val art = Dirs.sub(Dirs.cache, "art")
+
+    fun usage(): Usage = Usage(cache.size(), Usage.size(art) + Usage.size(Dirs.sub(Dirs.cache, "img")), vault.size(), CAP)
 
     fun mpv(volume: Int): Mpv =
         Mpv(
