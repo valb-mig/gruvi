@@ -27,6 +27,8 @@ data class Palette(
     val warn: Color,
     val bad: Color,
     val info: Color,
+    val glass: Color,
+    val scrim: Color,
 )
 
 @Immutable
@@ -50,10 +52,10 @@ object Space {
 }
 
 object Radius {
-    val s = 6.dp
-    val m = 10.dp
-    val l = 14.dp
-    val xl = 22.dp
+    val s = 8.dp
+    val m = 12.dp
+    val l = 18.dp
+    val xl = 24.dp
 }
 
 private fun font(
@@ -85,23 +87,25 @@ private fun style(
 private val dark =
     Palette(
         bg = Color(0xFF000000),
-        surface = Color(0xFF0E0E10),
-        raised = Color(0xFF1C1C1F),
-        line = Color(0xFF2A2A2E),
-        text = Color(0xFFF5F5F7),
-        sub = Color(0xFF8E8E93),
-        faint = Color(0xFF55555A),
+        surface = Color(0xFF121211),
+        raised = Color(0xFF1C1C1A),
+        line = Color(0xFF272725),
+        text = Color(0xFFF3F2EF),
+        sub = Color(0xFF8F8D88),
+        faint = Color(0xFF5B5A56),
         ok = Color(0xFF30D158),
         warn = Color(0xFFFFD60A),
         bad = Color(0xFFFF453A),
         info = Color(0xFF0A84FF),
+        glass = Color(0x1AFFFCF5),
+        scrim = Color(0x8C000000),
     )
 
 private val type =
     Type(
         big = style(28, FontWeight.Bold, -0.6f, 34),
         title = style(22, FontWeight.SemiBold, -0.4f, 28),
-        head = style(17, FontWeight.SemiBold, -0.2f),
+        head = style(20, FontWeight.SemiBold, -0.4f, 26),
         body = style(15, FontWeight.Normal),
         strong = style(15, FontWeight.Medium),
         sub = style(13, FontWeight.Normal),

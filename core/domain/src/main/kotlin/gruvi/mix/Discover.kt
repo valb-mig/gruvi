@@ -64,5 +64,6 @@ object Discover {
     fun fresh(drops: List<Album.Page>, p: Profile): List<Item> =
         drops
             .flatMap { d -> d.tracks.filter { it.id !in p.hidden }.take(DROP).map { Item(it, d.album.artists.firstOrNull()) } }
+            .distinctBy { it.track.id }
             .take(FRESH)
 }

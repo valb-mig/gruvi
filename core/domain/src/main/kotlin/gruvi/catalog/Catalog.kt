@@ -22,4 +22,8 @@ interface Catalog {
     suspend fun radio(id: Track.Id): List<Track>
 
     suspend fun alts(t: Track): List<Track>
+
+    suspend fun videos(q: String): List<Track>
+
+    suspend fun notes(id: Track.Id): String?
 }

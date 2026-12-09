@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -20,12 +21,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -36,8 +42,14 @@ import gruvi.jvm.yt.Thumb
 import gruvi.track.Art
 
 @Composable
-private fun Pic(art: Art?, px: Int, modifier: Modifier) {
-    Box(modifier.background(Kit.c.raised), contentAlignment = Alignment.Center) {
+private fun Pic(
+    art: Art?,
+    px: Int,
+    modifier: Modifier,
+    fill: Color = Kit.c.raised,
+    align: Alignment = Alignment.Center,
+) {
+    Box(modifier.background(fill), contentAlignment = Alignment.Center) {
         if (art == null) {
             Glyph(Icons.Music, size = 28.dp, tint = Kit.c.faint)
         } else {
@@ -46,6 +58,7 @@ private fun Pic(art: Art?, px: Int, modifier: Modifier) {
                 model = req,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
+                alignment = align,
                 modifier = Modifier.matchParentSize(),
             )
         }
@@ -70,10 +83,36 @@ fun Poster(
     modifier: Modifier = Modifier,
     round: Dp = Radius.l,
     circle: Boolean = false,
+    ratio: Float = 1f,
 ) {
-    BoxWithConstraints(modifier.fillMaxWidth().aspectRatio(1f)) {
+    BoxWithConstraints(modifier.fillMaxWidth().aspectRatio(ratio)) {
         val px = with(LocalDensity.current) { maxWidth.roundToPx() }
         Pic(art, px, Modifier.matchParentSize().clip(if (circle) CircleShape else RoundedCornerShape(round)))
+    }
+}
+
+@Composable
+fun Bleed(
+    art: Art?,
+    base: Color,
+    modifier: Modifier = Modifier,
+    part: Float = 1f,
+) {
+    if (art == null) return
+    BoxWithConstraints(modifier) {
+        val w = maxWidth * part
+        val px = with(LocalDensity.current) { maxOf(w, maxHeight).roundToPx() }
+        val shade =
+            Modifier.drawWithCache {
+                val side = Brush.horizontalGradient(0f to base, 0.5f to Color.Transparent)
+                val fade = Brush.verticalGradient(0.45f to Color.Transparent, 1f to base)
+                onDrawWithContent {
+                    drawContent()
+                    if (part < 1f) drawRect(side)
+                    drawRect(fade)
+                }
+            }
+        Pic(art, px, Modifier.align(Alignment.TopEnd).width(w).fillMaxHeight().then(shade), Color.Transparent, BiasAlignment(0f, -0.45f))
     }
 }
 
@@ -86,6 +125,7 @@ fun Tile(
     size: Dp = 140.dp,
     circle: Boolean = false,
     long: (() -> Unit)? = null,
+    mark: (@Composable () -> Unit)? = null,
     cover: @Composable () -> Unit,
 ) {
     Column(
@@ -94,7 +134,11 @@ fun Tile(
         horizontalAlignment = if (circle) Alignment.CenterHorizontally else Alignment.Start,
     ) {
         cover()
-        T(title, style = Kit.t.strong.copy(fontSize = 13.sp), align = if (circle) TextAlign.Center else null)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            val align = if (circle) TextAlign.Center else null
+            T(title, Modifier.weight(1f, fill = false), style = Kit.t.strong.copy(fontSize = 13.sp), align = align)
+            mark?.invoke()
+        }
         sub?.let { T(it, style = Kit.t.sub.copy(fontSize = 12.sp, lineHeight = 16.sp), color = Kit.c.sub, lines = 2) }
     }
 }
@@ -109,7 +153,42 @@ fun Card(
     size: Dp = 140.dp,
     circle: Boolean = false,
     long: (() -> Unit)? = null,
-) = Tile(title, sub, onClick, modifier, size, circle, long) { Cover(art, size, round = Radius.l, circle = circle) }
+    mark: (@Composable () -> Unit)? = null,
+) = Tile(title, sub, onClick, modifier, size, circle, long, mark) { Cover(art, size, round = Radius.l, circle = circle) }
+
+@Composable
+fun Wide(
+    art: Art?,
+    title: String,
+    sub: String?,
+    onClick: () -> Unit,
+    width: Dp = 260.dp,
+) = Tile(title, sub, onClick, size = width) { Poster(art, Modifier.width(width), round = Radius.l, ratio = 16f / 9f) }
+
+@Composable
+fun Lit(
+    arts: List<Art?>,
+    title: String,
+    sub: String?,
+    onClick: () -> Unit,
+    wide: Boolean = false,
+) {
+    Column(
+        Modifier.width(if (wide) 304.dp else 148.dp).tap(onClick = onClick),
+        verticalArrangement = Arrangement.spacedBy(Space.s),
+    ) {
+        Halo(arts, wide = wide) {
+            Row(Modifier.padding(Space.l), verticalAlignment = Alignment.CenterVertically) {
+                arts.firstOrNull { it != null }?.let {
+                    Cover(it, 26.dp, circle = true)
+                    Spacer(Modifier.width(Space.s))
+                }
+                T(title, style = Kit.t.head.copy(fontWeight = FontWeight.Bold))
+            }
+        }
+        sub?.let { T(it, Modifier.padding(horizontal = Space.xs), style = Kit.t.sub, color = Kit.c.sub, lines = 2) }
+    }
+}
 
 @Composable
 fun Mosaic(
@@ -187,16 +266,18 @@ fun Line(
     Row(
         modifier
             .fillMaxWidth()
+            .then(if (active) Modifier.background(glass, RoundedCornerShape(Radius.m)) else Modifier)
             .tap(press = 0.985f, long = long, onClick = onClick)
             .padding(start = Space.l, end = Space.s, top = 7.dp, bottom = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
-        if (lead != null) lead() else Cover(art, 48.dp, circle = circle)
+        lead?.invoke()
+        if (lead == null || art != null) Cover(art, 48.dp, circle = circle)
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (active) Glyph(Icons.Wave, size = 14.dp, tint = Kit.c.ok)
-                T(title, style = Kit.t.strong, color = if (active) Kit.c.ok else Kit.c.text)
+                if (active && lead == null) Glyph(Icons.Wave, size = 14.dp, tint = Kit.c.text)
+                T(title, style = Kit.t.strong)
             }
             sub?.let { T(it, style = Kit.t.sub, color = Kit.c.sub) }
         }

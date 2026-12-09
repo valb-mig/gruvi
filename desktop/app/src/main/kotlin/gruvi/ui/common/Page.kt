@@ -64,10 +64,11 @@ fun Hero(
 fun Plays(
     onPlay: () -> Unit,
     onShuffle: () -> Unit,
+    modifier: Modifier = Modifier.padding(horizontal = Space.l, vertical = Space.m),
     extra: (@Composable RowScope.() -> Unit)? = null,
 ) {
     Row(
-        Modifier.padding(horizontal = Space.l, vertical = Space.m),
+        modifier,
         horizontalArrangement = Arrangement.spacedBy(Space.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {

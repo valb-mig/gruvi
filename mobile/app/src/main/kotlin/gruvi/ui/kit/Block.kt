@@ -1,0 +1,88 @@
+package gruvi.ui.kit
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+
+private val round = RoundedCornerShape(Radius.xl)
+internal val glass = Color.White.copy(alpha = 0.05f)
+private val frame = Color.White.copy(alpha = 0.14f)
+
+@Composable
+fun Block(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    shape: Shape = round,
+    back: @Composable BoxScope.() -> Unit = {},
+    content: @Composable BoxScope.() -> Unit,
+) {
+    Box(modifier.clip(shape).tap(press = 0.98f, onClick = onClick)) {
+        back()
+        content()
+    }
+}
+
+@Composable
+fun BoxScope.Slate() =
+    Box(
+        Modifier
+            .matchParentSize()
+            .background(Brush.verticalGradient(0f to Kit.c.raised, 0.7f to Kit.c.bg))
+            .grain(),
+    )
+
+@Composable
+fun BoxScope.Clear() =
+    Box(
+        Modifier
+            .matchParentSize()
+            .background(glass)
+            .border(1.dp, frame, round),
+    )
+
+@Composable
+fun BoxScope.Solid(shape: Shape) =
+    Box(
+        Modifier
+            .matchParentSize()
+            .background(Kit.c.raised, shape)
+            .border(1.dp, frame, shape),
+    )
+
+@Composable
+fun Pill(
+    onClick: () -> Unit,
+    onPlay: () -> Unit,
+    text: String,
+    modifier: Modifier = Modifier,
+    lead: @Composable () -> Unit = {},
+) {
+    Block(onClick, modifier.widthIn(max = 520.dp).shadow(16.dp, CircleShape), CircleShape, back = { Solid(CircleShape) }) {
+        Row(
+            Modifier.padding(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Space.m),
+        ) {
+            lead()
+            T(text, Modifier.weight(1f, fill = false), style = Kit.t.strong.copy(fontWeight = FontWeight.Bold))
+            Fab(Icons.Play, onPlay, size = 36.dp)
+        }
+    }
+}

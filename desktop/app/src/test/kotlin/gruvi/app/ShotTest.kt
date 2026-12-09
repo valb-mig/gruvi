@@ -25,25 +25,39 @@ class ShotTest {
         var who: gruvi.track.Artist? = null
         if (System.getProperty("play") == "1") {
             g.deck.volume(0)
-            val songs = kotlinx.coroutines.runBlocking { g.catalog.songs("deftones digital bath") }
+            val q = System.getProperty("query")?.ifBlank { null } ?: "deftones digital bath"
+            val songs =
+                kotlinx.coroutines.runBlocking {
+                    gruvi.catalog.Link.id(q)?.let { listOfNotNull(g.catalog.track(it)) } ?: g.catalog.songs(q)
+                }
             g.deck.play(songs, 0, gruvi.event.Ctx.From.Search)
             who = songs.first().artists.firstOrNull { it.id != null }
             Thread.sleep(6_000)
+            System.getProperty("seek")?.toLongOrNull()?.let {
+                g.deck.seek(it)
+                Thread.sleep(2_000)
+            }
         }
         for (p in pages) {
             val shell = Shell()
             when (p) {
-                "search" -> shell.nav.tab(Key.Search)
+                "search" -> shell.search()
                 "library" -> shell.nav.tab(Key.Library)
                 "likes" -> shell.nav.tab(Key.Likes)
                 "moods" -> shell.nav.tab(Key.Moods)
                 "taste" -> shell.nav.tab(Key.Taste)
                 "diag" -> shell.nav.tab(Key.Diag)
+                "settings" -> shell.nav.tab(Key.Settings)
                 "saved" -> shell.nav.tab(Key.Saved)
                 "queue" -> shell.side = Side.Queue
                 "words" -> shell.side = Side.Words
                 "full" -> shell.full = true
                 "artist" -> who?.let { shell.nav.go(Key.Artist(it.id!!.v, it.name)) }
+                else ->
+                    when {
+                        p.startsWith("mix:") -> shell.nav.go(Key.Mix(p.removePrefix("mix:")))
+                        p.startsWith("album:") -> shell.nav.go(Key.Album(p.removePrefix("album:"), ""))
+                    }
             }
             val scene =
                 ImageComposeScene(1280, 820, Density(1f)) {

@@ -9,11 +9,19 @@ import gruvi.infra.job.Jobs
 import gruvi.infra.media.Feed
 import gruvi.infra.media.Parts
 import gruvi.infra.media.Stash
+import gruvi.jvm.kv.Book
+import gruvi.jvm.kv.Shows
 import gruvi.jvm.media.Line
 import gruvi.mix.Chef
 import gruvi.moods.Moods
 import gruvi.play.Health
+import gruvi.share.Take
+import gruvi.show.Reel
+import gruvi.show.Scout
+import gruvi.show.Show
+import gruvi.show.Tunes
 import gruvi.source.Resolve
+import gruvi.taste.Faves
 import gruvi.time.Clock
 import gruvi.util.soft
 import kotlinx.coroutines.CoroutineScope
@@ -45,9 +53,16 @@ class Graph(ctx: Context) {
     val saves = Stash(ctx, infra.hold, line) { parts.vault }
     val deck = Deck(ctx)
     val mixes = infra.mixes
-    val moods = Moods(infra.history, infra.labels, clock)
+    val scout = Scout(catalog, Shows(infra.kv))
+    private val tunes = Tunes(infra.history)
+    val moods = Moods(tunes, infra.labels, clock)
+    val faves = Faves(infra.history, clock)
+    private val reel = Reel(infra.history, scout, catalog, clock)
+    val kv = infra.kv
+    val book = Book(kv)
+    val take = Take(catalog, lib, book)
     val chef =
-        Chef(infra.history, infra.links, catalog, mixes, lib, infra.drops, infra.labels, infra.tags, clock) { settings.novelty.value }
+        Chef(tunes, infra.links, catalog, mixes, lib, infra.drops, infra.labels, infra.tags, clock, reel, book) { settings.novelty.value }
 
     init {
         bg.launch { soft { infra.warm() } }
@@ -61,7 +76,7 @@ class Graph(ctx: Context) {
         }
         bg.launch {
             deck.now
-                .mapNotNull { it.track?.artists?.firstOrNull { a -> a.id != null } }
+                .mapNotNull { it.track?.takeUnless(Show::of)?.artists?.firstOrNull { a -> a.id != null } }
                 .distinctUntilChanged()
                 .collect { soft { chef.touch(it) } }
         }

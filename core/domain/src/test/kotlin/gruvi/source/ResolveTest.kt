@@ -48,6 +48,10 @@ class ResolveTest {
         override suspend fun track(id: Track.Id) = null
 
         override suspend fun radio(id: Track.Id) = emptyList<Track>()
+
+        override suspend fun videos(q: String) = emptyList<Track>()
+
+        override suspend fun notes(id: Track.Id) = null
     }
 
     @Test

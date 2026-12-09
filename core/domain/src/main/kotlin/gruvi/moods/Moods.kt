@@ -55,10 +55,17 @@ class Moods(
 
     suspend fun months(): List<Pair<Int, Int>> = Recaps.months(events())
 
-    suspend fun recap(year: Int, month: Int): Recap? {
+    suspend fun recap(year: Int, month: Int): Recap? = Recaps.of(events(), year, month, today())
+
+    suspend fun recaps(max: Int): List<Recap> {
+        val all = events()
+        val today = today()
+        return Recaps.months(all).take(max).mapNotNull { (y, m) -> Recaps.of(all, y, m, today) }
+    }
+
+    private fun today(): LocalDate {
         val now = clock.now()
-        val today = Instant.ofEpochMilli(now).atOffset(ZoneOffset.ofTotalSeconds(clock.off(now) * 60)).toLocalDate()
-        return Recaps.of(events(), year, month, today)
+        return Instant.ofEpochMilli(now).atOffset(ZoneOffset.ofTotalSeconds(clock.off(now) * 60)).toLocalDate()
     }
 
     private suspend fun events() = history.events(clock.now() - SPAN)

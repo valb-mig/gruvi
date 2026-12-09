@@ -1,11 +1,13 @@
 package gruvi.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -27,12 +29,16 @@ import gruvi.app.R
 import gruvi.event.Ctx.From
 import gruvi.mix.Mix
 import gruvi.source.Tier
+import gruvi.track.covers
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
 import gruvi.ui.common.TrackMenu
 import gruvi.ui.common.count
+import gruvi.ui.common.cover
+import gruvi.ui.common.playing
 import gruvi.ui.kit.Action
+import gruvi.ui.kit.Backdrop
 import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Card
 import gruvi.ui.kit.Empty
@@ -40,14 +46,14 @@ import gruvi.ui.kit.Glyph
 import gruvi.ui.kit.Header
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
+import gruvi.ui.kit.Lit
 import gruvi.ui.kit.LocalSheets
-import gruvi.ui.kit.Mosaic
 import gruvi.ui.kit.Pad
 import gruvi.ui.kit.Pill
 import gruvi.ui.kit.Shelf
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
-import gruvi.ui.kit.Tile
+import gruvi.ui.kit.Wide
 import gruvi.ui.kit.span
 import gruvi.ui.kit.tap
 import gruvi.ui.mix.Less
@@ -71,129 +77,156 @@ fun Home() {
     val hints by remember { g.mixes.hints() }.collectAsState(emptyList())
     val genres by remember { g.mixes.genres() }.collectAsState(emptyList())
     val months by produceState(emptyList<Pair<Int, Int>>(), recent) { value = soft { g.moods.months() }.orEmpty() }
+    val on = playing()
     val bare = recent?.isEmpty() == true && lists.isEmpty() && artists.isEmpty() && albums.isEmpty() && hints.isEmpty()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = Pad) {
-        item { Bar() }
-        item { Quick() }
-        if (bare) {
-            item {
-                Empty(Icons.Search, stringResource(R.string.home_empty), stringResource(R.string.home_empty_sub)) {
-                    Action(
-                        stringResource(R.string.search_cta),
-                        { nav.go(Key.Search) },
-                        icon = Icons.Search,
-                        main = true,
-                    )
-                }
-            }
-        }
-        val (based, made) = mixes.partition { it.kind == Mix.Kind.Based }
-        if (made.isNotEmpty()) {
-            item(key = "made") {
-                Shelf(stringResource(R.string.made), stringResource(R.string.made_sub), Icons.Wave, { nav.go(Key.Taste) }) {
-                    items(made, key = { it.id }) { m -> MixCard(m) }
-                }
-            }
-        }
-        if (based.isNotEmpty()) {
-            item(key = "based") {
-                Shelf(stringResource(R.string.based), null, Icons.Library) {
-                    items(based, key = { it.id }) { m -> MixCard(m) }
-                }
-            }
-        }
-        if (months.isNotEmpty()) {
-            item(key = "moods") {
-                Header(stringResource(R.string.moods), stringResource(R.string.moods_sub), Icons.Hourglass) { nav.go(Key.Moods) }
-                Months(months)
-            }
-        }
-        if (hints.isNotEmpty()) {
-            item(key = "hints") {
-                Shelf(stringResource(R.string.hints), null, Icons.User, { nav.go(Key.Taste) }) {
-                    items(hints, key = { it.artist.id!!.v }) { h ->
-                        val a = h.artist
-                        Card(
-                            art = a.art,
-                            title = a.name,
-                            sub = because(h),
-                            onClick = { nav.go(Key.Artist(a.id!!.v, a.name)) },
-                            size = 112.dp,
-                            circle = true,
-                            long = { sheets.open { Less(a) } },
+    Box(Modifier.fillMaxSize()) {
+        Backdrop(cover(), Kit.c.bg, Modifier.fillMaxWidth().height(460.dp))
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = Pad) {
+            item { Bar() }
+            item { Quick() }
+            if (bare) {
+                item {
+                    Empty(Icons.Search, stringResource(R.string.home_empty), stringResource(R.string.home_empty_sub)) {
+                        Action(
+                            stringResource(R.string.search_cta),
+                            { nav.go(Key.Search) },
+                            icon = Icons.Search,
+                            main = true,
                         )
                     }
                 }
             }
-        }
-        if (genres.isNotEmpty()) {
-            item(key = "genres") {
-                Shelf(stringResource(R.string.genres), null, Icons.Disc) {
-                    items(genres, key = { it.name }) { x ->
-                        val a = x.gate
-                        Card(
-                            art = a.art,
-                            title = x.name.replaceFirstChar { it.uppercase() },
-                            sub = stringResource(R.string.gate, a.name),
-                            onClick = { a.id?.let { nav.go(Key.Artist(it.v, a.name)) } },
-                        )
+            val (based, all) = mixes.partition { it.kind == Mix.Kind.Based }
+            val shows = all.firstOrNull { it.kind == Mix.Kind.Shows }
+            val now = all.firstOrNull { it.kind == Mix.Kind.Now }
+            val whole = all.firstOrNull { it.kind == Mix.Kind.Day }
+            val parts = all.filter { it.kind == Mix.Kind.Part }
+            val day = listOfNotNull(whole) + parts
+            val styles = all.filter { it.kind == Mix.Kind.Style }
+            val made = all - setOfNotNull(shows, now) - day.toSet() - styles.toSet()
+            now?.takeUnless { on }?.let { m -> stickyHeader(key = "now") { Resume(m, recent.orEmpty()) } }
+            if (day.isNotEmpty()) {
+                item(key = "day") { Today(whole, parts) }
+            }
+            shows?.let { m ->
+                item(key = "shows") {
+                    Shelf(stringResource(R.string.shows_title), null, Icons.Wave, { nav.go(Key.Mix(m.id)) }) {
+                        itemsIndexed(m.items, key = { _, it -> it.track.id.v }) { i, it ->
+                            Wide(it.track.art, it.track.title, it.why?.name, { g.deck.play(m.tracks, i, From.Mix) }, 240.dp)
+                        }
                     }
                 }
             }
-        }
-        recent?.takeIf { it.isNotEmpty() }?.let { r ->
-            item(key = "recent") {
-                Shelf(stringResource(R.string.recent), icon = Icons.History, onMore = { nav.go(Key.Recent) }) {
-                    itemsIndexed(r, key = { _, t -> t.id.v }) { i, t ->
-                        Card(t.art, t.title, t.by, { g.deck.play(r, i, From.Recent) }, long = {
-                            sheets.open { TrackMenu(t, From.Recent) }
-                        })
+            if (made.isNotEmpty()) {
+                item(key = "made") { Bento(made) }
+            }
+            if (styles.isNotEmpty()) {
+                item(key = "styles") {
+                    Shelf(stringResource(R.string.styles), null, Icons.Disc) {
+                        items(styles, key = { it.id }) { m -> MixCard(m) }
                     }
                 }
             }
-        }
-        if (lists.isNotEmpty()) {
-            item(key = "lists") {
-                Shelf(stringResource(R.string.lists), count(R.plurals.lists, lists.size), Icons.Queue, {
-                    nav.tab(Key.Library)
-                }) {
-                    items(lists, key = { it.id.v }) { p ->
-                        Card(
-                            p.art,
-                            p.name,
-                            "${count(R.plurals.songs, p.size)} · ${span(p.ms)}",
-                            { nav.go(Key.Playlist(p.id.v, p.name)) },
-                        )
+            if (based.isNotEmpty()) {
+                item(key = "based") {
+                    Shelf(stringResource(R.string.based), null, Icons.Library) {
+                        items(based, key = { it.id }) { m -> MixCard(m) }
                     }
                 }
             }
-        }
-        if (artists.isNotEmpty()) {
-            item(key = "artists") {
-                Shelf(stringResource(R.string.artists), count(R.plurals.artists, artists.size), Icons.User) {
-                    items(artists, key = { it.id!!.v }) { a ->
-                        Card(
-                            a.art,
-                            a.name,
-                            null,
-                            { nav.go(Key.Artist(a.id!!.v, a.name)) },
-                            size = 112.dp,
-                            circle = true,
-                        )
+            if (months.isNotEmpty()) {
+                item(key = "moods") {
+                    Header(stringResource(R.string.moods), stringResource(R.string.moods_sub), Icons.Hourglass) { nav.go(Key.Moods) }
+                    Months(months)
+                }
+            }
+            if (hints.isNotEmpty()) {
+                item(key = "hints") {
+                    Shelf(stringResource(R.string.hints), null, Icons.User, { nav.go(Key.Taste) }) {
+                        items(hints, key = { it.artist.id!!.v }) { h ->
+                            val a = h.artist
+                            Card(
+                                art = a.art,
+                                title = a.name,
+                                sub = because(h),
+                                onClick = { nav.go(Key.Artist(a.id!!.v, a.name)) },
+                                size = 112.dp,
+                                circle = true,
+                                long = { sheets.open { Less(a) } },
+                            )
+                        }
                     }
                 }
             }
-        }
-        if (albums.isNotEmpty()) {
-            item(key = "albums") {
-                Shelf(stringResource(R.string.albums), count(R.plurals.albums, albums.size), Icons.Disc) {
-                    items(albums, key = { it.id!!.v }) { a ->
-                        Card(
-                            a.art,
-                            a.title,
-                            a.artists.joinToString { it.name },
-                            { nav.go(Key.Album(a.id!!.v, a.title)) },
-                        )
+            if (genres.isNotEmpty()) {
+                item(key = "genres") {
+                    Shelf(stringResource(R.string.genres), null, Icons.Disc) {
+                        items(genres, key = { it.name }) { x ->
+                            val a = x.gate
+                            Card(
+                                art = a.art,
+                                title = x.name.replaceFirstChar { it.uppercase() },
+                                sub = stringResource(R.string.gate, a.name),
+                                onClick = { a.id?.let { nav.go(Key.Artist(it.v, a.name)) } },
+                            )
+                        }
+                    }
+                }
+            }
+            recent?.takeIf { it.isNotEmpty() }?.let { r ->
+                item(key = "recent") {
+                    Shelf(stringResource(R.string.recent), icon = Icons.History, onMore = { nav.go(Key.Recent) }) {
+                        itemsIndexed(r, key = { _, t -> t.id.v }) { i, t ->
+                            Card(t.art, t.title, t.by, { g.deck.play(r, i, From.Recent) }, long = {
+                                sheets.open { TrackMenu(t, From.Recent) }
+                            })
+                        }
+                    }
+                }
+            }
+            if (lists.isNotEmpty()) {
+                item(key = "lists") {
+                    Shelf(stringResource(R.string.lists), count(R.plurals.lists, lists.size), Icons.Queue, {
+                        nav.tab(Key.Library)
+                    }) {
+                        items(lists, key = { it.id.v }) { p ->
+                            Card(
+                                p.art,
+                                p.name,
+                                "${count(R.plurals.songs, p.size)} · ${span(p.ms)}",
+                                { nav.go(Key.Playlist(p.id.v, p.name)) },
+                            )
+                        }
+                    }
+                }
+            }
+            if (artists.isNotEmpty()) {
+                item(key = "artists") {
+                    Shelf(stringResource(R.string.artists), count(R.plurals.artists, artists.size), Icons.User) {
+                        items(artists, key = { it.id!!.v }) { a ->
+                            Card(
+                                a.art,
+                                a.name,
+                                null,
+                                { nav.go(Key.Artist(a.id!!.v, a.name)) },
+                                size = 112.dp,
+                                circle = true,
+                            )
+                        }
+                    }
+                }
+            }
+            if (albums.isNotEmpty()) {
+                item(key = "albums") {
+                    Shelf(stringResource(R.string.albums), count(R.plurals.albums, albums.size), Icons.Disc) {
+                        items(albums, key = { it.id!!.v }) { a ->
+                            Card(
+                                a.art,
+                                a.title,
+                                a.artists.joinToString { it.name },
+                                { nav.go(Key.Album(a.id!!.v, a.title)) },
+                            )
+                        }
                     }
                 }
             }
@@ -204,7 +237,7 @@ fun Home() {
 @Composable
 private fun MixCard(m: Mix) {
     val nav = LocalNav.current
-    Tile(title(m), sub(m), { nav.go(Key.Mix(m.id)) }) { Mosaic(m.items.map { it.track.art }, 140.dp) }
+    Lit(m.tracks.covers(3), title(m), sub(m), { nav.go(Key.Mix(m.id)) }, wide = m.kind == Mix.Kind.Day)
 }
 
 @UnstableApi

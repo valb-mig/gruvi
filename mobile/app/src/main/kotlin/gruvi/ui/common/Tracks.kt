@@ -28,6 +28,7 @@ import androidx.media3.common.util.UnstableApi
 import gruvi.app.Deck
 import gruvi.app.R
 import gruvi.event.Ctx.From
+import gruvi.track.Art
 import gruvi.track.Track
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
@@ -51,6 +52,22 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+
+@UnstableApi
+@Composable
+fun cover(): Art? {
+    val deck = LocalGraph.current.deck
+    val art = remember(deck) { deck.now.map { it.track?.art }.distinctUntilChanged() }
+    return art.collectAsState(deck.now.value.track?.art).value
+}
+
+@UnstableApi
+@Composable
+fun playing(): Boolean {
+    val deck = LocalGraph.current.deck
+    val on = remember(deck) { deck.now.map { it.playing }.distinctUntilChanged() }
+    return on.collectAsState(deck.now.value.playing).value
+}
 
 @UnstableApi
 @Composable
@@ -91,19 +108,23 @@ fun TrackLine(
     n: Int? = null,
     note: String? = null,
     saved: Boolean = false,
+    cover: Boolean = n == null,
     extra: (@Composable () -> Unit)? = null,
+    by: String? = t.by,
 ) {
     val sheets = LocalSheets.current
     val menu = { sheets.open { TrackMenu(t, from, extra) } }
-    val num: (@Composable () -> Unit)? = n?.let { { Num(it) } }
+    val num: (@Composable () -> Unit)? = n?.let { { Num(it, active) } }
+    val side = n != null
     Line(
         title = t.title,
-        sub = listOfNotNull(t.by.ifBlank { null }, note ?: t.ms?.let(::clock)).joinToString(" · "),
+        sub = listOfNotNull(by?.ifBlank { null }, note ?: t.ms?.takeUnless { side }?.let(::clock)).joinToString(" · ").ifEmpty { null },
         onClick = onPlay,
-        art = t.art,
+        art = t.art.takeIf { cover },
         active = active,
         lead = num,
         trail = {
+            if (side) t.ms?.let { T(clock(it), style = Kit.t.sub, color = Kit.c.sub) }
             if (saved) Glyph(Icons.Saved, size = 16.dp, tint = Kit.c.ok)
             Ghost(Icons.More, menu)
         },
@@ -112,9 +133,12 @@ fun TrackLine(
 }
 
 @Composable
-private fun Num(n: Int) {
+private fun Num(
+    n: Int,
+    active: Boolean,
+) {
     Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) {
-        T("$n", style = Kit.t.sub, color = Kit.c.sub)
+        if (active) Glyph(Icons.Wave, size = 16.dp, tint = Kit.c.text) else T("$n", style = Kit.t.sub, color = Kit.c.sub)
     }
 }
 

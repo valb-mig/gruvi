@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import gruvi.event.Ctx.From
 import gruvi.infra.media.Deck
+import gruvi.track.Art
 import gruvi.track.Track
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
@@ -42,6 +43,7 @@ import gruvi.ui.kit.Rule
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
 import gruvi.ui.kit.clock
+import gruvi.ui.player.Sources
 import gruvi.ui.res.R
 import gruvi.ui.res.add_list
 import gruvi.ui.res.add_queue
@@ -53,6 +55,7 @@ import gruvi.ui.res.new_list
 import gruvi.ui.res.play_next
 import gruvi.ui.res.radio
 import gruvi.ui.res.songs
+import gruvi.ui.res.source_title
 import gruvi.ui.res.unlike
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -61,6 +64,20 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun cover(): Art? {
+    val deck = LocalGraph.current.deck
+    val art = remember(deck) { deck.now.map { it.track?.art }.distinctUntilChanged() }
+    return art.collectAsState(deck.now.value.track?.art).value
+}
+
+@Composable
+fun playing(): Boolean {
+    val deck = LocalGraph.current.deck
+    val on = remember(deck) { deck.now.map { it.playing }.distinctUntilChanged() }
+    return on.collectAsState(deck.now.value.playing).value
+}
 
 @Composable
 fun current(): String? {
@@ -101,19 +118,23 @@ fun TrackLine(
     n: Int? = null,
     note: String? = null,
     saved: Boolean = false,
+    cover: Boolean = n == null,
     extra: (@Composable () -> Unit)? = null,
+    by: String? = t.by,
 ) {
     val sheets = LocalSheets.current
     val menu = { sheets.open { TrackMenu(t, from, extra) } }
-    val num: (@Composable () -> Unit)? = n?.let { { Num(it) } }
+    val num: (@Composable () -> Unit)? = n?.let { { Num(it, active) } }
+    val side = n != null
     Line(
         title = t.title,
-        sub = listOfNotNull(t.by.ifBlank { null }, note ?: t.ms?.let(::clock)).joinToString(" · "),
+        sub = listOfNotNull(by?.ifBlank { null }, note ?: t.ms?.takeUnless { side }?.let(::clock)).joinToString(" · ").ifEmpty { null },
         onClick = onPlay,
-        art = t.art,
+        art = t.art.takeIf { cover },
         active = active,
         lead = num,
         trail = {
+            if (side) t.ms?.let { T(clock(it), style = Kit.t.sub, color = Kit.c.sub) }
             if (saved) Glyph(Icons.Saved, size = 16.dp, tint = Kit.c.ok)
             Ghost(Icons.More, menu)
         },
@@ -122,9 +143,12 @@ fun TrackLine(
 }
 
 @Composable
-private fun Num(n: Int) {
+private fun Num(
+    n: Int,
+    active: Boolean,
+) {
     Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) {
-        T("$n", style = Kit.t.sub, color = Kit.c.sub)
+        if (active) Glyph(Icons.Wave, size = 16.dp, tint = Kit.c.text) else T("$n", style = Kit.t.sub, color = Kit.c.sub)
     }
 }
 
@@ -150,6 +174,7 @@ fun TrackMenu(
             sheets.close()
         })
         Option(Icons.ListAdd, stringResource(R.string.add_list), { sheets.open { ListPick(t) } })
+        Option(Icons.Wave, stringResource(R.string.source_title), { sheets.open { Sources(t) } })
         Option(if (liked) Icons.Liked else Icons.Heart, stringResource(if (liked) R.string.unlike else R.string.like), {
             g.bg.launch {
                 g.lib.like(t, !liked)

@@ -14,7 +14,7 @@ data class Mix(
     val ref: String? = null,
     val name: String? = null,
 ) {
-    enum class Kind { Now, Daily, Weekly, Fresh, Based, Repeat, Again }
+    enum class Kind { Now, Daily, Weekly, Fresh, Based, Repeat, Again, Shows, Duo, Style, Part, Day }
 
     val tracks: List<Track> get() = items.map { it.track }
 }
@@ -39,6 +39,8 @@ interface Mixes {
     suspend fun hints(hints: List<Hint>)
 
     suspend fun put(m: Mix)
+
+    suspend fun drop(id: String)
 
     suspend fun made(): Long?
 }

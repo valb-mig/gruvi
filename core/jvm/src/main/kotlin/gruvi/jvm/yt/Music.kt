@@ -8,6 +8,7 @@ import gruvi.track.Artist
 import gruvi.track.Track
 import gruvi.util.soft
 import io.ktor.client.call.body
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
 class Music(private val tube: InnerTube) : Catalog {
@@ -56,6 +57,8 @@ class Music(private val tube: InnerTube) : Catalog {
         val albums = mutableListOf<Album>()
         val singles = mutableListOf<Album>()
         val related = mutableListOf<Artist>()
+        val videos = mutableListOf<Track>()
+        val more = mutableListOf<JsonElement>()
         r.all("musicCarouselShelfRenderer").forEach { s ->
             val title = s.find("musicCarouselShelfBasicHeaderRenderer")["title"].text().orEmpty()
             val items = s["contents"].arr.orEmpty().mapNotNull { it["musicTwoRowItemRenderer"] }
@@ -63,10 +66,28 @@ class Music(private val tube: InnerTube) : Catalog {
             when {
                 title.contains("single", true) -> singles += items.mapNotNull(Parse::album).map(own)
                 title.contains("album", true) -> albums += items.mapNotNull(Parse::album).map(own)
+                title.contains("video", true) -> {
+                    videos += items.mapNotNull { Parse.clip(it, who) }
+                    s.find("musicCarouselShelfBasicHeaderRenderer").find("browseEndpoint")?.let(more::add)
+                }
+                title.contains("playlist", true) || title.contains("podcast", true) || title.contains("episode", true) -> Unit
                 else -> related += items.mapNotNull(Parse::artist)
             }
         }
-        return Artist.Page(who, top, albums, singles, related.distinctBy { it.id })
+        if (top.isEmpty()) {
+            more.firstOrNull()?.let { ep ->
+                soft { tube.browse(web, browseId = ep["browseId"].str, params = ep["params"].str).body<JsonObject>() }
+                    ?.all("musicTwoRowItemRenderer")
+                    ?.mapNotNull { Parse.clip(it, who) }
+                    ?.take(ALL)
+                    ?.takeIf { it.isNotEmpty() }
+                    ?.let {
+                        videos.clear()
+                        videos += it
+                    }
+            }
+        }
+        return Artist.Page(who, top, albums, singles, related.distinctBy { it.id }, videos.distinctBy { it.id })
     }
 
     override suspend fun album(id: Album.Id): Album.Page {
@@ -102,7 +123,19 @@ class Music(private val tube: InnerTube) : Catalog {
         return (twins + soft { songs(q).take(6) }.orEmpty()).distinctBy { it.id }
     }
 
+    override suspend fun videos(q: String) =
+        find(q, VIDEOS).all("musicResponsiveListItemRenderer").mapNotNull { Parse.row(it, Track.Kind.Upload) }
+
+    override suspend fun notes(id: Track.Id): String? =
+        tube
+            .next(YouTubeClient.WEB, videoId = id.v)
+            .body<JsonObject>()
+            .find("attributedDescription")["content"]
+            .str
+
     private companion object {
+        const val ALL = 60
+        const val VIDEOS = "EgWKAQIQAWoKEAkQChAFEAMQBA%3D%3D"
         const val SONGS = "EgWKAQIIAWoKEAkQBRAKEAMQBA%3D%3D"
         const val ALBUMS = "EgWKAQIYAWoKEAkQChAFEAMQBA%3D%3D"
         const val ARTISTS = "EgWKAQIgAWoKEAkQChAFEAMQBA%3D%3D"

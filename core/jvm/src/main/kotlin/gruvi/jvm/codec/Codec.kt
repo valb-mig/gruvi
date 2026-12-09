@@ -17,9 +17,9 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 
-private fun obj(vararg pairs: Pair<String, JsonElement?>) = JsonObject(pairs.mapNotNull { (k, v) -> v?.let { k to it } }.toMap())
+internal fun obj(vararg pairs: Pair<String, JsonElement?>) = JsonObject(pairs.mapNotNull { (k, v) -> v?.let { k to it } }.toMap())
 
-private fun JsonObject.s(k: String) = this[k]?.jsonPrimitive?.contentOrNull
+internal fun JsonObject.s(k: String) = this[k]?.jsonPrimitive?.contentOrNull
 
 private fun Artist.tree() =
     obj(
@@ -28,13 +28,13 @@ private fun Artist.tree() =
         "art" to art?.let { JsonPrimitive(it.url) },
     )
 
-private fun JsonObject.artist() = Artist(s("i")?.let(Artist::Id), s("n").orEmpty(), s("art")?.let(::Art))
+internal fun JsonObject.artist() = Artist(s("i")?.let(Artist::Id), s("n").orEmpty(), s("art")?.let(::Art))
 
 private fun List<Artist>.tree() = JsonArray(map { it.tree() })
 
 private fun JsonElement.artists() = jsonArray.map { it.jsonObject.artist() }
 
-private fun Track.tree() =
+internal fun Track.tree() =
     obj(
         "i" to JsonPrimitive(id.v),
         "t" to JsonPrimitive(title),
@@ -47,7 +47,7 @@ private fun Track.tree() =
         "x" to JsonPrimitive(explicit),
     )
 
-private fun JsonObject.track() =
+internal fun JsonObject.track() =
     Track(
         id = Track.Id(s("i")!!),
         title = s("t").orEmpty(),
@@ -59,7 +59,7 @@ private fun JsonObject.track() =
         explicit = this["x"]?.jsonPrimitive?.booleanOrNull ?: false,
     )
 
-private inline fun <T> read(json: String, fallback: T, block: (JsonElement) -> T): T =
+internal inline fun <T> read(json: String, fallback: T, block: (JsonElement) -> T): T =
     runCatching { block(Json.parseToJsonElement(json)) }.getOrDefault(fallback)
 
 fun List<Artist>.json(): String = tree().toString()
