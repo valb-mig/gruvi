@@ -4,7 +4,9 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.TooltipArea
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,19 +21,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -44,13 +42,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import gruvi.app.Graph
-import gruvi.track.Art
 import gruvi.ui.album.AlbumPage
 import gruvi.ui.artist.ArtistPage
 import gruvi.ui.diag.Diag
 import gruvi.ui.home.Home
 import gruvi.ui.kit.Btn
-import gruvi.ui.kit.Cover
 import gruvi.ui.kit.Glyph
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
@@ -65,7 +61,6 @@ import gruvi.ui.kit.tap
 import gruvi.ui.lib.Library
 import gruvi.ui.lib.Likes
 import gruvi.ui.lib.ListPage
-import gruvi.ui.lib.Make
 import gruvi.ui.lib.Recent
 import gruvi.ui.lib.Saved
 import gruvi.ui.mix.MixPage
@@ -73,7 +68,7 @@ import gruvi.ui.mix.Taste
 import gruvi.ui.moods.Moods
 import gruvi.ui.moods.PhasePage
 import gruvi.ui.moods.Story
-import gruvi.ui.player.Bar
+import gruvi.ui.player.Dock
 import gruvi.ui.player.Pane
 import gruvi.ui.player.QueuePage
 import gruvi.ui.player.Stage
@@ -83,10 +78,10 @@ import gruvi.ui.res.find_key
 import gruvi.ui.res.home
 import gruvi.ui.res.library
 import gruvi.ui.res.likes
-import gruvi.ui.res.lists
 import gruvi.ui.res.moods
 import gruvi.ui.res.recent_short
 import gruvi.ui.res.saved
+import gruvi.ui.res.settings
 import gruvi.ui.res.taste
 import gruvi.ui.search.Finder
 import gruvi.ui.settings.Settings
@@ -176,7 +171,6 @@ enum class Side { Queue, Words }
 @Stable
 class Shell {
     var shown by mutableStateOf(true)
-    var rail by mutableStateOf(false)
     var mini by mutableStateOf(false)
     var full by mutableStateOf(false)
     var side by mutableStateOf<Side?>(null)
@@ -226,15 +220,14 @@ fun Root(shell: Shell) {
                 .fillMaxSize()
                 .background(Kit.c.bg),
         ) {
-            val thin = shell.rail || maxWidth < 1100.dp
             Column(Modifier.fillMaxSize()) {
-                Row(Modifier.weight(1f).fillMaxWidth()) {
-                    Rail(shell.nav, thin)
+                Head(shell.nav)
+                Row(Modifier.weight(1f).fillMaxWidth().padding(start = Space.s, bottom = Space.s)) {
                     Box(
                         Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .padding(top = Space.s, end = Space.s)
+                            .padding(end = Space.s)
                             .clip(RoundedCornerShape(Radius.l))
                             .background(Kit.c.surface),
                     ) {
@@ -245,7 +238,7 @@ fun Root(shell: Shell) {
                             Modifier
                                 .width(360.dp)
                                 .fillMaxHeight()
-                                .padding(top = Space.s, end = Space.s)
+                                .padding(end = Space.s)
                                 .clip(RoundedCornerShape(Radius.l))
                                 .background(Kit.c.surface),
                         ) {
@@ -253,8 +246,8 @@ fun Root(shell: Shell) {
                         }
                     }
                 }
-                Bar()
             }
+            Dock(Modifier.align(Alignment.BottomStart).padding(start = Space.s, top = 60.dp, bottom = Space.s))
             AnimatedVisibility(shell.full, enter = fadeIn(tween(180)), exit = fadeOut(tween(150))) {
                 Stage { shell.full = false }
             }
@@ -287,170 +280,89 @@ private fun Page(k: Key) {
     }
 }
 
-private val groups: List<List<Triple<Key, ImageVector, StringResource>>> =
+private val tabs: List<Triple<Key, ImageVector, StringResource>> =
     listOf(
-        listOf(Triple(Key.Home, Icons.Home, R.string.home), Triple(Key.Library, Icons.Library, R.string.library)),
-        listOf(
-            Triple(Key.Moods, Icons.Hourglass, R.string.moods),
-            Triple(Key.Taste, Icons.Wave, R.string.taste),
-            Triple(Key.Recent, Icons.History, R.string.recent_short),
-        ),
-        listOf(Triple(Key.Likes, Icons.Heart, R.string.likes), Triple(Key.Saved, Icons.Download, R.string.saved)),
+        Triple(Key.Home, Icons.Home, R.string.home),
+        Triple(Key.Library, Icons.Library, R.string.library),
+        Triple(Key.Moods, Icons.Hourglass, R.string.moods),
+        Triple(Key.Taste, Icons.Wave, R.string.taste),
+        Triple(Key.Recent, Icons.History, R.string.recent_short),
+        Triple(Key.Likes, Icons.Heart, R.string.likes),
+        Triple(Key.Saved, Icons.Download, R.string.saved),
     )
 
 @Composable
-private fun Rail(
-    nav: Nav,
-    thin: Boolean,
-) {
-    val g = LocalGraph.current
+private fun Head(nav: Nav) {
     val shell = LocalShell.current
-    val sheets = LocalSheets.current
-    val lists by remember { g.lib.lists() }.collectAsState(emptyList())
     val open = { k: Key ->
         nav.tab(k)
         shell.full = false
     }
-    Column(
-        Modifier
-            .width(if (thin) 72.dp else 240.dp)
-            .fillMaxHeight()
-            .padding(start = if (thin) Space.s else Space.m, end = Space.s, top = Space.m, bottom = Space.s),
-        horizontalAlignment = if (thin) Alignment.CenterHorizontally else Alignment.Start,
-    ) {
-        Brand(thin, nav.tab == Key.Settings, { open(Key.Settings) }) { shell.rail = !shell.rail }
-        Find(thin) { shell.search() }
-        groups.forEachIndexed { i, group ->
-            if (i > 0) Spacer(Modifier.height(Space.xl))
-            group.forEach { (k, icon, label) -> Item(icon, stringResource(label), nav.tab == k, thin) { open(k) } }
-        }
-        Spacer(Modifier.height(Space.xl))
-        if (!thin) {
-            Row(Modifier.fillMaxWidth().padding(start = Space.m), verticalAlignment = Alignment.CenterVertically) {
-                T(stringResource(R.string.lists), Modifier.weight(1f), style = Kit.t.sub.copy(fontSize = 12.sp), color = Kit.c.faint)
-                Btn(Icons.Plus, { sheets.open { Make() } }, size = 28.dp, glyph = 16.dp, tint = Kit.c.faint)
-            }
-        }
-        LazyColumn(
-            Modifier.weight(1f).fillMaxWidth(),
-            horizontalAlignment = if (thin) Alignment.CenterHorizontally else Alignment.Start,
+    BoxWithConstraints(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = Space.m)) {
+        Row(
+            Modifier.align(Alignment.CenterStart).clip(RoundedCornerShape(Radius.m)).tap(press = 0.98f) {
+                open(Key.Home)
+            }.padding(Space.xs),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            items(lists, key = { it.id.v }) { l ->
-                val k = Key.Playlist(l.id.v, l.name)
-                Mine(l.art, l.name, nav.top == k, thin) {
-                    open(Key.Library)
-                    nav.go(k)
-                }
-            }
+            Image(logo, null, Modifier.size(30.dp).clip(RoundedCornerShape(7.dp)))
+            T("gruvi", style = Kit.t.title.copy(fontWeight = FontWeight.Bold))
         }
-    }
-}
-
-@Composable
-private fun Brand(
-    thin: Boolean,
-    on: Boolean,
-    settings: () -> Unit,
-    fold: () -> Unit,
-) {
-    val mark = @Composable {
-        Image(logo, null, Modifier.size(if (thin) 36.dp else 30.dp).clip(RoundedCornerShape(if (thin) 8.dp else 7.dp)))
-    }
-    val tools = @Composable {
-        Btn(
-            Icons.Settings,
-            settings,
-            size = 32.dp,
-            glyph = 18.dp,
-            tint = if (on) Kit.c.text else Kit.c.faint,
-            bg = if (on) Kit.c.raised else Color.Transparent,
-        )
-        Btn(Icons.Panel, fold, size = 32.dp, glyph = 18.dp, tint = Kit.c.faint)
-    }
-    if (thin) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-            mark()
-            tools()
-        }
-    } else {
-        Row(Modifier.fillMaxWidth().height(40.dp).padding(start = Space.s), verticalAlignment = Alignment.CenterVertically) {
-            mark()
-            Spacer(Modifier.width(10.dp))
-            T("gruvi", Modifier.weight(1f), style = Kit.t.title.copy(fontWeight = FontWeight.Bold))
-            tools()
+        Find(Modifier.align(Alignment.Center).width(minOf(440.dp, maxWidth * 0.34f))) { shell.search() }
+        Row(
+            Modifier.align(Alignment.CenterEnd),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            tabs.forEach { (k, icon, label) -> Tab(icon, stringResource(label), nav.tab == k) { open(k) } }
+            Spacer(Modifier.width(Space.s))
+            Tab(Icons.Settings, stringResource(R.string.settings), nav.tab == Key.Settings) { open(Key.Settings) }
         }
     }
 }
 
 @Composable
 private fun Find(
-    thin: Boolean,
+    modifier: Modifier,
     onClick: () -> Unit,
 ) {
     Row(
-        Modifier
-            .padding(top = Space.s, bottom = Space.xl)
-            .then(if (thin) Modifier.width(48.dp) else Modifier.fillMaxWidth())
-            .height(36.dp)
+        modifier
+            .height(40.dp)
             .clip(RoundedCornerShape(50))
             .background(Kit.c.raised)
             .tap(press = 0.98f, onClick = onClick)
-            .padding(horizontal = if (thin) 0.dp else Space.l),
+            .padding(horizontal = Space.l),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if (thin) Arrangement.Center else Arrangement.spacedBy(Space.s),
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
     ) {
         Glyph(Icons.Search, size = 18.dp, tint = Kit.c.sub)
-        if (!thin) {
-            T(stringResource(R.string.find), Modifier.weight(1f), style = Kit.t.body.copy(fontSize = 14.sp), color = Kit.c.sub)
-            T(stringResource(R.string.find_key), style = Kit.t.tiny, color = Kit.c.faint)
-        }
+        T(stringResource(R.string.find), Modifier.weight(1f), style = Kit.t.body.copy(fontSize = 14.sp), color = Kit.c.sub)
+        T(stringResource(R.string.find_key), style = Kit.t.tiny, color = Kit.c.faint)
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Item(
+private fun Tab(
     icon: ImageVector,
     label: String,
     on: Boolean,
-    thin: Boolean,
     onClick: () -> Unit,
 ) {
-    Row(
-        Modifier
-            .then(if (thin) Modifier.width(48.dp) else Modifier.fillMaxWidth())
-            .height(38.dp)
-            .clip(RoundedCornerShape(Radius.m))
-            .background(if (on) Kit.c.raised else Kit.c.bg)
-            .tap(press = 0.98f, onClick = onClick)
-            .padding(horizontal = if (thin) 0.dp else Space.m),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if (thin) Arrangement.Center else Arrangement.spacedBy(Space.m),
+    TooltipArea(
+        {
+            T(
+                label,
+                Modifier.clip(RoundedCornerShape(Radius.s)).background(Kit.c.raised).padding(horizontal = Space.m, vertical = 6.dp),
+                style = Kit.t.sub,
+            )
+        },
+        delayMillis = 400,
     ) {
-        Glyph(icon, size = 20.dp, tint = if (on) Kit.c.text else Kit.c.sub)
-        if (!thin) T(label, style = Kit.t.strong.copy(fontSize = 14.sp), color = if (on) Kit.c.text else Kit.c.sub)
-    }
-}
-
-@Composable
-private fun Mine(
-    art: Art?,
-    name: String,
-    on: Boolean,
-    thin: Boolean,
-    onClick: () -> Unit,
-) {
-    Row(
-        Modifier
-            .then(if (thin) Modifier else Modifier.fillMaxWidth())
-            .clip(RoundedCornerShape(Radius.m))
-            .background(if (on) Kit.c.raised else Kit.c.bg)
-            .tap(press = 0.98f, onClick = onClick)
-            .padding(horizontal = if (thin) Space.xs else Space.s, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Space.m),
-    ) {
-        Cover(art, 36.dp)
-        if (!thin) T(name, Modifier.weight(1f), style = Kit.t.strong.copy(fontSize = 14.sp))
+        val tint = if (on) Kit.c.text else Kit.c.sub
+        Btn(icon, onClick, size = 40.dp, glyph = 20.dp, tint = tint, bg = if (on) Kit.c.raised else Color.Transparent)
     }
 }
 

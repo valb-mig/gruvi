@@ -136,6 +136,7 @@
     <string name="day_title">Seu dia</string>
     <string name="day_now">Agora</string>
     <string name="day_next">Em seguida</string>
+    <string name="up_next">A seguir</string>
     <string name="day_parts">manhã, tarde e noite</string>
     <string name="keep_list">Salvar</string>
     <string name="ends">acaba às %1$s</string>
