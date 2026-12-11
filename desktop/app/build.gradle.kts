@@ -108,6 +108,7 @@ compose.desktop {
                 "java.sql",
                 "jdk.crypto.ec",
                 "jdk.httpserver",
+                "jdk.localedata",
                 "jdk.net",
                 "jdk.security.auth",
                 "jdk.unsupported",
