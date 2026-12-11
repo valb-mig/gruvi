@@ -1,4 +1,4 @@
-package gruvi.infra.os
+package gruvi.jvm.disk
 
 import java.io.File
 

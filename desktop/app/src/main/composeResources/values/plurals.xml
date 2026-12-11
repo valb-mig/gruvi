@@ -55,4 +55,19 @@
         <item quantity="many">%1$d novas</item>
         <item quantity="other">%1$d novas</item>
     </plurals>
+    <plurals name="offline">
+        <item quantity="one">%1$d música, toca sem internet</item>
+        <item quantity="many">%1$d músicas, tocam sem internet</item>
+        <item quantity="other">%1$d músicas, tocam sem internet</item>
+    </plurals>
+    <plurals name="heard">
+        <item quantity="one">%1$d mês ouvido</item>
+        <item quantity="many">%1$d meses ouvidos</item>
+        <item quantity="other">%1$d meses ouvidos</item>
+    </plurals>
+    <plurals name="phases">
+        <item quantity="one">%1$d fase</item>
+        <item quantity="many">%1$d fases</item>
+        <item quantity="other">%1$d fases</item>
+    </plurals>
 </resources>

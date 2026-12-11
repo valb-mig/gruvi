@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import coil3.PlatformContext
 import coil3.compose.LocalPlatformContext
+import gruvi.tint.Grade
 import gruvi.track.Art
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -42,46 +43,41 @@ private val hazes =
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ImageBitmap>?) = size > 16
     }
 
-private fun grade(
-    sat: Float,
-    gain: Float,
-): ColorFilter {
-    val r = 0.2126f * (1 - sat)
-    val g = 0.7152f * (1 - sat)
-    val b = 0.0722f * (1 - sat)
-    return ColorFilter.makeMatrix(
-        ColorMatrix(
-            (r + sat) * gain, g * gain, b * gain, 0f, 0f,
-            r * gain, (g + sat) * gain, b * gain, 0f, 0f,
-            r * gain, g * gain, (b + sat) * gain, 0f, 0f,
-            0f, 0f, 0f, 1f, 0f,
-        ),
-    )
-}
+private class Mood(
+    val sat: Float,
+    val cap: Float,
+    val dim: Float,
+)
 
-private fun luma(c: Int): Double = (0.2126 * ((c shr 16) and 0xFF) + 0.7152 * ((c shr 8) and 0xFF) + 0.0722 * (c and 0xFF)) / 255
+private val loud = Mood(1.6f, 0.62f, 0f)
+private val calm = Mood(0.85f, 0.42f, 0.28f)
+
+private fun key(
+    art: Art,
+    m: Mood,
+) = "${art.url}|${m.sat}"
 
 private suspend fun blur(
     ctx: PlatformContext,
     art: Art,
+    m: Mood,
 ): ImageBitmap? {
-    synchronized(hazes) { hazes[art.url] }?.let { return it }
+    synchronized(hazes) { hazes[key(art, m)] }?.let { return it }
     val bmp = shrink(ctx, art, SIDE) ?: return null
     val img =
         withContext(Dispatchers.Default) {
             val px = IntArray(SIDE * SIDE)
             bmp.asComposeImageBitmap().readPixels(px)
-            val light = px.sumOf { luma(it) } / px.size
             val surface = Surface.makeRasterN32Premul(SIDE, SIDE)
             val paint =
                 Paint().apply {
                     imageFilter = ImageFilter.makeBlur(5f, 5f, FilterTileMode.CLAMP)
-                    colorFilter = grade(1.6f, minOf(0.62f, (0.3 / light.coerceAtLeast(0.01)).toFloat()))
+                    colorFilter = ColorFilter.makeMatrix(ColorMatrix(Grade.haze(px, m.sat, m.cap)))
                 }
             surface.canvas.drawImage(Image.makeFromBitmap(bmp), 0f, 0f, paint)
             surface.makeImageSnapshot().toComposeImageBitmap()
         }
-    synchronized(hazes) { hazes[art.url] = img }
+    synchronized(hazes) { hazes[key(art, m)] = img }
     return img
 }
 
@@ -89,9 +85,11 @@ private suspend fun blur(
 fun Haze(
     art: Art?,
     modifier: Modifier = Modifier,
+    quiet: Boolean = false,
 ) {
     val ctx = LocalPlatformContext.current
-    val img by produceState(art?.let { synchronized(hazes) { hazes[it.url] } }, art) { value = art?.let { blur(ctx, it) } }
+    val m = if (quiet) calm else loud
+    val img by produceState(art?.let { synchronized(hazes) { hazes[key(it, m)] } }, art, m) { value = art?.let { blur(ctx, it, m) } }
     val bg = Kit.c.bg
     val scrim = Kit.c.scrim
     Box(modifier.fillMaxSize().background(bg)) {
@@ -115,6 +113,7 @@ fun Haze(
                 val ry = size.height * 0.99f
                 val brush = Brush.radialGradient(0.27f to Color.Transparent, 0.68f to scrim, 1f to bg, center = center, radius = ry)
                 onDrawBehind {
+                    if (m.dim > 0f) drawRect(bg, alpha = m.dim)
                     scale(size.width * 1.32f / ry, 1f, center) {
                         drawRect(brush, Offset(-size.width, -size.height), Size(size.width * 3, size.height * 3))
                     }

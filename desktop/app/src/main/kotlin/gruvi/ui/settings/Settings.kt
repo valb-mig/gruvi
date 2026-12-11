@@ -44,12 +44,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import gruvi.app.Build
 import gruvi.infra.os.Dirs
-import gruvi.infra.os.Usage
+import gruvi.jvm.disk.Usage
 import gruvi.source.Tier
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
 import gruvi.ui.LocalShell
+import gruvi.ui.common.br
 import gruvi.ui.kit.Action
 import gruvi.ui.kit.Field
 import gruvi.ui.kit.Ghost
@@ -107,7 +108,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import java.util.Locale
 import gruvi.ui.kit.Option as SheetOption
 
 private enum class Part(
@@ -122,7 +122,6 @@ private enum class Part(
 }
 
 private val round = RoundedCornerShape(Radius.l)
-private val br = Locale.forLanguageTag("pt-BR")
 
 @Composable
 fun Settings() {
@@ -216,7 +215,7 @@ private fun RowScope.Choice(
             .clip(round)
             .background(if (on) Kit.c.line else Kit.c.raised)
             .then(if (on) Modifier.border(1.5.dp, Kit.c.text, round) else Modifier)
-            .tap(press = 0.98f) { g.settings.tier(t) }
+            .tap(press = 0.98f, shape = round) { g.settings.tier(t) }
             .padding(Space.l),
         verticalArrangement = Arrangement.spacedBy(Space.xs),
     ) {

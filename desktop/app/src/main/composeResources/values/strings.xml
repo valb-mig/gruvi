@@ -31,6 +31,7 @@
     <string name="go_album">Ir para o álbum</string>
 
     <string name="new_list">Nova playlist</string>
+    <string name="new_list_sub">Dê um nome e vá juntando</string>
     <string name="list_name">Nome da playlist</string>
     <string name="rename">Renomear</string>
     <string name="delete_list">Apagar playlist</string>
@@ -42,6 +43,7 @@
     <string name="likes_empty_sub">Toque no coração de uma música para guardar aqui.</string>
     <string name="recent_empty">Nada tocado ainda</string>
     <string name="queue_empty">Fila vazia</string>
+    <string name="queue_past">Já tocou</string>
 
     <string name="follow">Seguir</string>
     <string name="following">Seguindo</string>
@@ -133,10 +135,13 @@
     <string name="now_title">Continuar</string>
     <string name="resume">Continuar %1$s</string>
     <string name="day">Hoje</string>
+    <string name="day_date">%1$s, %2$s de %3$s</string>
+    <string name="part_hours">%1$sh – %2$sh</string>
     <string name="day_title">Seu dia</string>
-    <string name="day_now">Agora</string>
-    <string name="day_next">Em seguida</string>
     <string name="up_next">A seguir</string>
+    <string name="next_up">Em seguida</string>
+    <string name="queue_full">Fila de reprodução</string>
+    <string name="close">Fechar</string>
     <string name="day_parts">manhã, tarde e noite</string>
     <string name="keep_list">Salvar</string>
     <string name="ends">acaba às %1$s</string>
@@ -179,7 +184,7 @@
     <string name="moods">Seus Moods</string>
     <string name="moods_sub">Sua máquina do tempo</string>
     <string name="your_month">Seu mês</string>
-    <string name="your_phases">Suas fases</string>
+    <string name="your_year">Seu ano</string>
     <string name="moods_empty">Sua máquina do tempo começa agora</string>
     <string name="moods_empty_sub">Ouça por alguns dias e suas fases e o seu mês aparecem aqui.</string>
     <string name="so_far">até agora</string>
@@ -211,7 +216,7 @@
     <string name="taste_empty">Ainda aprendendo</string>
     <string name="taste_empty_sub">Ouça algumas músicas e o gruvi começa a montar seu perfil.</string>
     <string name="home">Início</string>
-    <string name="find">Buscar</string>
+    <string name="find">Buscar · Ctrl F</string>
     <string name="lyrics">Letra</string>
     <string name="mini">Mini player</string>
     <string name="show">Mostrar o gruvi</string>
@@ -222,7 +227,6 @@
     <string name="kept">Salvo em %1$s e copiado</string>
     <string name="nothing">Nada tocando</string>
     <string name="settings">Configurações</string>
-    <string name="find_key">Ctrl F</string>
     <string name="audio">Áudio</string>
     <string name="audio_sub">Qualidade do que toca e do que você baixa</string>
     <string name="now_tier">agora: %1$s</string>
@@ -242,11 +246,9 @@
     <string name="picks">Recomendações</string>
     <string name="version">gruvi %1$s</string>
     <string name="live">ao vivo</string>
-    <string name="art_mode">Capa</string>
     <string name="videos">Vídeos</string>
     <string name="shows_title">Vídeos pra você</string>
     <string name="shows_sub">Shows, Tiny Desks e sets de %1$s</string>
-    <string name="setlist">Setlist</string>
     <string name="no_setlist">Sem setlist</string>
     <string name="no_setlist_sub">Este vídeo não lista as músicas na descrição.</string>
     <string name="search_in">Buscar em %1$s</string>

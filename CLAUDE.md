@@ -1,6 +1,6 @@
 # gruvi
 
-Personal YouTube Music player for Android and Linux desktop. Single user, never distributed. Reference apps: SimpMusic and Metrolist (both GPL-3); extraction comes from InnerTubeX (GPL-3, JitPack).
+Personal YouTube Music player for Android and Linux desktop, built for one user and published on GitHub Releases for anyone who wants it. Reference apps: SimpMusic and Metrolist (both GPL-3); extraction comes from InnerTubeX (GPL-3, JitPack).
 
 ## Layout
 
@@ -37,13 +37,14 @@ Use JDK 17 for Gradle (`JAVA_HOME=/usr/lib/jvm/java-17-openjdk`). Gradle is capp
 - Desktop run: `./gradlew -p desktop :app:run` (`--args="--tray"` starts hidden)
 - Desktop db test: `./gradlew -p desktop :infra:test --tests gruvi.infra.db.DbTest`
 - Desktop live player test (plays a few seconds at low volume, uses the real data dirs, close the app first): `./gradlew -p desktop :infra:test --tests gruvi.infra.LiveTest -Plive=1 --rerun`
-- Desktop screenshots to `desktop/app/build/shots` (real data dirs, close the app first): `./gradlew -p desktop :app:test -Pshot=1 -Ppages=home,search,queue,full,artist -Pplay=1 --rerun`
+- Desktop screenshots to `desktop/app/build/shots` (real data dirs, close the app first): `./gradlew -p desktop :app:test -Pshot=1 -Ppages=home,search,queue,full,artist,dock -Pplay=1 --rerun` (`-Pmouse=x,y` hovers a point, `-Pclick=x,y` clicks one first)
 - Desktop install to `~/.local` (launcher entry, icon, `gruvi` on PATH): `desktop/dist/install.sh`
 
 ## Release
 
 - Mobile: version in `mobile/gradle.properties` (`versionCode` = major*10000 + minor*100 + patch). Pushing to `release` runs `.github/workflows/release.yml`, which signs with the `ANDROID_*` secrets (locally from the gitignored `mobile/keystore.properties`, a copy lives in `~/.config/gruvi/`) and publishes `gruvi.apk` as tag `vX.Y.Z` (latest). Bump before pushing.
-- Desktop: version in `desktop/gradle.properties`. Pushing to `release-desktop` runs `.github/workflows/desktop.yml` and publishes `gruvi-desktop.tar.gz` as tag `desktop-vX.Y.Z` (never latest). Bump before pushing.
+- Desktop: version in `desktop/gradle.properties`. Pushing to `release-desktop` runs `.github/workflows/desktop.yml` and publishes the AppImage, `.deb`, `.rpm`, `gruvi-desktop.tar.gz` (with `gruvi.desktop` and `gruvi.png` inside) and `install.sh` as tag `desktop-vX.Y.Z` (never latest, so `releases/latest/download/gruvi.apk` keeps pointing at the APK). Bump before pushing. Pull requests touching the desktop build the packages as an artifact without publishing.
+- Install for users: `install.sh` at the root (`curl -fsSL https://raw.githubusercontent.com/valb-mig/gruvi/main/install.sh | sh`) finds the newest `desktop-v*` release through the GitHub API and installs it in `~/.local/opt/gruvi`; `--remove` uninstalls. `desktop/dist/install.sh` builds from source into the same place.
 
 ## Device
 

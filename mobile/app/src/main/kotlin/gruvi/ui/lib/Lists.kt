@@ -140,7 +140,7 @@ fun Likes() {
 @Composable
 fun Recent() {
     val g = LocalGraph.current
-    Tracks(stringResource(R.string.recent), remember { g.lib.recent(200) }, From.Recent, back = true, empty = {
+    Tracks(stringResource(R.string.recent), remember { g.lib.recent(200) }, From.Recent, back = false, empty = {
         Empty(Icons.History, stringResource(R.string.recent_empty), stringResource(R.string.home_empty_sub))
     })
 }
@@ -154,7 +154,7 @@ fun Saved() {
         stringResource(R.string.saved),
         remember { g.saves.done() },
         From.Saved,
-        back = true,
+        back = false,
         empty = { Empty(Icons.Download, stringResource(R.string.saved_empty), stringResource(R.string.saved_empty_sub)) },
         extra = { _, t ->
             Option(Icons.Trash, stringResource(R.string.undownload), {

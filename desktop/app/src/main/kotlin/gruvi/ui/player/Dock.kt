@@ -1,7 +1,13 @@
 package gruvi.ui.player
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -14,11 +20,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -31,23 +36,30 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -66,7 +78,9 @@ import gruvi.ui.common.tone
 import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Cover
 import gruvi.ui.kit.Dot
+import gruvi.ui.kit.Ease
 import gruvi.ui.kit.Fab
+import gruvi.ui.kit.Glyph
 import gruvi.ui.kit.Haze
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
@@ -74,6 +88,7 @@ import gruvi.ui.kit.Line
 import gruvi.ui.kit.Radius
 import gruvi.ui.kit.Seek
 import gruvi.ui.kit.Space
+import gruvi.ui.kit.Swap
 import gruvi.ui.kit.T
 import gruvi.ui.kit.clock
 import gruvi.ui.kit.reveal
@@ -84,13 +99,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-private val SHUT = 72.dp
-private val OPEN = 340.dp
-private val TALL = 148.dp
-private val LIFT = 124.dp
+private val SHUT = DpSize(380.dp, 64.dp)
+private val OPEN = 380.dp
 private val GAP = 32.dp
 private val CURVE = 20.dp
 private val NEAR = 24.dp
+private val RIM = Space.s
+private val FADE = 64.dp
 private const val NEXT = 4
 
 private val edge = Color(0x24FFFCF5)
@@ -106,12 +121,32 @@ private fun rim(
         arcTo(Rect(b.left, b.top - 2 * r, b.left + 2 * r, b.top), 180f, -90f, false)
         lineTo(b.right - c, b.top)
         arcTo(Rect(b.right - 2 * c, b.top, b.right, b.top + 2 * c), 270f, 90f, false)
-        lineTo(b.right, b.bottom - c)
-        arcTo(Rect(b.right - 2 * c, b.bottom - 2 * c, b.right, b.bottom), 0f, 90f, false)
-        lineTo(b.left + r, b.bottom)
-        arcTo(Rect(b.left, b.bottom, b.left + 2 * r, b.bottom + 2 * r), 270f, -90f, false)
+        lineTo(b.right, b.bottom - r)
+        arcTo(Rect(b.right, b.bottom - 2 * r, b.right + 2 * r, b.bottom), 180f, -90f, false)
     }
 }
+
+private fun DrawScope.line(b: Rect) {
+    val r = CURVE.toPx()
+    val fade = r * 1.5f
+    drawIntoCanvas { c ->
+        c.saveLayer(size.toRect(), Paint())
+        drawPath(rim(b, r, Radius.xl.toPx()), edge, style = Stroke(2.dp.toPx()))
+        val left = Brush.horizontalGradient(0f to Color.Transparent, 1f to Color.Black, startX = b.left, endX = b.left + fade)
+        val low = Brush.verticalGradient(0f to Color.Black, 1f to Color.Transparent, startY = b.bottom - fade, endY = b.bottom)
+        drawRect(left, blendMode = BlendMode.DstIn)
+        drawRect(low, blendMode = BlendMode.DstIn)
+        c.restore()
+    }
+}
+
+private fun Modifier.melt(top: Dp): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+        drawContent()
+        val end = size.width - FADE.toPx()
+        drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black, endY = top.toPx()), blendMode = BlendMode.DstIn)
+        drawRect(Brush.horizontalGradient(0f to Color.Black, 1f to Color.Transparent, startX = end), blendMode = BlendMode.DstIn)
+    }
 
 private class Notch(
     private val rect: Rect,
@@ -122,18 +157,24 @@ private class Notch(
         size: Size,
         layoutDirection: LayoutDirection,
         density: Density,
-    ): Outline = Outline.Generic(rim(rect, r, round).apply { close() })
+    ): Outline =
+        Outline.Generic(
+            rim(rect, r, round).apply {
+                lineTo(rect.right + r, size.height)
+                lineTo(0f, size.height)
+                lineTo(0f, rect.top - r)
+                close()
+            },
+        )
 }
 
 private fun Density.frame(
     size: Size,
-    wide: Boolean,
     f: Float,
 ): Rect {
-    val r = CURVE.toPx()
-    val bottom = size.height - r
-    val shut = bottom - if (wide) (LIFT - GAP).toPx() else 0f
-    return Rect(0f, lerp(shut - TALL.toPx(), r, f), lerp(SHUT.toPx(), size.width, f), lerp(shut, bottom, f))
+    val x = RIM.toPx()
+    val bottom = size.height - x
+    return Rect(x, lerp(bottom - SHUT.height.toPx(), GAP.toPx(), f), x + lerp(SHUT.width.toPx(), OPEN.toPx(), f), bottom)
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -146,75 +187,111 @@ fun Dock(modifier: Modifier = Modifier) {
     val near by hover.collectIsHoveredAsState()
     var open by remember { mutableStateOf(false) }
     LaunchedEffect(near) {
-        delay(if (near) 120 else 300)
-        open = near
+        if (!near) {
+            delay(300)
+            open = false
+        }
     }
     val k = animateFloatAsState(if (open) 1f else 0f, tween(320), label = "dock")
     val wide by remember { derivedStateOf { k.value > 0f } }
+    val shut by remember { derivedStateOf { k.value < 1f } }
     BoxWithConstraints(modifier) {
-        val room = (maxHeight - GAP * 2).coerceAtLeast(TALL)
-        val w = if (wide) OPEN else SHUT
-        val h = if (wide) room else TALL
+        val w = (if (wide) OPEN else SHUT.width) + RIM + CURVE
+        val room = maxHeight
+        val h = if (wide) room else SHUT.height + RIM + CURVE
         Box(
             Modifier
-                .padding(bottom = (if (wide) GAP else LIFT) - CURVE)
                 .hoverable(hover)
                 .padding(end = NEAR)
-                .onPointerEvent(PointerEventType.Scroll) { e ->
-                    val dy = e.changes.firstOrNull()?.scrollDelta?.y ?: 0f
-                    if (dy != 0f) g.deck.volume(g.deck.now.value.volume - (dy * 5).toInt())
-                },
+                .wheel(g.deck),
         ) {
             Box(
                 Modifier
-                    .size(w, h + CURVE * 2)
+                    .size(w, h)
                     .graphicsLayer {
-                        shape = Notch(frame(size, wide, if (wide) k.value else 0f), CURVE.toPx(), Radius.xl.toPx())
+                        shape = Notch(frame(size, k.value), CURVE.toPx(), Radius.xl.toPx())
                         clip = true
                     }.background(Kit.c.bg)
                     .drawWithContent {
                         drawContent()
-                        val line = 1.dp.toPx()
-                        drawPath(
-                            rim(frame(size, wide, if (wide) k.value else 0f), CURVE.toPx(), Radius.xl.toPx()), edge,
-                            style = Stroke(
-                                line * 2,
-                            ),
-                        )
+                        line(frame(size, k.value))
                     },
             ) {
                 if (wide) {
-                    Box(Modifier.offset(y = CURVE).size(OPEN, room).graphicsLayer { alpha = k.value }) { Full(t, now) }
+                    Box(Modifier.align(Alignment.BottomStart).size(OPEN + RIM, room - GAP).graphicsLayer { alpha = k.value }) {
+                        Full(t, now)
+                    }
                 }
-                val top = if (wide) CURVE + room - (LIFT - GAP) - TALL else CURVE
-                Box(Modifier.offset(y = top).size(SHUT, TALL).graphicsLayer { alpha = 1f - k.value }) { Shut(t, now) }
+                if (shut) {
+                    Box(
+                        Modifier.align(Alignment.BottomStart).size(SHUT.width + RIM, SHUT.height + RIM).graphicsLayer {
+                            alpha = 1f - k.value
+                        },
+                    ) {
+                        Shut(t, now) { open = true }
+                    }
+                }
             }
         }
     }
 }
 
+private val next =
+    (fadeIn(tween(260, 120)) + slideInHorizontally(tween(260, 120, Ease)) { it / 16 })
+        .togetherWith(fadeOut(tween(160)) + slideOutHorizontally(tween(160)) { -it / 16 })
+
 @Composable
 private fun Shut(
     t: Track,
     now: Deck.Now,
+    onOpen: () -> Unit,
 ) {
     val g = LocalGraph.current
-    val shell = LocalShell.current
-    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Box(Modifier.size(SHUT, 72.dp), contentAlignment = Alignment.Center) {
-            Box(
+    val pos = position(g.deck)
+    val track = Kit.c.line
+    val fill = Kit.c.text
+    Box(
+        Modifier.fillMaxSize().drawWithContent {
+            drawContent()
+            val x = RIM.toPx()
+            val y = size.height - x
+            val line = 2.dp.toPx()
+            val span = size.width - x
+            val done = if (now.len > 0) (pos.value.toFloat() / now.len).coerceIn(0f, 1f) else 0f
+            drawRect(track, Offset(x, y - line), Size(span, line))
+            drawRect(fill, Offset(x, y - line), Size(span * done, line))
+        },
+    ) {
+        Haze(t.art, Modifier.matchParentSize().melt(SHUT.height + RIM))
+        Row(
+            Modifier.fillMaxSize().padding(start = RIM + Space.s, end = Space.s, bottom = RIM),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
+        ) {
+            AnimatedContent(
+                t,
                 Modifier
-                    .requiredSize(140.dp)
-                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                    .drawWithContent {
-                        drawContent()
-                        val fade = Brush.radialGradient(listOf(Color.Black, Color.Transparent), radius = size.minDimension / 2)
-                        drawRect(fade, blendMode = BlendMode.DstIn)
-                    },
-            ) { Haze(t.art) }
-            Box(Modifier.tap(press = 0.95f) { shell.full = !shell.full }) { Cover(t.art, 48.dp, round = Radius.m) }
+                    .weight(1f)
+                    .clip(RoundedCornerShape(Radius.s))
+                    .tap(press = 0.98f, lit = false, onClick = onOpen)
+                    .padding(Space.xs),
+                transitionSpec = { next },
+                contentKey = { it.id },
+                label = "track",
+            ) { s ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Cover(s.art, 40.dp, Modifier.alpha(if (now.playing) 1f else 0.4f))
+                        if (!now.playing) Glyph(Icons.PauseFill, size = 18.dp)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        T(s.title, style = Kit.t.strong.copy(fontWeight = FontWeight.Bold))
+                        T(s.by, style = Kit.t.sub, color = Kit.c.sub)
+                    }
+                }
+            }
+            Knobs(now)
         }
-        Fab(if (now.playing) Icons.PauseFill else Icons.PlayFill, g.deck::toggle, Modifier.padding(top = Space.xs), size = 36.dp)
     }
 }
 
@@ -224,17 +301,22 @@ private fun Full(
     now: Deck.Now,
 ) {
     val g = LocalGraph.current
+    val nav = LocalNav.current
     val shell = LocalShell.current
     val queue by g.deck.queue.collectAsState()
     val next = queue.withIndex().drop(now.at + 1).take(NEXT)
     val shown = remember { mutableStateOf(1f) }
     Box(Modifier.fillMaxSize()) {
-        Haze(t.art, Modifier.matchParentSize())
+        Haze(t.art, Modifier.matchParentSize().melt(FADE))
         Column(
-            Modifier.fillMaxSize().padding(start = Space.m, end = Space.l, top = Space.l, bottom = Space.l),
+            Modifier.fillMaxSize().padding(start = Space.m + RIM, end = Space.l, top = Space.l, bottom = Space.l + RIM),
             verticalArrangement = Arrangement.spacedBy(Space.l),
         ) {
-            Box(Modifier.fillMaxWidth().aspectRatio(1f).tap(press = 0.98f) { shell.full = !shell.full }) {
+            Box(
+                Modifier.fillMaxWidth().aspectRatio(1f).tap(press = 0.98f, shape = RoundedCornerShape(Radius.l)) {
+                    shell.full = !shell.full
+                },
+            ) {
                 Cover(t.art, OPEN - Space.m - Space.l, round = Radius.l)
             }
             Who(t, shown)
@@ -242,7 +324,13 @@ private fun Full(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Toggle(Icons.Mic, Side.Words)
                 Controls(now, shown)
-                Toggle(Icons.Queue, Side.Queue)
+                Btn(
+                    Icons.Queue,
+                    { nav.go(Key.Queue) },
+                    size = 36.dp,
+                    glyph = 18.dp,
+                    tint = if (nav.top == Key.Queue) Kit.c.text else Kit.c.sub,
+                )
             }
             if (next.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -313,7 +401,7 @@ private fun Who(
                 g.lib.like(t, !liked)
                 g.tracker.like(t, !liked)
             }
-        }, size = 36.dp, glyph = 18.dp, tint = Kit.c.text)
+        }, size = 36.dp, glyph = 18.dp, tint = Kit.c.text, swap = Swap.Pop)
     }
 }
 
@@ -332,9 +420,7 @@ private fun Controls(
             glyph = 16.dp,
             tint = if (now.shuffle) Kit.c.text else Kit.c.sub,
         )
-        Btn(Icons.PrevFill, g.deck::prev, size = 40.dp, glyph = 20.dp)
-        Fab(if (now.playing) Icons.PauseFill else Icons.PlayFill, g.deck::toggle, size = 48.dp)
-        Btn(Icons.NextFill, g.deck::next, size = 40.dp, glyph = 20.dp)
+        Keys(now, 40.dp, 48.dp, 20.dp, Space.xs)
         Btn(
             if (now.repeat == Deck.ONE) Icons.RepeatOne else Icons.Repeat,
             g.deck::repeat,
@@ -343,6 +429,49 @@ private fun Controls(
             glyph = 16.dp,
             tint = if (now.repeat == Deck.OFF) Kit.c.sub else Kit.c.text,
         )
+    }
+}
+
+@Composable
+private fun Keys(
+    now: Deck.Now,
+    step: Dp,
+    play: Dp,
+    glyph: Dp,
+    gap: Dp,
+    modifier: Modifier = Modifier,
+) {
+    val g = LocalGraph.current
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap)) {
+        Btn(Icons.PrevFill, g.deck::prev, size = step, glyph = glyph)
+        Fab(if (now.playing) Icons.PauseFill else Icons.PlayFill, g.deck::toggle, size = play, swap = Swap.Turn)
+        Btn(Icons.NextFill, g.deck::next, size = step, glyph = glyph)
+    }
+}
+
+@Composable
+private fun Knobs(now: Deck.Now) {
+    val icon = remember { MutableInteractionSource() }
+    val bar = remember { MutableInteractionSource() }
+    val onIcon by icon.collectIsHoveredAsState()
+    val onBar by bar.collectIsHoveredAsState()
+    var vol by remember { mutableStateOf(false) }
+    LaunchedEffect(onIcon, onBar) {
+        if (onIcon) {
+            vol = true
+        } else if (!onBar) {
+            delay(250)
+            vol = false
+        }
+    }
+    val k = animateFloatAsState(if (vol) 1f else 0f, tween(180), label = "knobs")
+    val bare by remember { derivedStateOf { k.value > 0f } }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(contentAlignment = Alignment.Center) {
+            Keys(now, 32.dp, 36.dp, 17.dp, 2.dp, Modifier.graphicsLayer { alpha = 1f - k.value })
+            if (bare) Level(Modifier.width(96.dp).hoverable(bar).graphicsLayer { alpha = k.value })
+        }
+        Mute(Modifier.hoverable(icon), size = 32.dp, glyph = 18.dp)
     }
 }
 

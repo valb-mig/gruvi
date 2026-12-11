@@ -117,6 +117,8 @@ object Icons {
 
     val Right = icon("Right", "m9 18 6-6-6-6")
 
+    val Left = icon("Left", "m15 18-6-6 6-6")
+
     val Down = icon("Down", "m6 9 6 6 6-6")
 
     val More =
@@ -147,6 +149,10 @@ object Icons {
     val User = icon("User", "M7 8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0", "M20 21a8 8 0 0 0-16 0")
 
     val History = icon("History", "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", "M3 3v5h5", "M12 7v5l4 2")
+
+    val Clock = icon("Clock", "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0", "M12 6v6l4 2")
+
+    val Grip = icon("Grip", "M8 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0", "M14 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0", "M8 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0", "M14 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0", "M8 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0", "M14 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0")
 
     val Check = icon("Check", "M20 6 9 17l-5-5")
 

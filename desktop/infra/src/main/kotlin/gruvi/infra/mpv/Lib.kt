@@ -44,6 +44,13 @@ internal interface Lib : Library {
         data: DoubleByReference,
     ): Int
 
+    fun mpv_get_property_string(
+        ctx: Pointer,
+        name: String,
+    ): Pointer?
+
+    fun mpv_free(data: Pointer)
+
     fun mpv_observe_property(
         ctx: Pointer,
         reply: Long,

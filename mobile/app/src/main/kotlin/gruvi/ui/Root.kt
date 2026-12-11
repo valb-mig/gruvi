@@ -40,6 +40,7 @@ import gruvi.ui.kit.Kit
 import gruvi.ui.kit.LocalSheets
 import gruvi.ui.kit.SheetHost
 import gruvi.ui.kit.Sheets
+import gruvi.ui.kit.Space
 import gruvi.ui.lib.Library
 import gruvi.ui.lib.Likes
 import gruvi.ui.lib.ListPage
@@ -54,6 +55,7 @@ import gruvi.ui.player.Full
 import gruvi.ui.player.Mini
 import gruvi.ui.player.QueuePage
 import gruvi.ui.search.Search
+import gruvi.ui.settings.Settings
 
 val LocalGraph = staticCompositionLocalOf<Graph> { error("graph") }
 
@@ -71,6 +73,8 @@ sealed interface Key {
     data object Queue : Key
 
     data object Diag : Key
+
+    data object Settings : Key
 
     data class Artist(val id: String, val name: String) : Key
 
@@ -128,6 +132,7 @@ fun Root() {
             entry<Key.Recent> { Recent() }
             entry<Key.Queue> { QueuePage() }
             entry<Key.Diag> { Diag() }
+            entry<Key.Settings> { Settings() }
             entry<Key.Artist> { ArtistPage(it) }
             entry<Key.Album> { AlbumPage(it) }
             entry<Key.Playlist> { ListPage(it) }
@@ -174,11 +179,13 @@ private fun Tabs(nav: Nav) {
             Key.Home to Icons.Home,
             Key.Library to Icons.Library,
             Key.Likes to Icons.Heart,
+            Key.Recent to Icons.History,
+            Key.Saved to Icons.Download,
         )
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 48.dp, vertical = 4.dp),
+            .padding(horizontal = Space.l, vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         tabs.forEach { (k, icon) ->

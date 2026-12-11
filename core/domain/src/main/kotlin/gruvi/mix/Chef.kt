@@ -1,6 +1,7 @@
 package gruvi.mix
 
 import gruvi.catalog.Catalog
+import gruvi.catalog.Photos
 import gruvi.catalog.Rank
 import gruvi.event.Event
 import gruvi.graph.Graph
@@ -37,6 +38,7 @@ class Chef(
     private val history: History,
     private val links: Links,
     private val catalog: Catalog,
+    private val photos: Photos,
     private val store: Mixes,
     private val lib: Lib,
     private val drops: Drops,
@@ -62,10 +64,15 @@ class Chef(
 
     private data class State(val events: List<Event>, val p: Profile, val g: Graph, val own: Profile = p)
 
-    private class Pages(private val catalog: Catalog) {
+    private class Pages(
+        private val catalog: Catalog,
+        private val photos: Photos,
+    ) {
         private val map = mutableMapOf<Artist.Id, Artist.Page?>()
 
-        suspend fun of(a: Artist.Id): Artist.Page? = map.getOrPut(a) { soft { catalog.artist(a) } }
+        suspend fun of(a: Artist.Id): Artist.Page? = map.getOrPut(a) {
+            soft { catalog.artist(a) }?.also { photos.learn(listOf(it.artist)) }
+        }
 
         suspend fun top(a: Artist.Id): List<Track> = of(a)?.top.orEmpty()
     }
@@ -79,7 +86,7 @@ class Chef(
         val at = s.p.at
         val off = clock.off(at)
         val prev = store.mixes().first()
-        val pages = Pages(catalog)
+        val pages = Pages(catalog, photos)
         val groups = Groups.daily(Groups.of(s.p, s.g))
         val hints = hints(s, WIDE)
         label(s.p.who + hints.mapNotNull { h -> h.artist.id?.let { it to h.artist } }, s.p.top(TAGS) + hints.mapNotNull { it.artist.id })
@@ -99,12 +106,14 @@ class Chef(
         }.ifEmpty { styles(s, pages, lab) }
         val duos = guests?.all()?.first().orEmpty().mapNotNull { g -> soft { duo(s, g, pages) } }
         val extra = listOfNotNull(weekly, fresh, Picks.repeat(s.events, s.p), Picks.again(s.p), soft { reel?.mix(s.p) }) + duos
-        store.save(day(s, prev, pages) + dailies + extra + styles + based(s, pages), hints.take(HINTS), Genres.suggest(s.p, hints, lab))
+        val all = day(s, prev, pages) + dailies + extra + styles + based(s, pages)
+        store.save(faces(all), hints.take(HINTS), Genres.suggest(s.p, hints, lab))
     }
 
     suspend fun now() {
         val prev = store.mixes().first()
-        val fresh = day(state(), prev, Pages(catalog))
+        val pages = Pages(catalog, photos)
+        val fresh = faces(day(state(), prev, pages))
         prev.filter { m -> m.kind in DAY && fresh.none { it.id == m.id } }.forEach { store.drop(it.id) }
         fresh.forEach { store.put(it) }
     }
@@ -126,7 +135,7 @@ class Chef(
 
     suspend fun extend(base: List<Track>, n: Int = EXTEND): List<Track> {
         val s = state()
-        return Discover.around(base, pool(base, s, Pages(catalog)), s.p, n, clock.now()).map { it.track }
+        return Discover.around(base, pool(base, s, Pages(catalog, photos)), s.p, n, clock.now()).map { it.track }
     }
 
     suspend fun rank(list: List<Track>): List<Track> = Rank.songs(list, affinity())
@@ -155,6 +164,11 @@ class Chef(
                 who(a)?.let { Look.Row(it, p.phase[a] ?: 0.0, a in p.anchor, genre[a], trend[a] ?: Trend.Flat) }
             }
         return Look(clusters, rows)
+    }
+
+    private suspend fun faces(list: List<Mix>): List<Mix> {
+        photos.fill(list.flatMap { it.seeds })
+        return list.map { m -> m.copy(seeds = photos.fill(m.seeds)) }
     }
 
     private fun covers(p: Profile): Map<Artist.Id, Art> =

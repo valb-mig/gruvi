@@ -28,7 +28,7 @@ class Gone(val fault: Fault) : IOException(fault.toString())
 
 @UnstableApi
 object Feed {
-    private const val CACHE = 2L * 1024 * 1024 * 1024
+    const val CACHE = 2L * 1024 * 1024 * 1024
 
     fun cache(ctx: Context): SimpleCache =
         SimpleCache(File(ctx.cacheDir, "audio"), LeastRecentlyUsedCacheEvictor(CACHE), StandaloneDatabaseProvider(ctx))

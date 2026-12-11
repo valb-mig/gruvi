@@ -20,6 +20,8 @@ class TintTest {
         assertTrue(Lab.of(t.tone).l in 0.39..0.56)
         assertTrue(Lab.of(t.deep).l in 0.13..0.21)
         assertTrue(Lab.of(t.deep).c <= 0.061)
+        assertTrue(r(t.light) > g(t.light) && r(t.light) > b(t.light))
+        assertTrue(Lab.of(t.light).l in 0.79..0.89)
     }
 
     @Test

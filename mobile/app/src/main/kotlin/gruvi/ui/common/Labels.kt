@@ -12,6 +12,9 @@ import gruvi.source.Fault
 import gruvi.source.Fmt
 import gruvi.track.Track
 import gruvi.ui.kit.Kit
+import java.util.Locale
+
+val br: Locale = Locale.forLanguageTag("pt-BR")
 
 @Composable
 fun label(k: Track.Kind): String =

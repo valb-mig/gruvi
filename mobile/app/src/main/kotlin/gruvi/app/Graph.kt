@@ -2,6 +2,7 @@ package gruvi.app
 
 import android.content.Context
 import androidx.media3.common.util.UnstableApi
+import gruvi.catalog.Photos
 import gruvi.event.Session
 import gruvi.event.Tracker
 import gruvi.infra.Infra
@@ -9,6 +10,7 @@ import gruvi.infra.job.Jobs
 import gruvi.infra.media.Feed
 import gruvi.infra.media.Parts
 import gruvi.infra.media.Stash
+import gruvi.jvm.disk.Usage
 import gruvi.jvm.kv.Book
 import gruvi.jvm.kv.Shows
 import gruvi.jvm.media.Line
@@ -30,6 +32,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
+import java.io.File
 
 @UnstableApi
 class Graph(ctx: Context) {
@@ -51,8 +54,10 @@ class Graph(ctx: Context) {
             Feed.cache(ctx)
         }, { Feed.vault(ctx) })
     val saves = Stash(ctx, infra.hold, line) { parts.vault }
+    val img = File(ctx.cacheDir, "img")
     val deck = Deck(ctx)
     val mixes = infra.mixes
+    val photos = Photos(catalog, lib, mixes)
     val scout = Scout(catalog, Shows(infra.kv))
     private val tunes = Tunes(infra.history)
     val moods = Moods(tunes, infra.labels, clock)
@@ -62,7 +67,9 @@ class Graph(ctx: Context) {
     val book = Book(kv)
     val take = Take(catalog, lib, book)
     val chef =
-        Chef(tunes, infra.links, catalog, mixes, lib, infra.drops, infra.labels, infra.tags, clock, reel, book) { settings.novelty.value }
+        Chef(tunes, infra.links, catalog, photos, mixes, lib, infra.drops, infra.labels, infra.tags, clock, reel, book) {
+            settings.novelty.value
+        }
 
     init {
         bg.launch { soft { infra.warm() } }
@@ -81,4 +88,6 @@ class Graph(ctx: Context) {
                 .collect { soft { chef.touch(it) } }
         }
     }
+
+    fun usage() = Usage(parts.cache.cacheSpace, Usage.size(img), parts.vault.cacheSpace, Feed.CACHE)
 }

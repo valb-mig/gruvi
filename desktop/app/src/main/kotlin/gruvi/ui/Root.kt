@@ -1,6 +1,7 @@
 package gruvi.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -27,6 +28,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,14 +42,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import gruvi.app.Graph
 import gruvi.ui.album.AlbumPage
 import gruvi.ui.artist.ArtistPage
+import gruvi.ui.common.playing
 import gruvi.ui.diag.Diag
 import gruvi.ui.home.Home
 import gruvi.ui.kit.Btn
-import gruvi.ui.kit.Glyph
+import gruvi.ui.kit.Ease
+import gruvi.ui.kit.Entry
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.LocalSheets
@@ -72,9 +75,11 @@ import gruvi.ui.player.Dock
 import gruvi.ui.player.Pane
 import gruvi.ui.player.QueuePage
 import gruvi.ui.player.Stage
+import gruvi.ui.player.Volume
+import gruvi.ui.player.pulse
+import gruvi.ui.player.wave
 import gruvi.ui.res.R
 import gruvi.ui.res.find
-import gruvi.ui.res.find_key
 import gruvi.ui.res.home
 import gruvi.ui.res.library
 import gruvi.ui.res.likes
@@ -166,7 +171,7 @@ class Nav(
 
 val LocalNav = staticCompositionLocalOf<Nav> { error("nav") }
 
-enum class Side { Queue, Words }
+enum class Side { Words }
 
 @Stable
 class Shell {
@@ -231,7 +236,8 @@ fun Root(shell: Shell) {
                             .clip(RoundedCornerShape(Radius.l))
                             .background(Kit.c.surface),
                     ) {
-                        Page(shell.nav.top)
+                        val top = shell.nav.top
+                        key(top) { Entry { Page(top) } }
                     }
                     shell.side?.let {
                         Box(
@@ -247,7 +253,7 @@ fun Root(shell: Shell) {
                     }
                 }
             }
-            Dock(Modifier.align(Alignment.BottomStart).padding(start = Space.s, top = 60.dp, bottom = Space.s))
+            Dock(Modifier.align(Alignment.BottomStart).padding(top = 60.dp))
             AnimatedVisibility(shell.full, enter = fadeIn(tween(180)), exit = fadeOut(tween(150))) {
                 Stage { shell.full = false }
             }
@@ -298,9 +304,16 @@ private fun Head(nav: Nav) {
         nav.tab(k)
         shell.full = false
     }
-    BoxWithConstraints(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = Space.m)) {
+    val on = playing()
+    val beat = pulse(on)
+    val lit = animateFloatAsState(if (on) 1f else 0f, tween(700, easing = Ease), label = "wave")
+    val ink = Kit.c.text
+    Row(
+        Modifier.fillMaxWidth().height(60.dp).padding(horizontal = Space.m),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Row(
-            Modifier.align(Alignment.CenterStart).clip(RoundedCornerShape(Radius.m)).tap(press = 0.98f) {
+            Modifier.wave(beat, lit, ink).clip(RoundedCornerShape(Radius.m)).tap(press = 0.98f, lit = false) {
                 open(Key.Home)
             }.padding(Space.xs),
             verticalAlignment = Alignment.CenterVertically,
@@ -309,37 +322,19 @@ private fun Head(nav: Nav) {
             Image(logo, null, Modifier.size(30.dp).clip(RoundedCornerShape(7.dp)))
             T("gruvi", style = Kit.t.title.copy(fontWeight = FontWeight.Bold))
         }
-        Find(Modifier.align(Alignment.Center).width(minOf(440.dp, maxWidth * 0.34f))) { shell.search() }
+        Spacer(Modifier.width(Space.s))
+        Tab(Icons.Search, stringResource(R.string.find), shell.finder) { shell.search() }
+        Spacer(Modifier.weight(1f))
         Row(
-            Modifier.align(Alignment.CenterEnd),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
+            Volume()
+            Spacer(Modifier.width(Space.s))
             tabs.forEach { (k, icon, label) -> Tab(icon, stringResource(label), nav.tab == k) { open(k) } }
             Spacer(Modifier.width(Space.s))
             Tab(Icons.Settings, stringResource(R.string.settings), nav.tab == Key.Settings) { open(Key.Settings) }
         }
-    }
-}
-
-@Composable
-private fun Find(
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier
-            .height(40.dp)
-            .clip(RoundedCornerShape(50))
-            .background(Kit.c.raised)
-            .tap(press = 0.98f, onClick = onClick)
-            .padding(horizontal = Space.l),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Space.s),
-    ) {
-        Glyph(Icons.Search, size = 18.dp, tint = Kit.c.sub)
-        T(stringResource(R.string.find), Modifier.weight(1f), style = Kit.t.body.copy(fontSize = 14.sp), color = Kit.c.sub)
-        T(stringResource(R.string.find_key), style = Kit.t.tiny, color = Kit.c.faint)
     }
 }
 

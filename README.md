@@ -6,12 +6,19 @@
 
 <p align="center">Player pessoal e não oficial de YouTube Music para Android e Linux: você vê de onde vem o áudio, vê por que a música parou e recebe mixes montados só com o que você ouve, tudo calculado no próprio celular.</p>
 
-<p align="center"><a href="https://github.com/valb-mig/gruvi/releases/latest/download/gruvi.apk">Baixar o APK</a> · <a href="https://github.com/valb-mig/gruvi/releases">Releases</a></p>
+<p align="center"><a href="https://github.com/valb-mig/gruvi/releases/latest/download/gruvi.apk">Baixar para Android</a> · <a href="#linux">Instalar no Linux</a> · <a href="https://github.com/valb-mig/gruvi/releases">Releases</a></p>
 
 <p align="center">
-  <img src="docs/images/home.png" width="300" alt="Início do gruvi com Agora, Descobertas da semana, Você pode gostar de e Tocadas recentemente">
+  <img src="docs/images/home.png" width="240" alt="Início do gruvi no celular com os mixes da manhã, da tarde e da noite e os vídeos pra você">
   &nbsp;
-  <img src="docs/images/player.png" width="300" alt="Player do gruvi com a capa, o selo da fonte de áudio e os controles">
+  <img src="docs/images/player.png" width="240" alt="Tela cheia do gruvi no celular com a capa ocupando a tela, o nome, os controles e a próxima música">
+  &nbsp;
+  <img src="docs/images/library.png" width="240" alt="Biblioteca do gruvi no celular com álbuns e artistas salvos">
+</p>
+
+<p align="center">
+  <img src="docs/images/desktop-home.png" width="49%" alt="Início do gruvi no PC com o Hoje, Você pode gostar de e Tocadas recentemente">
+  <img src="docs/images/desktop-player.png" width="49%" alt="Tela cheia do gruvi no PC com a capa, o artista, os controles e a barra Em seguida">
 </p>
 
 > [!NOTE]
@@ -21,7 +28,7 @@ Nasceu para resolver três coisas do SimpMusic: músicas que tocam com qualidade
 
 ## O que faz
 
-**Fonte de áudio à vista.** Toda música que toca mostra um selo com a versão e o formato, por exemplo `Áudio · Opus 130k`. Quando o resultado da busca é um clipe ou um upload, o gruvi procura a versão de áudio original (Topic) do mesmo artista e toca ela. Tocar no selo lista as outras versões; a que você escolher fica salva para aquela música. No topo do Início, **Eco · Auto · Max** escolhe a qualidade: Eco economiza dados, Max pega o melhor Opus e Auto usa Max no wifi e Eco nos dados móveis.
+**Fonte de áudio à vista.** Quando o resultado da busca é um clipe ou um upload, o gruvi procura a versão de áudio original (Topic) do mesmo artista e toca ela. Em **… › Fonte do áudio**, na tela da música, aparecem a versão e o formato que estão tocando (por exemplo `Áudio · Opus 130k`) e as outras versões; a que você escolher fica salva para aquela música. Nos Ajustes, **Eco · Auto · Max** escolhe a qualidade: Eco economiza dados, Max pega o melhor Opus e Auto usa Max no wifi e Eco nos dados móveis.
 
 **Paradas com motivo.** O player tem estados explícitos (buscando fonte, carregando, tocando, travado, recuperando, falhou). Quando algo dá errado, um chip no player diz o quê e o que está sendo feito, por exemplo `Bloqueado (403) · trocando cliente · 1/3`. A recuperação renova o link, troca de cliente do YouTube, tenta outra versão da música ou gera um PO token, e volta no mesmo segundo. Oito segundos carregando sem erro também viram aviso. A tela Diagnóstico guarda o histórico de cada música.
 
@@ -41,11 +48,15 @@ A tela **Seu gosto** mostra os grupos, o peso de cada artista e o ajuste entre c
 
 **Biblioteca e offline.** Curtidas, playlists, álbuns salvos, artistas seguidos e histórico ficam no celular. Playlists, álbuns e curtidas podem ser baixados, só no wifi, e tocam sem internet. Depois do job das 6h, as Dailies são baixadas assim que o celular estiver no wifi e carregando.
 
-**O resto.** Letra sincronizada (LRCLIB), fila, rádio infinita quando a fila acaba, notificação de mídia e a árvore de navegação para o Android Auto.
+**Tela da música.** A capa ocupa a tela, sobre o fundo borrado da própria capa; rolar para cima mostra a letra sincronizada (LRCLIB). Embaixo ficam os controles e a próxima música.
+
+**Atalhos.** Deslize uma música para a esquerda para curtir e para a direita para pôr no fim da fila. No player de baixo, deslize para trocar de música. Na fila, arraste pela alça para mudar a ordem.
+
+**O resto.** Fila, rádio infinita quando a fila acaba, notificação de mídia e a árvore de navegação para o Android Auto.
 
 ## No PC
 
-O gruvi também roda no Linux (feito para Arch com Hyprland e quickshell), com o mesmo motor de gosto, o mesmo selo da fonte e as mesmas telas, num layout de desktop: barra lateral, player embaixo e painel de fila ou letra.
+O gruvi também roda no Linux (feito para Arch com Hyprland e quickshell, mas funciona em qualquer distro), com o mesmo motor de gosto e as mesmas telas, num layout de desktop: abas e busca no topo, o player num cartão no canto e uma tela cheia com a capa, a letra e o que vem em seguida.
 
 - Fechar a janela deixa o gruvi tocando na bandeja. Sair pelo menu da bandeja ou `ctrl+Q`.
 - Teclas de mídia, `playerctl` e o player do quickshell controlam o gruvi (MPRIS).
@@ -56,15 +67,61 @@ Por enquanto celular e PC guardam dados separados; o banco já tem o mesmo schem
 
 ## Instalar
 
-Baixe o `gruvi.apk` da [última release](https://github.com/valb-mig/gruvi/releases/latest) no celular e instale. Precisa de Android 14 ou mais novo. Não há login: o app usa o YouTube Music sem conta.
+### Android
 
-No PC, com `mpv` instalado, rode `desktop/dist/install.sh`: ele compila, instala em `~/.local/opt/gruvi`, põe `gruvi` no PATH e o atalho no launcher. Para abrir na bandeja ao entrar no Hyprland e deixar o mini player fixo:
+Baixe o [`gruvi.apk`](https://github.com/valb-mig/gruvi/releases/latest/download/gruvi.apk) no celular e instale. O Android pede para liberar a instalação pelo navegador na primeira vez. Precisa de Android 14 ou mais novo. Não há login: o app usa o YouTube Music sem conta.
+
+<img src="docs/images/apk-qr.png" width="120" alt="QR code para baixar o gruvi.apk">
+
+- **Pelo PC**, com o celular no cabo e a depuração USB ligada:
+
+  ```sh
+  curl -fsSLO https://github.com/valb-mig/gruvi/releases/latest/download/gruvi.apk && adb install -r gruvi.apk
+  ```
+
+- **Com atualização automática**: adicione `https://github.com/valb-mig/gruvi` no [Obtainium](https://obtainium.imranr.dev) e, nas opções, filtre o título da release por `^gruvi v` (as releases do PC não têm APK).
+
+### Linux
+
+Uma linha, sem sudo, instala na sua pasta de usuário, com atalho no menu e o comando `gruvi`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/valb-mig/gruvi/main/install.sh | sh
+```
+
+Rodar de novo atualiza. Para desinstalar (seus dados ficam em `~/.local/share/gruvi`):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/valb-mig/gruvi/main/install.sh | sh -s -- --remove
+```
+
+Ou baixe um pacote da [release do PC](https://github.com/valb-mig/gruvi/releases):
+
+| Pacote | Para | Como |
+|---|---|---|
+| `gruvi-x86_64.AppImage` | qualquer distro | `chmod +x gruvi-x86_64.AppImage && ./gruvi-x86_64.AppImage` |
+| `gruvi.deb` | Debian, Ubuntu, Mint | `sudo apt install ./gruvi.deb` |
+| `gruvi.rpm` | Fedora, openSUSE | `sudo dnf install ./gruvi.rpm` |
+| `gruvi-desktop.tar.gz` | qualquer distro | extraia e rode `gruvi/bin/gruvi` |
+
+Todos usam a libmpv do sistema para tocar:
+
+| Distro | Pacote |
+|---|---|
+| Arch | `sudo pacman -S mpv` |
+| Debian, Ubuntu | `sudo apt install libmpv2` |
+| Fedora | `sudo dnf install mpv-libs` |
+| openSUSE | `sudo zypper install libmpv2` |
+
+Fechar a janela deixa o gruvi tocando na bandeja. No Hyprland, para abrir na bandeja ao entrar e deixar o mini player fixo:
 
 ```
 exec-once = gruvi --tray
 windowrulev2 = float, title:^(gruvi mini)$
 windowrulev2 = pin, title:^(gruvi mini)$
 ```
+
+A partir do código, `desktop/dist/install.sh` compila e instala no mesmo lugar.
 
 ## Como funciona
 
@@ -138,7 +195,7 @@ Se a versão já foi publicada, o workflow para e avisa. A assinatura usa quatro
 
 Guarde o keystore fora do repositório: sem ele, um APK novo não instala por cima do antigo. Localmente, o `assembleRelease` assina com a mesma chave se existir um `mobile/keystore.properties` (fora do git) com `store`, `storePassword`, `alias` e `keyPassword`; sem ele, assina com a chave de debug.
 
-O PC tem o próprio workflow, [desktop](.github/workflows/desktop.yml): suba `version` no `desktop/gradle.properties` e dê `git push origin main:release-desktop`. Ele publica `gruvi-desktop.tar.gz` na tag `desktop-vX.Y.Z`, sem tirar o APK da última release.
+O PC tem o próprio workflow, [desktop](.github/workflows/desktop.yml): suba `version` no `desktop/gradle.properties` e dê `git push origin main:release-desktop`. Ele publica, na tag `desktop-vX.Y.Z`, o AppImage, o `.deb`, o `.rpm`, o `gruvi-desktop.tar.gz` e o `install.sh`, sem tirar o APK da última release (o instalador acha a release do PC mais nova pela API do GitHub). Em pull requests que mexem no PC, o mesmo workflow monta os pacotes e guarda como artefato, sem publicar.
 
 ## Créditos
 

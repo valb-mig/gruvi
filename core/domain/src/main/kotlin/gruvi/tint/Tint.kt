@@ -3,6 +3,7 @@ package gruvi.tint
 data class Tint(
     val tone: Int,
     val deep: Int,
+    val light: Int,
 ) {
     companion object {
         fun of(px: IntArray): Tint? {
@@ -13,7 +14,7 @@ data class Tint(
             val vivid = big.maxBy { it.first.c }.first
             val tone = if (vivid.c < 0.03) big.maxBy { it.second }.first else vivid
             val deep = groups.maxBy { it.second }.first
-            return Tint(tone.fit(0.40, 0.55, 0.16).argb(), deep.fit(0.14, 0.20, 0.06).argb())
+            return Tint(tone.fit(0.40, 0.55, 0.16).argb(), deep.fit(0.14, 0.20, 0.06).argb(), tone.fit(0.80, 0.88, 0.12).argb())
         }
 
         internal fun groups(pts: List<Lab>): List<Pair<Lab, Int>> {

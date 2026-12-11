@@ -6,7 +6,7 @@ import java.time.Instant
 import java.time.ZoneOffset
 
 data class Moment(val part: Part, val day: Int) {
-    enum class Part { Dawn, Morning, Afternoon, Night }
+    enum class Part(val from: Int) { Dawn(0), Morning(6), Afternoon(12), Night(18) }
 
     val rest: Boolean get() = day >= 6
 
@@ -23,14 +23,7 @@ data class Moment(val part: Part, val day: Int) {
     companion object {
         fun of(at: Long, off: Int): Moment {
             val t = Instant.ofEpochMilli(at).atOffset(ZoneOffset.ofTotalSeconds(off * 60))
-            val part =
-                when (t.hour) {
-                    in 0..5 -> Part.Dawn
-                    in 6..11 -> Part.Morning
-                    in 12..17 -> Part.Afternoon
-                    else -> Part.Night
-                }
-            return Moment(part, t.dayOfWeek.value)
+            return Moment(Part.entries.last { t.hour >= it.from }, t.dayOfWeek.value)
         }
 
         fun parse(key: String?): Moment? {

@@ -21,8 +21,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -52,6 +50,7 @@ import kotlin.math.abs
 fun Words(
     t: Track,
     size: TextUnit = 22.sp,
+    color: Color = Kit.c.text,
 ) {
     val g = LocalGraph.current
     val res by load(t.id) { g.lyrics.of(t) }
@@ -67,10 +66,10 @@ fun Words(
         is Res.Err -> none()
         is Res.Ok ->
             when (val l = r.v) {
-                is Lyric.Synced -> Synced(l, size)
+                is Lyric.Synced -> Synced(l, size, color)
                 is Lyric.Plain ->
                     LazyColumn(Modifier.fillMaxSize().fade(), contentPadding = PaddingValues(vertical = 48.dp)) {
-                        item { T(l.text, style = verse(size), color = Kit.c.sub, lines = Int.MAX_VALUE) }
+                        item { T(l.text, style = verse(size), color = color, lines = Int.MAX_VALUE) }
                     }
                 Lyric.None -> none()
             }
@@ -81,6 +80,7 @@ fun Words(
 private fun Synced(
     l: Lyric.Synced,
     size: TextUnit,
+    color: Color,
 ) {
     val g = LocalGraph.current
     val pos by position(g.deck, 250)
@@ -93,7 +93,7 @@ private fun Synced(
             state = list,
             contentPadding = PaddingValues(top = maxHeight * 0.3f, bottom = maxHeight * 0.65f),
         ) {
-            itemsIndexed(l.lines) { i, line -> Verse(line, if (at < 0) 1 else i - at, size) { g.deck.seek(line.at) } }
+            itemsIndexed(l.lines) { i, line -> Verse(line, if (at < 0) 1 else i - at, size, color) { g.deck.seek(line.at) } }
         }
     }
 }
@@ -103,6 +103,7 @@ private fun Verse(
     line: Line,
     gap: Int,
     size: TextUnit,
+    color: Color,
     onClick: () -> Unit,
 ) {
     val alpha =
@@ -121,8 +122,7 @@ private fun Verse(
         line.text.ifBlank { "♪" },
         Modifier
             .fillMaxWidth()
-            .pointerHoverIcon(PointerIcon.Hand)
-            .tap(press = 0.98f, onClick = onClick)
+            .tap(press = 0.98f, lit = false, onClick = onClick)
             .padding(vertical = size.value.dp * 0.4f)
             .graphicsLayer {
                 this.alpha = alpha.value
@@ -131,7 +131,7 @@ private fun Verse(
                 transformOrigin = TransformOrigin(0f, 0.5f)
             },
         style = verse(size),
-        color = Kit.c.text,
+        color = color,
         lines = 4,
     )
 }

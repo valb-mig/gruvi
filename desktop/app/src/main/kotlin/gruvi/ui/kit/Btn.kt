@@ -28,16 +28,18 @@ fun Btn(
     tint: Color = Kit.c.text,
     bg: Color = Color.Transparent,
     enabled: Boolean = true,
+    swap: Swap? = null,
 ) {
     Box(
         modifier
             .size(size)
             .clip(CircleShape)
             .background(bg)
-            .tap(enabled = enabled, press = 0.88f, onClick = onClick),
+            .tap(enabled = enabled, press = 0.88f, shape = CircleShape, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Glyph(icon, size = glyph, tint = if (enabled) tint else Kit.c.faint)
+        val ink = if (enabled) tint else Kit.c.faint
+        if (swap == null) Glyph(icon, size = glyph, tint = ink) else Swapped(icon, swap, glyph, ink)
     }
 }
 
@@ -47,7 +49,8 @@ fun Fab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 64.dp,
-) = Btn(icon, onClick, modifier, size, size * 0.42f, Kit.c.bg, Kit.c.text)
+    swap: Swap? = null,
+) = Btn(icon, onClick, modifier, size, size * 0.42f, Kit.c.bg, Kit.c.text, swap = swap)
 
 @Composable
 fun Ghost(
@@ -65,14 +68,15 @@ fun Action(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     main: Boolean = false,
+    bg: Color? = null,
 ) {
     val fg = if (main) Kit.c.bg else Kit.c.text
     Row(
         modifier
             .height(40.dp)
             .clip(RoundedCornerShape(50))
-            .background(if (main) Kit.c.text else Kit.c.raised)
-            .tap(onClick = onClick)
+            .background(bg ?: if (main) Kit.c.text else Kit.c.raised)
+            .tap(shape = CircleShape, onClick = onClick)
             .padding(horizontal = Space.l),
         horizontalArrangement = Arrangement.spacedBy(Space.s),
         verticalAlignment = Alignment.CenterVertically,

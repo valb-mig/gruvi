@@ -8,16 +8,20 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.semantics.Role
@@ -28,9 +32,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
+private val soft = RoundedCornerShape(Radius.m)
+
 fun Modifier.tap(
     enabled: Boolean = true,
     press: Float = 0.96f,
+    shape: Shape = soft,
+    bleed: Dp = 0.dp,
+    lit: Boolean = true,
     long: (() -> Unit)? = null,
     onClick: () -> Unit,
 ): Modifier =
@@ -41,7 +50,8 @@ fun Modifier.tap(
         role = Role.Button,
         onLongClick = long,
         onClick = onClick,
-    )
+    ).then(if (enabled && press < 1f) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier)
+        .then(if (enabled && press < 1f && lit) Modifier.spot(shape, bleed) else Modifier)
 
 private data class Press(
     val k: Float,

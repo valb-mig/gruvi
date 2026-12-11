@@ -1,5 +1,6 @@
 package gruvi.app
 
+import gruvi.catalog.Photos
 import gruvi.event.Session
 import gruvi.event.Tracker
 import gruvi.infra.Infra
@@ -61,6 +62,7 @@ class Graph {
     val deck = Deck(infra.mpv(kv.get("volume")?.toIntOrNull() ?: 80), proxy)
     val saves = Saver(infra.hold, feed, bg)
     val mixes = infra.mixes
+    val photos = Photos(catalog, lib, mixes)
     val scout = Scout(catalog, Shows(infra.kv))
     private val tunes = Tunes(infra.history)
     val moods = Moods(tunes, infra.labels, clock)
@@ -69,7 +71,9 @@ class Graph {
     val book = Book(kv)
     private val take = Take(catalog, lib, book)
     val chef =
-        Chef(tunes, infra.links, catalog, mixes, lib, infra.drops, infra.labels, infra.tags, clock, reel, book) { settings.novelty.value }
+        Chef(tunes, infra.links, catalog, photos, mixes, lib, infra.drops, infra.labels, infra.tags, clock, reel, book) {
+            settings.novelty.value
+        }
     val jobs = Jobs(chef, mixes, feed, kv, bg)
     private val diary = Diary(tracker, bg) { deck.now.value.len }
     private val keep = Keep(deck, kv, bg)

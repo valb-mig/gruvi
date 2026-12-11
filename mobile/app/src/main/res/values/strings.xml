@@ -49,7 +49,8 @@
     <string name="singles">Singles e EPs</string>
     <string name="fans">Fãs também curtem</string>
 
-    <string name="now_playing">TOCANDO AGORA</string>
+    <string name="close">Fechar</string>
+    <string name="up_next">A seguir</string>
     <string name="source_wait">Buscando fonte</string>
     <string name="source_title">Fonte do áudio</string>
     <string name="source_sub">Escolha qual versão do YouTube toca esta música. A escolha fica salva.</string>
@@ -133,8 +134,8 @@
     <string name="resume">Continuar %1$s</string>
     <string name="day">Seu dia</string>
     <string name="today">Hoje</string>
-    <string name="now_label">Agora</string>
-    <string name="next_label">Em seguida</string>
+    <string name="day_date">%1$s, %2$s de %3$s</string>
+    <string name="part_hours">%1$sh – %2$sh</string>
     <string name="day_sub">%1$s · manhã, tarde e noite</string>
     <string name="keep_list">Salvar</string>
     <string name="ends">acaba às %1$s</string>
@@ -235,4 +236,21 @@
     <string name="bad_file">Arquivo inválido</string>
     <string name="duo_title">Você + %1$s</string>
     <string name="duo_sub">Seu gosto misturado com o de %1$s</string>
+    <string name="settings">Ajustes</string>
+    <string name="audio">Qualidade do som</string>
+    <string name="quality_sub">Vale pra tocar e pra baixar.</string>
+    <string name="eco_sub">Menor bitrate. Poupa dados e cache.</string>
+    <string name="auto_sub">Max no Wi-Fi, Eco no 4G.</string>
+    <string name="max_sub">Melhor stream disponível, sempre.</string>
+    <string name="now_tier">agora: %1$s</string>
+    <string name="storage">Armazenamento</string>
+    <string name="here">Neste celular</string>
+    <string name="cache_of">%1$s de %2$s de cache</string>
+    <string name="cache_note">O cache apaga sozinho o que você ouviu há mais tempo.</string>
+    <string name="played">Músicas tocadas</string>
+    <string name="covers">Capas e fotos</string>
+    <string name="about">Sobre</string>
+    <string name="about_sub">Tudo o que você ouve fica neste celular.</string>
+    <string name="version">gruvi %1$s</string>
+    <string name="diag_sub">Fonte, codec e saúde do player</string>
 </resources>

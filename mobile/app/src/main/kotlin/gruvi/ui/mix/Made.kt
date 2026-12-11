@@ -36,6 +36,7 @@ import gruvi.ui.common.Poster
 import gruvi.ui.common.Stuck
 import gruvi.ui.common.Top
 import gruvi.ui.common.TrackLine
+import gruvi.ui.common.count
 import gruvi.ui.common.current
 import gruvi.ui.common.faces
 import gruvi.ui.common.facts
@@ -50,6 +51,7 @@ import gruvi.ui.kit.Pad
 import gruvi.ui.kit.Sky
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
+import gruvi.ui.kit.span
 import gruvi.ui.share.list
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -108,6 +110,12 @@ private fun moment(key: String?): String {
             },
         )
     return part.replaceFirstChar { it.uppercase() }
+}
+
+@Composable
+fun stats(m: Mix): String {
+    val length = m.tracks.sumOf { it.ms ?: 0 }.takeIf { it > 0 }?.let(::span)
+    return listOfNotNull(count(R.plurals.songs, m.items.size), length).joinToString(" · ")
 }
 
 @Composable

@@ -71,6 +71,12 @@ jobs:
         run: |
           cp mobile/app/build/outputs/apk/release/app-release.apk gruvi.apk
           cat > notes.md <<'NOTES'
-          Baixe o `gruvi.apk` no celular e instale (o Android pede para liberar a instalação pelo navegador na primeira vez). Precisa de Android 14 ou mais novo. Tudo o que o app aprende sobre o seu gosto fica no próprio celular.
+          Baixe o `gruvi.apk` abaixo no celular e instale (o Android pede para liberar a instalação pelo navegador na primeira vez). Precisa de Android 14 ou mais novo. Tudo o que o app aprende sobre o seu gosto fica no próprio celular.
+
+          Pelo PC, com o celular no cabo e a depuração USB ligada:
+
+              curl -fsSLO https://github.com/valb-mig/gruvi/releases/latest/download/gruvi.apk && adb install -r gruvi.apk
+
+          Para receber as atualizações sozinho, adicione `https://github.com/valb-mig/gruvi` no [Obtainium](https://obtainium.imranr.dev) e, nas opções, filtre o título da release por `^gruvi v` (as releases do PC não têm APK).
           NOTES
           gh release create "$TAG" gruvi.apk --target "$GITHUB_SHA" --title "gruvi $TAG" --notes-file notes.md --generate-notes --latest

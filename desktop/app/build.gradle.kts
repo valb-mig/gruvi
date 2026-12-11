@@ -76,6 +76,9 @@ tasks.test {
     systemProperty("play", providers.gradleProperty("play").getOrElse(""))
     systemProperty("query", providers.gradleProperty("query").getOrElse(""))
     systemProperty("seek", providers.gradleProperty("seek").getOrElse(""))
+    systemProperty("height", providers.gradleProperty("height").getOrElse(""))
+    systemProperty("mouse", providers.gradleProperty("mouse").getOrElse(""))
+    systemProperty("click", providers.gradleProperty("click").getOrElse(""))
     jvmArgs("--enable-native-access=ALL-UNNAMED")
     testLogging {
         showStandardStreams = true
@@ -96,11 +99,12 @@ compose.desktop {
                 "--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED",
             )
         nativeDistributions {
-            targetFormats(TargetFormat.AppImage)
+            targetFormats(TargetFormat.AppImage, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "gruvi"
             packageVersion = version.toString()
-            description = "gruvi"
+            description = "Player de YouTube Music"
             vendor = "gruvi"
+            licenseFile.set(rootProject.file("../LICENSE"))
             modules(
                 "java.instrument",
                 "java.management",
@@ -108,12 +112,18 @@ compose.desktop {
                 "java.sql",
                 "jdk.crypto.ec",
                 "jdk.httpserver",
+                "jdk.localedata",
                 "jdk.net",
                 "jdk.security.auth",
                 "jdk.unsupported",
             )
             linux {
                 iconFile.set(project.file("icon.png"))
+                shortcut = true
+                menuGroup = "AudioVideo;Audio;Player"
+                appCategory = "sound"
+                debMaintainer = "valb-mig <valb-mig@users.noreply.github.com>"
+                rpmLicenseType = "GPL-3.0-or-later"
             }
         }
         buildTypes.release.proguard {

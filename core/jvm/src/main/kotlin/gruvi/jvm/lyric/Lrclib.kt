@@ -26,11 +26,10 @@ class Lrclib(private val http: HttpClient) : Lyrics {
         val name = bare(t.title)
         val by = t.artists.firstOrNull()?.name.orEmpty()
         val sec = t.ms?.div(1000)
-        val hit =
-            soft { exact(name, by, t.album?.title, sec) }
-                ?: soft { search(name, by, sec) }
-                ?: return Lyric.None
-        return pick(hit)
+        val hit = soft { exact(name, by, t.album?.title, sec) }
+        if (hit?.synced() != null) return pick(hit)
+        val found = soft { search(name, by, sec) }?.takeIf { hit == null || (it.synced() != null && it.near(sec)) }
+        return (found ?: hit)?.let(::pick) ?: Lyric.None
     }
 
     private suspend fun exact(name: String, by: String, album: String?, sec: Long?): JsonObject? {
@@ -66,10 +65,13 @@ class Lrclib(private val http: HttpClient) : Lyrics {
 
     private fun JsonObject.synced() = this["syncedLyrics"].str?.takeIf { it.isNotBlank() }
 
+    private fun JsonObject.near(sec: Long?) = sec == null || abs((num("duration") ?: 0.0) - sec) <= SLACK
+
     private fun JsonObject.num(k: String) = (this[k] as JsonElement?).str?.toDoubleOrNull()
 
     private companion object {
         const val BASE = "https://lrclib.net/api"
         const val AGENT = "gruvi/0.1 (personal player)"
+        const val SLACK = 3
     }
 }

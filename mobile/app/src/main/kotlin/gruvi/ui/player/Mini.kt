@@ -15,13 +15,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
+import gruvi.app.Deck
+import gruvi.track.Track
 import gruvi.ui.LocalGraph
 import gruvi.ui.common.calm
 import gruvi.ui.common.label
 import gruvi.ui.common.position
 import gruvi.ui.common.tone
+import gruvi.ui.kit.Act
 import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Cover
 import gruvi.ui.kit.Dot
@@ -29,6 +33,7 @@ import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.Radius
 import gruvi.ui.kit.Space
+import gruvi.ui.kit.Swipe
 import gruvi.ui.kit.T
 import gruvi.ui.kit.tap
 
@@ -38,11 +43,26 @@ fun Mini(open: () -> Unit) {
     val g = LocalGraph.current
     val now by g.deck.now.collectAsState()
     val t = now.track ?: return
+    Swipe(
+        Modifier.padding(horizontal = Space.s),
+        left = Act(Icons.NextFill, g.deck::next),
+        right = Act(Icons.PrevFill, g.deck::prev),
+        fill = Color.Transparent,
+    ) { Body(t, now, open) }
+}
+
+@UnstableApi
+@Composable
+private fun Body(
+    t: Track,
+    now: Deck.Now,
+    open: () -> Unit,
+) {
+    val g = LocalGraph.current
     val health by g.health.state.collectAsState()
     val pos by position(g.deck, 1_000)
     Column(
         Modifier
-            .padding(horizontal = Space.s)
             .fillMaxWidth()
             .clip(RoundedCornerShape(Radius.l))
             .background(Kit.c.raised)

@@ -2,6 +2,8 @@ package gruvi.app
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
@@ -13,6 +15,8 @@ import org.jetbrains.skia.EncodedImageFormat
 import org.junit.Assume
 import org.junit.Test
 import java.io.File
+
+private fun point(name: String) = System.getProperty(name)?.split(",")?.mapNotNull { it.toFloatOrNull() }?.takeIf { it.size == 2 }
 
 class ShotTest {
     @Test
@@ -49,7 +53,7 @@ class ShotTest {
                 "diag" -> shell.nav.tab(Key.Diag)
                 "settings" -> shell.nav.tab(Key.Settings)
                 "saved" -> shell.nav.tab(Key.Saved)
-                "queue" -> shell.side = Side.Queue
+                "queue" -> shell.nav.go(Key.Queue)
                 "words" -> shell.side = Side.Words
                 "full" -> shell.full = true
                 "artist" -> who?.let { shell.nav.go(Key.Artist(it.id!!.v, it.name)) }
@@ -60,11 +64,23 @@ class ShotTest {
                     }
             }
             val scene =
-                ImageComposeScene(1280, 820, Density(1f)) {
+                ImageComposeScene(1280, System.getProperty("height")?.toIntOrNull() ?: 820, Density(1f)) {
                     CompositionLocalProvider(LocalGraph provides g) { Theme { Root(shell) } }
                 }
+            if (p == "dock") scene.sendPointerEvent(PointerEventType.Move, Offset(60f, 790f))
+            val mouse = point("mouse")
             var t = 0L
+            point("click")?.let { (x, y) ->
+                repeat(10) {
+                    scene.render(t)
+                    Thread.sleep(200)
+                    t += 200_000_000L
+                }
+                scene.sendPointerEvent(PointerEventType.Press, Offset(x, y))
+                scene.sendPointerEvent(PointerEventType.Release, Offset(x, y))
+            }
             repeat(40) {
+                mouse?.let { (x, y) -> scene.sendPointerEvent(PointerEventType.Move, Offset(x + it % 2, y)) }
                 scene.render(t)
                 Thread.sleep(200)
                 t += 200_000_000L

@@ -5,11 +5,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -21,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -144,18 +148,25 @@ private fun Body(
             }
         }
         item {
-            Plays({
-                g.deck.play(p.top.ifEmpty { p.videos }, 0, From.Artist)
-            }, { g.deck.play(p.top.ifEmpty { p.videos }, 0, From.Artist, shuffle = true) }) {
+            Plays(
+                { g.deck.play(p.top.ifEmpty { p.videos }, 0, From.Artist) },
+                { g.deck.play(p.top.ifEmpty { p.videos }, 0, From.Artist, shuffle = true) },
+                Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = Space.m),
+            ) {
                 Action(
                     stringResource(if (follows) R.string.following else R.string.follow),
                     { g.bg.launch { g.lib.follow(p.artist, !follows) } },
                     icon = if (follows) Icons.Check else Icons.Plus,
                 )
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                    Field(
+                        q,
+                        { q = it },
+                        stringResource(R.string.search_in, p.artist.name),
+                        Modifier.widthIn(max = 360.dp).fillMaxWidth().height(40.dp).clip(RoundedCornerShape(50)),
+                    )
+                }
             }
-        }
-        item {
-            Field(q, { q = it }, stringResource(R.string.search_in, p.artist.name), Modifier.fillMaxWidth().padding(horizontal = Space.l))
         }
         if (q.isNotBlank()) {
             val local = p.only(q)
