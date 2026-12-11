@@ -29,7 +29,6 @@ import org.jetbrains.compose.resources.stringResource
 fun Pane(s: Side) {
     val shell = LocalShell.current
     when (s) {
-        Side.Queue -> QueuePage { shell.side = null }
         Side.Words -> Lyrics { shell.side = null }
     }
 }

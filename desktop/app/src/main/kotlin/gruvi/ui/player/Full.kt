@@ -61,7 +61,6 @@ import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
 import gruvi.ui.LocalShell
-import gruvi.ui.Side
 import gruvi.ui.common.TrackMenu
 import gruvi.ui.common.calm
 import gruvi.ui.common.label
@@ -285,6 +284,7 @@ private fun ColumnScope.Dock(
 ) {
     val g = LocalGraph.current
     val shell = LocalShell.current
+    val nav = LocalNav.current
     val pos by position(g.deck)
     Column(
         Modifier
@@ -320,7 +320,7 @@ private fun ColumnScope.Dock(
                 )
                 Btn(Icons.Queue, {
                     shell.full = false
-                    shell.toggle(Side.Queue)
+                    nav.go(Key.Queue)
                 }, size = 40.dp, glyph = 20.dp, tint = Kit.c.sub)
             }
         }

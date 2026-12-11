@@ -281,6 +281,7 @@ private fun Full(
     now: Deck.Now,
 ) {
     val g = LocalGraph.current
+    val nav = LocalNav.current
     val shell = LocalShell.current
     val queue by g.deck.queue.collectAsState()
     val next = queue.withIndex().drop(now.at + 1).take(NEXT)
@@ -299,7 +300,13 @@ private fun Full(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Toggle(Icons.Mic, Side.Words)
                 Controls(now, shown)
-                Toggle(Icons.Queue, Side.Queue)
+                Btn(
+                    Icons.Queue,
+                    { nav.go(Key.Queue) },
+                    size = 36.dp,
+                    glyph = 18.dp,
+                    tint = if (nav.top == Key.Queue) Kit.c.text else Kit.c.sub,
+                )
             }
             if (next.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

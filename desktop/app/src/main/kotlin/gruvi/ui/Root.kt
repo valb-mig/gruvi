@@ -173,7 +173,7 @@ class Nav(
 
 val LocalNav = staticCompositionLocalOf<Nav> { error("nav") }
 
-enum class Side { Queue, Words }
+enum class Side { Words }
 
 @Stable
 class Shell {

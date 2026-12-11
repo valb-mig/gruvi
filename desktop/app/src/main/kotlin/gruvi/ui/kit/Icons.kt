@@ -152,6 +152,8 @@ object Icons {
 
     val Clock = icon("Clock", "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0", "M12 6v6l4 2")
 
+    val Grip = icon("Grip", "M8 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0", "M14 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0", "M8 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0", "M14 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0", "M8 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0", "M14 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0")
+
     val Check = icon("Check", "M20 6 9 17l-5-5")
 
     val Close = icon("Close", "M18 6 6 18", "m6 6 12 12")

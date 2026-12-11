@@ -51,7 +51,7 @@ class ShotTest {
                 "diag" -> shell.nav.tab(Key.Diag)
                 "settings" -> shell.nav.tab(Key.Settings)
                 "saved" -> shell.nav.tab(Key.Saved)
-                "queue" -> shell.side = Side.Queue
+                "queue" -> shell.nav.go(Key.Queue)
                 "words" -> shell.side = Side.Words
                 "full" -> shell.full = true
                 "artist" -> who?.let { shell.nav.go(Key.Artist(it.id!!.v, it.name)) }

@@ -43,6 +43,7 @@
     <string name="likes_empty_sub">Toque no coração de uma música para guardar aqui.</string>
     <string name="recent_empty">Nada tocado ainda</string>
     <string name="queue_empty">Fila vazia</string>
+    <string name="queue_past">Já tocou</string>
 
     <string name="follow">Seguir</string>
     <string name="following">Seguindo</string>
