@@ -68,13 +68,14 @@ fun Action(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     main: Boolean = false,
+    bg: Color? = null,
 ) {
     val fg = if (main) Kit.c.bg else Kit.c.text
     Row(
         modifier
             .height(40.dp)
             .clip(RoundedCornerShape(50))
-            .background(if (main) Kit.c.text else Kit.c.raised)
+            .background(bg ?: if (main) Kit.c.text else Kit.c.raised)
             .tap(shape = CircleShape, onClick = onClick)
             .padding(horizontal = Space.l),
         horizontalArrangement = Arrangement.spacedBy(Space.s),

@@ -139,6 +139,9 @@
     <string name="part_hours">%1$sh – %2$sh</string>
     <string name="day_title">Seu dia</string>
     <string name="up_next">A seguir</string>
+    <string name="next_up">Em seguida</string>
+    <string name="queue_full">Fila de reprodução</string>
+    <string name="close">Fechar</string>
     <string name="day_parts">manhã, tarde e noite</string>
     <string name="keep_list">Salvar</string>
     <string name="ends">acaba às %1$s</string>
@@ -243,11 +246,9 @@
     <string name="picks">Recomendações</string>
     <string name="version">gruvi %1$s</string>
     <string name="live">ao vivo</string>
-    <string name="art_mode">Capa</string>
     <string name="videos">Vídeos</string>
     <string name="shows_title">Vídeos pra você</string>
     <string name="shows_sub">Shows, Tiny Desks e sets de %1$s</string>
-    <string name="setlist">Setlist</string>
     <string name="no_setlist">Sem setlist</string>
     <string name="no_setlist_sub">Este vídeo não lista as músicas na descrição.</string>
     <string name="search_in">Buscar em %1$s</string>
