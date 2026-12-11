@@ -15,6 +15,8 @@ object Day {
         return if (m.part == Moment.Part.Dawn) Moment(Moment.Part.Night, (m.day + 5) % 7 + 1) else m
     }
 
+    fun span(p: Moment.Part): Pair<Int, Int> = p.from to parts[(parts.indexOf(p) + 1) % parts.size].from
+
     fun today(
         at: Long,
         off: Int,

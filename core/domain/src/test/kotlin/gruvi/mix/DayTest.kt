@@ -26,6 +26,17 @@ class DayTest {
     }
 
     @Test
+    fun span() {
+        assertEquals(6 to 12, Day.span(Part.Morning))
+        assertEquals(12 to 18, Day.span(Part.Afternoon))
+        assertEquals(18 to 6, Day.span(Part.Night))
+        assertEquals(Part.Dawn, Moment.of(at(8, 5), 0).part)
+        assertEquals(Part.Morning, Moment.of(at(8, 6), 0).part)
+        assertEquals(Part.Afternoon, Moment.of(at(8, 17), 0).part)
+        assertEquals(Part.Night, Moment.of(at(8, 18), 0).part)
+    }
+
+    @Test
     fun main() {
         fun mix(
             p: Part,
