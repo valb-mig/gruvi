@@ -23,7 +23,7 @@ import kotlin.math.min
 private const val W = 160f
 private const val H = 120f
 
-private val rim = Color(0x52FFFCF5)
+val rim = Color(0x52FFFCF5)
 private val fill = Brush.verticalGradient(listOf(Color(0xFF2C2C2B), Color(0xFF121211)), 32f, 102f)
 private val top = Brush.verticalGradient(listOf(Color(0x1AFFFCF5), Color.Transparent), 32f, 67f)
 

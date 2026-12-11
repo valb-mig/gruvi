@@ -15,13 +15,11 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import gruvi.event.Ctx.From
 import gruvi.mix.Mix
-import gruvi.moods.Recap
 import gruvi.track.covers
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
@@ -48,7 +46,6 @@ import gruvi.ui.mix.Less
 import gruvi.ui.mix.because
 import gruvi.ui.mix.sub
 import gruvi.ui.mix.title
-import gruvi.ui.moods.Months
 import gruvi.ui.res.R
 import gruvi.ui.res.albums
 import gruvi.ui.res.artists
@@ -65,9 +62,6 @@ import gruvi.ui.res.search_cta
 import gruvi.ui.res.shows_title
 import gruvi.ui.res.songs
 import gruvi.ui.res.styles
-import gruvi.util.soft
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -84,10 +78,6 @@ fun Home() {
     val mixes by remember { g.mixes.mixes() }.collectAsState(emptyList())
     val hints by remember { g.mixes.hints() }.collectAsState(emptyList())
     val genres by remember { g.mixes.genres() }.collectAsState(emptyList())
-    val months by produceState(emptyList<Recap>(), recent) {
-        value =
-            soft { withContext(Dispatchers.Default) { g.moods.recaps(6) } }.orEmpty()
-    }
     val on = playing()
     val bare = recent?.isEmpty() == true && lists.isEmpty() && artists.isEmpty() && albums.isEmpty() && hints.isEmpty()
     Box(Modifier.fillMaxSize().background(Kit.c.bg)) {
@@ -138,11 +128,6 @@ fun Home() {
                     Shelf(stringResource(R.string.based)) {
                         items(based, key = { it.id }) { m -> MixCard(m) }
                     }
-                }
-            }
-            if (months.isNotEmpty()) {
-                item(key = "moods") {
-                    Months(months) { nav.go(Key.Moods) }
                 }
             }
             if (hints.isNotEmpty()) {

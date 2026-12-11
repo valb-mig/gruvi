@@ -117,6 +117,8 @@ object Icons {
 
     val Right = icon("Right", "m9 18 6-6-6-6")
 
+    val Left = icon("Left", "m15 18-6-6 6-6")
+
     val Down = icon("Down", "m6 9 6 6 6-6")
 
     val More =
