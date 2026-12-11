@@ -99,11 +99,12 @@ compose.desktop {
                 "--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED",
             )
         nativeDistributions {
-            targetFormats(TargetFormat.AppImage)
+            targetFormats(TargetFormat.AppImage, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "gruvi"
             packageVersion = version.toString()
-            description = "gruvi"
+            description = "Player de YouTube Music"
             vendor = "gruvi"
+            licenseFile.set(rootProject.file("../LICENSE"))
             modules(
                 "java.instrument",
                 "java.management",
@@ -118,6 +119,11 @@ compose.desktop {
             )
             linux {
                 iconFile.set(project.file("icon.png"))
+                shortcut = true
+                menuGroup = "AudioVideo;Audio;Player"
+                appCategory = "sound"
+                debMaintainer = "valb-mig <valb-mig@users.noreply.github.com>"
+                rpmLicenseType = "GPL-3.0-or-later"
             }
         }
         buildTypes.release.proguard {

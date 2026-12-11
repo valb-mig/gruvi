@@ -3,19 +3,23 @@ name: desktop
 on:
   push:
     branches: [release-desktop]
+  pull_request:
+    paths: ["desktop/**", "core/**", "install.sh", ".github/workflows/desktop.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: desktop
+  group: desktop-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   linux:
     name: linux
     runs-on: ubuntu-latest
+    env:
+      PUBLISH: ${{ github.event_name == 'push' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -27,6 +31,7 @@ jobs:
           echo "tag=desktop-v$v" >> "$GITHUB_OUTPUT"
 
       - name: conferir a release
+        if: env.PUBLISH == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
@@ -44,21 +49,66 @@ jobs:
             17
           cache: gradle
 
-      - name: testar e empacotar
+      - name: ferramentas de pacote
+        run: sudo apt-get update -q && sudo apt-get install -y -q rpm fakeroot
+
+      - name: testar e compilar
         env:
           LASTFM_KEY: ${{ secrets.LASTFM_KEY }}
           GRUVI_JDK: ${{ env.JAVA_HOME_21_X64 }}
         run: |
           ./gradlew --no-daemon -p core ktlintCheck :domain:test
-          ./gradlew --no-daemon -p desktop -Ptestjdk=21 -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64 ktlintCheck :infra:test :app:createReleaseDistributable
-          tar -C desktop/app/build/compose/binaries/main-release/app -czf gruvi-desktop.tar.gz gruvi
+          ./gradlew --no-daemon -p desktop -Ptestjdk=21 -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64 \
+            ktlintCheck :infra:test :app:createReleaseDistributable :app:packageReleaseDeb :app:packageReleaseRpm
+
+      - name: empacotar
+        run: |
+          out=desktop/app/build/compose/binaries/main-release
+          app="$out/app/gruvi"
+          mkdir -p dist
+          cp desktop/dist/gruvi.desktop "$app/gruvi.desktop"
+          cp desktop/app/icon.png "$app/gruvi.png"
+          tar -C "$out/app" -czf dist/gruvi-desktop.tar.gz gruvi
+          cp "$out"/deb/*.deb dist/gruvi.deb
+          cp "$out"/rpm/*.rpm dist/gruvi.rpm
+          cp install.sh dist/install.sh
+          curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          mkdir gruvi.AppDir
+          cp -r "$app" gruvi.AppDir/gruvi
+          cp desktop/dist/gruvi.desktop gruvi.AppDir/gruvi.desktop
+          cp desktop/app/icon.png gruvi.AppDir/gruvi.png
+          printf '#!/bin/sh\nhere=$(dirname "$(readlink -f "$0")")\nexec "$here/gruvi/bin/gruvi" "$@"\n' > gruvi.AppDir/AppRun
+          chmod +x gruvi.AppDir/AppRun
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run gruvi.AppDir dist/gruvi-x86_64.AppImage
+          ls -la dist
+
+      - name: guardar os pacotes
+        if: env.PUBLISH != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: gruvi-desktop
+          path: dist/
 
       - name: publicar
+        if: env.PUBLISH == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
           cat > notes.md <<'NOTES'
-          Extraia em `~/.local/opt` e rode `~/.local/opt/gruvi/bin/gruvi`. Precisa do `mpv` instalado (libmpv). Para instalar com atalho no launcher, use `desktop/dist/install.sh` a partir do código.
+          Instale com uma linha (sem sudo, na sua pasta de usuário):
+
+              curl -fsSL https://raw.githubusercontent.com/valb-mig/gruvi/main/install.sh | sh
+
+          Ou baixe um pacote: `gruvi-x86_64.AppImage` (qualquer distro), `gruvi.deb` (Debian, Ubuntu, Mint), `gruvi.rpm` (Fedora, openSUSE) ou `gruvi-desktop.tar.gz`. Todos usam a libmpv do sistema: `mpv` no Arch, `libmpv2` no Debian e no Ubuntu, `mpv-libs` no Fedora.
           NOTES
-          gh release create "$TAG" gruvi-desktop.tar.gz --target "$GITHUB_SHA" --title "gruvi desktop $TAG" --notes-file notes.md --latest=false
+          echo "made=1" >> "$GITHUB_ENV"
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "gruvi desktop $TAG" --notes-file notes.md --generate-notes --latest=false
+
+      - name: desfazer a release que falhou
+        if: failure() && env.made == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: gh release delete "$TAG" --cleanup-tag --yes || true
