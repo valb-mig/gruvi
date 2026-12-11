@@ -84,6 +84,7 @@ class Deck(
     val queue: StateFlow<List<Track>> = q.asStateFlow()
 
     init {
+        mpv.set("af", "@lvl:lavfi=[astats=metadata=1:reset=1]")
         mpv.observe(listOf("pause", "paused-for-cache"), listOf("time-pos", "duration"))
         mpv.start { e -> scope.launch { on(e) } }
     }
@@ -103,6 +104,14 @@ class Deck(
     fun live(): Boolean = playing()
 
     fun loading(): Boolean = phase == Phase.Buffering
+
+    fun rms(): Double? = level("RMS_level")
+
+    fun peak(): Double? = level("Peak_level")
+
+    private fun level(k: String): Double? = mpv.text("af-metadata/lvl/by-key/lavfi.astats.Overall.$k")?.toDoubleOrNull()?.takeIf {
+        it.isFinite()
+    }
 
     private fun on(e: Mpv.Event) {
         when (e) {

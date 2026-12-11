@@ -1,6 +1,7 @@
 package gruvi.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -45,9 +46,11 @@ import androidx.compose.ui.unit.sp
 import gruvi.app.Graph
 import gruvi.ui.album.AlbumPage
 import gruvi.ui.artist.ArtistPage
+import gruvi.ui.common.playing
 import gruvi.ui.diag.Diag
 import gruvi.ui.home.Home
 import gruvi.ui.kit.Btn
+import gruvi.ui.kit.Ease
 import gruvi.ui.kit.Glyph
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
@@ -74,6 +77,8 @@ import gruvi.ui.player.Pane
 import gruvi.ui.player.QueuePage
 import gruvi.ui.player.Stage
 import gruvi.ui.player.Volume
+import gruvi.ui.player.pulse
+import gruvi.ui.player.wave
 import gruvi.ui.res.R
 import gruvi.ui.res.find
 import gruvi.ui.res.find_key
@@ -300,12 +305,16 @@ private fun Head(nav: Nav) {
         nav.tab(k)
         shell.full = false
     }
+    val on = playing()
+    val beat = pulse(on)
+    val lit = animateFloatAsState(if (on) 1f else 0f, tween(700, easing = Ease), label = "wave")
+    val ink = Kit.c.text
     Row(
         Modifier.fillMaxWidth().height(60.dp).padding(horizontal = Space.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            Modifier.clip(RoundedCornerShape(Radius.m)).tap(press = 0.98f) {
+            Modifier.wave(beat, lit, ink).clip(RoundedCornerShape(Radius.m)).tap(press = 0.98f) {
                 open(Key.Home)
             }.padding(Space.xs),
             verticalAlignment = Alignment.CenterVertically,

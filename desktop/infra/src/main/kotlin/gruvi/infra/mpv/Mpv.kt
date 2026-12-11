@@ -112,6 +112,11 @@ class Mpv(
         return if (lib.mpv_get_property(ctx, name, DOUBLE, r) >= 0) r.value else null
     }
 
+    fun text(name: String): String? =
+        lib.mpv_get_property_string(ctx, name)?.let { p ->
+            p.getString(0).also { lib.mpv_free(p) }
+        }
+
     fun close() {
         alive = false
         lib.mpv_wakeup(ctx)
