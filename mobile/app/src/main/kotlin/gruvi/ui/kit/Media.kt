@@ -86,7 +86,7 @@ fun Poster(
     ratio: Float = 1f,
 ) {
     BoxWithConstraints(modifier.fillMaxWidth().aspectRatio(ratio)) {
-        val px = with(LocalDensity.current) { maxWidth.roundToPx() }
+        val px = with(LocalDensity.current) { maxOf(maxWidth, maxHeight).roundToPx() }
         Pic(art, px, Modifier.matchParentSize().clip(if (circle) CircleShape else RoundedCornerShape(round)))
     }
 }

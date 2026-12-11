@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 
 private val round = RoundedCornerShape(Radius.xl)
 internal val glass = Color.White.copy(alpha = 0.05f)
+internal val veil = Color.White.copy(alpha = 0.1f)
 private val frame = Color.White.copy(alpha = 0.14f)
 
 @Composable
