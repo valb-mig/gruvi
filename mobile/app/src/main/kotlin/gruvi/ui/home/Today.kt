@@ -48,7 +48,7 @@ import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
 import gruvi.ui.kit.grain
 import gruvi.ui.kit.light
-import gruvi.ui.mix.sub
+import gruvi.ui.mix.Seeds
 import gruvi.ui.mix.title
 
 @UnstableApi
@@ -115,7 +115,7 @@ private fun Big(
                 T(stringResource(label), style = Kit.t.sub.copy(fontWeight = FontWeight.SemiBold))
             }
             T(title(m), style = huge)
-            T(sub(m), style = Kit.t.sub, color = Kit.c.sub)
+            Seeds(m, 36.dp, Kit.t.sub)
             Spacer(Modifier.height(Space.m))
             Fab(Icons.Play, { g.deck.play(m.tracks, 0, From.Mix) }, size = 48.dp)
         }
@@ -134,7 +134,7 @@ private fun Small(
             Spacer(Modifier.width(Space.m))
             Column(Modifier.weight(1f)) {
                 T(title(m), style = Kit.t.head.copy(fontWeight = FontWeight.Bold))
-                T(sub(m), style = Kit.t.sub, color = Kit.c.sub)
+                Seeds(m, 24.dp, Kit.t.sub)
             }
         }
     }

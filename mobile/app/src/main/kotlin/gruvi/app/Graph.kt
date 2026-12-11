@@ -2,6 +2,7 @@ package gruvi.app
 
 import android.content.Context
 import androidx.media3.common.util.UnstableApi
+import gruvi.catalog.Photos
 import gruvi.event.Session
 import gruvi.event.Tracker
 import gruvi.infra.Infra
@@ -53,6 +54,7 @@ class Graph(ctx: Context) {
     val saves = Stash(ctx, infra.hold, line) { parts.vault }
     val deck = Deck(ctx)
     val mixes = infra.mixes
+    val photos = Photos(catalog, lib, mixes)
     val scout = Scout(catalog, Shows(infra.kv))
     private val tunes = Tunes(infra.history)
     val moods = Moods(tunes, infra.labels, clock)
@@ -62,7 +64,9 @@ class Graph(ctx: Context) {
     val book = Book(kv)
     val take = Take(catalog, lib, book)
     val chef =
-        Chef(tunes, infra.links, catalog, mixes, lib, infra.drops, infra.labels, infra.tags, clock, reel, book) { settings.novelty.value }
+        Chef(tunes, infra.links, catalog, photos, mixes, lib, infra.drops, infra.labels, infra.tags, clock, reel, book) {
+            settings.novelty.value
+        }
 
     init {
         bg.launch { soft { infra.warm() } }

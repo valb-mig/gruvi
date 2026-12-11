@@ -17,7 +17,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import gruvi.app.R
@@ -42,6 +44,7 @@ import gruvi.ui.common.facts
 import gruvi.ui.kit.Action
 import gruvi.ui.kit.Busy
 import gruvi.ui.kit.Cover
+import gruvi.ui.kit.Faces
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.LocalSheets
@@ -108,6 +111,24 @@ private fun moment(key: String?): String {
             },
         )
     return part.replaceFirstChar { it.uppercase() }
+}
+
+private val seeded =
+    setOf(Mix.Kind.Now, Mix.Kind.Style, Mix.Kind.Part, Mix.Kind.Day, Mix.Kind.Daily, Mix.Kind.Shows, Mix.Kind.Weekly, Mix.Kind.Fresh)
+
+@Composable
+fun Seeds(
+    m: Mix,
+    size: Dp,
+    style: TextStyle,
+    lines: Int = 1,
+) {
+    val arts = if (m.kind in seeded) m.seeds.mapNotNull { it.art }.take(3) else emptyList()
+    if (arts.isEmpty()) {
+        T(sub(m), style = style, color = Kit.c.sub, lines = lines)
+    } else {
+        Faces(arts, size, Kit.c.bg, Modifier.padding(top = Space.xs))
+    }
 }
 
 @Composable
