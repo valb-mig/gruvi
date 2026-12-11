@@ -212,6 +212,7 @@ fun Header(
     sub: String? = null,
     icon: ImageVector? = null,
     onMore: (() -> Unit)? = null,
+    aside: String? = null,
 ) {
     Row(
         Modifier
@@ -225,7 +226,10 @@ fun Header(
             Spacer(Modifier.width(10.dp))
         }
         Column(Modifier.weight(1f)) {
-            T(title, style = Kit.t.head)
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
+                T(title, Modifier.alignByBaseline(), style = Kit.t.head)
+                aside?.let { T(it, Modifier.alignByBaseline(), style = Kit.t.body, color = Kit.c.sub) }
+            }
             sub?.let { T(it, style = Kit.t.sub, color = Kit.c.sub) }
         }
         if (onMore != null) Glyph(Icons.Right, size = 18.dp, tint = Kit.c.faint)

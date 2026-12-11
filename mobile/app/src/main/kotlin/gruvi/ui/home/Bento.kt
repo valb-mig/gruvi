@@ -3,7 +3,9 @@ package gruvi.ui.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -24,6 +26,7 @@ import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
 import gruvi.ui.kit.Block
 import gruvi.ui.kit.Clear
+import gruvi.ui.kit.Discs
 import gruvi.ui.kit.Fab
 import gruvi.ui.kit.Halo
 import gruvi.ui.kit.Header
@@ -33,7 +36,7 @@ import gruvi.ui.kit.Slate
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
 import gruvi.ui.mix.Mark
-import gruvi.ui.mix.Seeds
+import gruvi.ui.mix.stats
 import gruvi.ui.mix.title
 
 private const val CELL = 148
@@ -80,15 +83,17 @@ private fun Big(m: Mix) {
     val nav = LocalNav.current
     Block(
         { nav.go(Key.Mix(m.id)) },
-        Modifier.fillMaxWidth().height(240.dp),
+        Modifier.fillMaxWidth().height(252.dp),
         back = { Halo(m.arts, Modifier.matchParentSize(), wide = true) },
     ) {
-        Column(Modifier.padding(Space.l)) {
+        Mark(m, Modifier.align(Alignment.TopEnd).padding(Space.l).width(128.dp))
+        Column(Modifier.align(Alignment.BottomStart).padding(Space.l)) {
             T(title(m), style = huge)
-            Seeds(m, 36.dp, Kit.t.sub, lines = 2)
+            T(stats(m), style = Kit.t.sub, color = Kit.c.sub)
+            Spacer(Modifier.height(Space.m))
+            Discs(m.arts, 84.dp, stack = true)
         }
-        Mark(m, Modifier.align(Alignment.BottomEnd).padding(end = Space.l, bottom = Space.m).width(140.dp))
-        Fab(Icons.Play, { g.deck.play(m.tracks, 0, From.Mix) }, Modifier.align(Alignment.BottomStart).padding(Space.l), size = 48.dp)
+        Fab(Icons.Play, { g.deck.play(m.tracks, 0, From.Mix) }, Modifier.align(Alignment.BottomEnd).padding(Space.l), size = 48.dp)
     }
 }
 
@@ -100,11 +105,17 @@ private fun Cell(
     val nav = LocalNav.current
     val aura = m.kind == Mix.Kind.Daily
     Block({ nav.go(Key.Mix(m.id)) }, modifier, back = { if (aura) Halo(m.arts, Modifier.matchParentSize()) else Slate() }) {
-        Column(Modifier.padding(Space.m)) {
-            T(title(m), style = name, lines = 2)
-            Seeds(m, 24.dp, Kit.t.sub, lines = if (aura) 2 else 1)
+        Column(Modifier.fillMaxSize().padding(Space.m), verticalArrangement = Arrangement.SpaceBetween) {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Mark(m, Modifier.width(32.dp))
+                    Spacer(Modifier.width(Space.s))
+                    T(title(m), style = name, lines = 2)
+                }
+                T(stats(m), style = Kit.t.sub, color = Kit.c.sub)
+            }
+            Discs(m.arts, 42.dp)
         }
-        Mark(m, Modifier.align(Alignment.BottomEnd).padding(Space.s).width(if (aura) 52.dp else 64.dp))
     }
 }
 
@@ -122,7 +133,7 @@ private fun Pill(m: Mix) {
             Mark(m, Modifier.width(52.dp))
             Column(Modifier.weight(1f)) {
                 T(title(m), style = name)
-                Seeds(m, 22.dp, Kit.t.sub)
+                T(stats(m), style = Kit.t.sub, color = Kit.c.sub)
             }
             Fab(Icons.Play, { g.deck.play(m.tracks, 0, From.Mix) }, size = 36.dp)
         }

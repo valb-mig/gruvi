@@ -43,6 +43,7 @@ import gruvi.track.Art
 import gruvi.track.Artist
 import gruvi.ui.LocalGraph
 import gruvi.ui.common.Res
+import gruvi.ui.common.br
 import gruvi.ui.common.count
 import gruvi.ui.common.load
 import gruvi.ui.kit.Cover
@@ -58,12 +59,9 @@ import gruvi.ui.mix.names
 import java.time.LocalDate
 import java.time.Month
 import java.time.format.TextStyle
-import java.util.Locale
 import kotlin.math.roundToInt
 
 private const val CARD = 360f
-
-private val br = Locale.forLanguageTag("pt-BR")
 
 fun month(m: Int, short: Boolean = false): String =
     Month.of(m).getDisplayName(if (short) TextStyle.SHORT else TextStyle.FULL, br).trimEnd('.').replaceFirstChar { it.uppercase() }

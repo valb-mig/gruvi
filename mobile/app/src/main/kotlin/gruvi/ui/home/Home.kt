@@ -132,7 +132,12 @@ fun Home() {
             }
             if (months.isNotEmpty()) {
                 item(key = "moods") {
-                    Header(stringResource(R.string.moods), stringResource(R.string.moods_sub), Icons.Hourglass) { nav.go(Key.Moods) }
+                    Header(
+                        stringResource(R.string.moods),
+                        stringResource(R.string.moods_sub),
+                        Icons.Hourglass,
+                        onMore = { nav.go(Key.Moods) },
+                    )
                     Months(months)
                 }
             }

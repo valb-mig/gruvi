@@ -133,8 +133,8 @@
     <string name="resume">Continuar %1$s</string>
     <string name="day">Seu dia</string>
     <string name="today">Hoje</string>
-    <string name="now_label">Agora</string>
-    <string name="next_label">Em seguida</string>
+    <string name="day_date">%1$s, %2$s de %3$s</string>
+    <string name="part_hours">%1$sh – %2$sh</string>
     <string name="day_sub">%1$s · manhã, tarde e noite</string>
     <string name="keep_list">Salvar</string>
     <string name="ends">acaba às %1$s</string>

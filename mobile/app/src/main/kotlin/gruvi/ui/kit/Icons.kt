@@ -138,6 +138,8 @@ object Icons {
 
     val History = icon("History", "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", "M3 3v5h5", "M12 7v5l4 2")
 
+    val Clock = icon("Clock", "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0", "M12 6v6l4 2")
+
     val Check = icon("Check", "M20 6 9 17l-5-5")
 
     val Close = icon("Close", "M18 6 6 18", "m6 6 12 12")
