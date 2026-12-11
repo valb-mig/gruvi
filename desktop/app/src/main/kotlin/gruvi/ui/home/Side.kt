@@ -17,8 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -34,7 +32,6 @@ import gruvi.ui.kit.Ghost
 import gruvi.ui.kit.Glyph
 import gruvi.ui.kit.Header
 import gruvi.ui.kit.Icons
-import gruvi.ui.kit.Kit
 import gruvi.ui.kit.Line
 import gruvi.ui.kit.LocalSheets
 import gruvi.ui.kit.Radius
@@ -60,10 +57,8 @@ fun Side(
     modifier: Modifier = Modifier,
 ) {
     val nav = LocalNav.current
-    val line = Kit.c.line
     Column(
         modifier
-            .drawBehind { drawRect(line, size = Size(1.dp.toPx(), size.height)) }
             .verticalScroll(rememberScrollState())
             .padding(start = Space.s, top = Space.l, bottom = Space.l),
     ) {
