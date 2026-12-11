@@ -151,5 +151,10 @@ class Deck(private val ctx: Context) : Player.Listener {
 
     fun drop(i: Int) = on { it.removeMediaItem(i) }
 
+    fun move(
+        from: Int,
+        to: Int,
+    ) = on { it.moveMediaItem(from, to) }
+
     fun reload() = on { it.sendCustomCommand(Tree.RELOAD, Bundle.EMPTY) }
 }
