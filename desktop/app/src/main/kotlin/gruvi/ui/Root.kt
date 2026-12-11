@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -314,7 +315,7 @@ private fun Head(nav: Nav) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            Modifier.wave(beat, lit, ink).clip(RoundedCornerShape(Radius.m)).tap(press = 0.98f) {
+            Modifier.wave(beat, lit, ink).clip(RoundedCornerShape(Radius.m)).tap(press = 0.98f, lit = false) {
                 open(Key.Home)
             }.padding(Space.xs),
             verticalAlignment = Alignment.CenterVertically,
@@ -349,7 +350,7 @@ private fun Find(
             .height(40.dp)
             .clip(RoundedCornerShape(50))
             .background(Kit.c.raised)
-            .tap(press = 0.98f, onClick = onClick)
+            .tap(press = 0.98f, shape = CircleShape, onClick = onClick)
             .padding(horizontal = Space.l),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.s),

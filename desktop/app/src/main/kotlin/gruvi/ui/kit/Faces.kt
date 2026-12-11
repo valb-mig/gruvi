@@ -21,7 +21,7 @@ fun Faces(
 ) {
     Box(modifier) {
         arts.forEachIndexed { i, a ->
-            val tap = onTap?.let { Modifier.tap(press = 0.94f) { it(i) } } ?: Modifier
+            val tap = onTap?.let { Modifier.tap(press = 0.94f, shape = CircleShape) { it(i) } } ?: Modifier
             Cover(a, size, Modifier.padding(start = size * 0.7f * i).border(2.dp, ring, CircleShape).then(tap), circle = true)
         }
     }

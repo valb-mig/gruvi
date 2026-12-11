@@ -257,7 +257,11 @@ private fun Shut(
             horizontalArrangement = Arrangement.spacedBy(Space.s),
         ) {
             Row(
-                Modifier.weight(1f).clip(RoundedCornerShape(Radius.s)).tap(press = 0.98f, onClick = onOpen).padding(Space.xs),
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(Radius.s))
+                    .tap(press = 0.98f, lit = false, onClick = onOpen)
+                    .padding(Space.xs),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Space.m),
             ) {
@@ -292,7 +296,11 @@ private fun Full(
             Modifier.fillMaxSize().padding(start = Space.m + RIM, end = Space.l, top = Space.l, bottom = Space.l + RIM),
             verticalArrangement = Arrangement.spacedBy(Space.l),
         ) {
-            Box(Modifier.fillMaxWidth().aspectRatio(1f).tap(press = 0.98f) { shell.full = !shell.full }) {
+            Box(
+                Modifier.fillMaxWidth().aspectRatio(1f).tap(press = 0.98f, shape = RoundedCornerShape(Radius.l)) {
+                    shell.full = !shell.full
+                },
+            ) {
                 Cover(t.art, OPEN - Space.m - Space.l, round = Radius.l)
             }
             Who(t, shown)

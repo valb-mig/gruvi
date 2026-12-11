@@ -215,7 +215,7 @@ private fun RowScope.Choice(
             .clip(round)
             .background(if (on) Kit.c.line else Kit.c.raised)
             .then(if (on) Modifier.border(1.5.dp, Kit.c.text, round) else Modifier)
-            .tap(press = 0.98f) { g.settings.tier(t) }
+            .tap(press = 0.98f, shape = round) { g.settings.tier(t) }
             .padding(Space.l),
         verticalArrangement = Arrangement.spacedBy(Space.xs),
     ) {

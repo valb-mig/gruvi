@@ -63,7 +63,6 @@ import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
 import gruvi.ui.kit.clock
 import gruvi.ui.kit.reveal
-import gruvi.ui.kit.shade
 import gruvi.ui.kit.shown
 import gruvi.ui.kit.tap
 import gruvi.ui.res.R
@@ -141,7 +140,7 @@ private fun Stage(
     val shell = LocalShell.current
     val pos by position(g.deck)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Space.l)) {
-        Poster(t.art, Modifier.tap(press = 0.99f) { shell.full = true }, round = Radius.xl)
+        Poster(t.art, Modifier.tap(press = 0.99f, shape = RoundedCornerShape(Radius.xl)) { shell.full = true }, round = Radius.xl)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Glyph(Icons.Wave, size = 14.dp, tint = Kit.c.sub)
@@ -255,8 +254,7 @@ private fun Next(
                     shape = card
                 }
             }.background(if (lifted) raised else Color.Transparent, card)
-            .hoverable(src)
-            .shade(shown),
+            .hoverable(src),
         art = t.art,
         lead = {
             Box(

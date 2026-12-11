@@ -34,7 +34,7 @@ fun Btn(
             .size(size)
             .clip(CircleShape)
             .background(bg)
-            .tap(enabled = enabled, press = 0.88f, onClick = onClick),
+            .tap(enabled = enabled, press = 0.88f, shape = CircleShape, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Glyph(icon, size = glyph, tint = if (enabled) tint else Kit.c.faint)
@@ -72,7 +72,7 @@ fun Action(
             .height(40.dp)
             .clip(RoundedCornerShape(50))
             .background(if (main) Kit.c.text else Kit.c.raised)
-            .tap(onClick = onClick)
+            .tap(shape = CircleShape, onClick = onClick)
             .padding(horizontal = Space.l),
         horizontalArrangement = Arrangement.spacedBy(Space.s),
         verticalAlignment = Alignment.CenterVertically,

@@ -46,7 +46,7 @@ fun <K> Pill(
                 Modifier
                     .clip(RoundedCornerShape(50))
                     .background(if (sel) Kit.c.line else Color.Transparent)
-                    .tap(press = 0.94f) { pick(k) }
+                    .tap(press = 0.94f, shape = CircleShape) { pick(k) }
                     .padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -87,7 +87,7 @@ fun Chip(
         modifier
             .clip(RoundedCornerShape(50))
             .background(Kit.c.raised)
-            .then(if (onClick != null) Modifier.tap(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.tap(shape = CircleShape, onClick = onClick) else Modifier)
             .padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),

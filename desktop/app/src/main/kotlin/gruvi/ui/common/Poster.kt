@@ -106,7 +106,10 @@ fun Poster(
                 }
             }
             T(title, style = huge, lines = 2)
-            sub?.let { T(it, onSub?.let { Modifier.tap(onClick = it) } ?: Modifier, style = Kit.t.body, color = Kit.c.sub, lines = 2) }
+            sub?.let {
+                val link = onSub?.let { go -> Modifier.tap(lit = false, onClick = go) } ?: Modifier
+                T(it, link, style = Kit.t.body, color = Kit.c.sub, lines = 2)
+            }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
                 if (faces.isNotEmpty()) Faces(faces.map { it.art }, 28.dp, Kit.c.bg) { faces[it].play() }
                 T(facts, style = Kit.t.sub, color = Kit.c.faint)

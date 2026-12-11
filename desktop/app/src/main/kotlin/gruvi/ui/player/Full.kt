@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -189,7 +190,7 @@ private fun Mode(
                 Modifier
                     .clip(RoundedCornerShape(50))
                     .background(if (k == words) Kit.c.glass else Color.Transparent)
-                    .tap(press = 0.95f) { pick(k) }
+                    .tap(press = 0.95f, shape = CircleShape) { pick(k) }
                     .padding(horizontal = 14.dp, vertical = 6.dp),
                 style = Kit.t.strong.copy(fontSize = 13.sp),
                 color = if (k == words) Kit.c.text else Kit.c.sub,
@@ -211,7 +212,7 @@ private fun Cues(c: Cast?) {
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(Radius.m))
-                    .then(cue.at?.let { ms -> Modifier.tap(press = 0.98f) { g.deck.seek(ms) } } ?: Modifier)
+                    .then(cue.at?.let { ms -> Modifier.tap(press = 0.98f, lit = false) { g.deck.seek(ms) } } ?: Modifier)
                     .padding(horizontal = Space.m, vertical = Space.s),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Space.l),
@@ -273,7 +274,7 @@ private fun Peek(
                 scaleX = 0.62f
                 scaleY = 0.62f
                 alpha = 0.5f
-            }.tap(press = 0.97f, onClick = onClick),
+            }.tap(press = 0.97f, shape = RoundedCornerShape(Radius.xl), onClick = onClick),
     ) { Poster(art, round = Radius.xl) }
 }
 

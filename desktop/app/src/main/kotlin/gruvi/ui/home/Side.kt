@@ -37,7 +37,6 @@ import gruvi.ui.kit.LocalSheets
 import gruvi.ui.kit.Radius
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.reveal
-import gruvi.ui.kit.shade
 import gruvi.ui.kit.shown
 import gruvi.ui.mix.Less
 import gruvi.ui.mix.because
@@ -87,7 +86,7 @@ private fun Pick(h: Hint) {
         a.name,
         because(h),
         { nav.go(Key.Artist(a.id!!.v, a.name)) },
-        Modifier.hoverable(src).shade(shown),
+        Modifier.hoverable(src),
         art = a.art,
         circle = true,
         trail = { Ghost(Icons.Close, less, Modifier.reveal(shown), glyph = 16.dp) },
@@ -109,7 +108,7 @@ private fun Played(
         t.title,
         t.by,
         { g.deck.play(list, i, From.Recent) },
-        Modifier.hoverable(src).shade(shown),
+        Modifier.hoverable(src),
         lead = {
             Box(Modifier.size(48.dp)) {
                 Cover(t.art, 48.dp)

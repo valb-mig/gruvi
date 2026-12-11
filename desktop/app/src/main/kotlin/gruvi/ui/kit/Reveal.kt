@@ -8,8 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 
@@ -23,9 +21,4 @@ fun Modifier.reveal(k: State<Float>): Modifier =
     graphicsLayer {
         alpha = k.value
         translationY = (1f - k.value) * 4.dp.toPx()
-    }
-
-fun Modifier.shade(k: State<Float>): Modifier =
-    drawBehind {
-        drawRoundRect(glass.copy(alpha = glass.alpha * k.value), cornerRadius = CornerRadius(Radius.m.toPx()))
     }

@@ -154,7 +154,7 @@ private fun RowScope.Big(
             .background(Kit.c.bg)
             .light(p, 0.8f, 0.62f, 0.55f)
             .grain(32.dp, over = false)
-            .tap(press = 0.99f) { nav.go(Key.Mix(m.id)) }
+            .tap(press = 0.99f, shape = big) { nav.go(Key.Mix(m.id)) }
             .padding(Space.xl),
     ) {
         Sky(p, Modifier.align(Alignment.TopEnd).width(180.dp))
@@ -185,7 +185,7 @@ private fun ColumnScope.Side(
             .light(p, 0f, 1.1f, 0.7f)
             .grain(24.dp, over = false)
             .hoverable(src)
-            .tap(press = 0.99f) { nav.go(Key.Mix(m.id)) }
+            .tap(press = 0.99f, shape = small) { nav.go(Key.Mix(m.id)) }
             .padding(Space.l),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
@@ -213,7 +213,7 @@ private fun Whole(m: Mix) {
         Modifier
             .fillMaxWidth()
             .clip(small)
-            .tap(press = 0.99f) { nav.go(Key.Mix(m.id)) }
+            .tap(press = 0.99f, lit = false) { nav.go(Key.Mix(m.id)) }
             .padding(horizontal = Space.l, vertical = Space.xs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.m),
