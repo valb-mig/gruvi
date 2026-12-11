@@ -32,7 +32,7 @@ import gruvi.ui.kit.Slate
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
 import gruvi.ui.mix.Mark
-import gruvi.ui.mix.sub
+import gruvi.ui.mix.Seeds
 import gruvi.ui.mix.title
 import gruvi.ui.res.R
 import gruvi.ui.res.made
@@ -86,7 +86,7 @@ private fun Big(
     Block({ nav.go(Key.Mix(m.id)) }, modifier, back = { Halo(m.arts, false, Modifier.matchParentSize()) }) {
         Column(Modifier.fillMaxWidth(0.7f).padding(Space.xl), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             T(title(m), style = huge)
-            T(sub(m), style = Kit.t.body, color = Kit.c.sub, lines = 2)
+            Seeds(m, 44.dp, Kit.t.body, lines = 2)
         }
         Mark(m, Modifier.align(Alignment.BottomEnd).padding(end = Space.xl, bottom = Space.l).width(168.dp))
         Fab(Icons.PlayFill, { g.deck.play(m.tracks, 0, From.Mix) }, Modifier.align(Alignment.BottomStart).padding(Space.xl), size = 48.dp)
@@ -103,7 +103,7 @@ private fun Cell(
     Block({ nav.go(Key.Mix(m.id)) }, modifier, back = { if (aura) Halo(m.arts, false, Modifier.matchParentSize()) else Slate() }) {
         Column(Modifier.padding(Space.l), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             T(title(m), style = name, lines = 2)
-            T(sub(m), style = small, color = Kit.c.sub, lines = 2)
+            Seeds(m, 32.dp, small, lines = 2)
         }
         Mark(m, Modifier.align(Alignment.BottomEnd).padding(Space.m).width(if (aura) 72.dp else 96.dp))
     }
@@ -125,7 +125,7 @@ private fun Pill(
             Mark(m, Modifier.width(52.dp))
             Column(Modifier.weight(1f)) {
                 T(title(m), style = name)
-                T(sub(m), style = small, color = Kit.c.sub)
+                Seeds(m, 24.dp, small)
             }
             Fab(Icons.PlayFill, { g.deck.play(m.tracks, 0, From.Mix) }, size = 36.dp)
         }

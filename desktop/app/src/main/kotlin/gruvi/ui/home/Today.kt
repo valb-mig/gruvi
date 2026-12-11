@@ -46,7 +46,7 @@ import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
 import gruvi.ui.kit.grain
 import gruvi.ui.kit.tap
-import gruvi.ui.mix.sub
+import gruvi.ui.mix.Seeds
 import gruvi.ui.mix.title
 import gruvi.ui.res.R
 import gruvi.ui.res.day
@@ -134,7 +134,7 @@ private fun RowScope.Big(
                 )
             }
             T(title(m), style = huge)
-            T(sub(m), style = Kit.t.sub, color = Kit.c.sub)
+            Seeds(m, 40.dp, Kit.t.sub)
             Fab(Icons.PlayFill, { g.deck.play(m.tracks, 0, From.Mix) }, Modifier.padding(top = Space.m), size = 48.dp)
         }
     }
@@ -159,7 +159,7 @@ private fun ColumnScope.Side(m: Mix) {
         Sky(m.part, Modifier.width(52.dp))
         Column(Modifier.weight(1f)) {
             T(title(m), style = Kit.t.strong.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold))
-            T(sub(m), style = Kit.t.sub, color = Kit.c.sub)
+            Seeds(m, 28.dp, Kit.t.sub)
         }
     }
 }
