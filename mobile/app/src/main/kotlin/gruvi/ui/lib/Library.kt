@@ -1,8 +1,6 @@
 package gruvi.ui.lib
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -20,27 +17,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import gruvi.app.R
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
-import gruvi.ui.common.Hero
+import gruvi.ui.common.Face
+import gruvi.ui.common.Poster
 import gruvi.ui.common.Top
 import gruvi.ui.common.count
+import gruvi.ui.kit.Action
 import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Field
-import gruvi.ui.kit.Glyph
 import gruvi.ui.kit.Header
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.Line
 import gruvi.ui.kit.LocalSheets
 import gruvi.ui.kit.Pad
-import gruvi.ui.kit.Radius
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
 import gruvi.ui.kit.span
@@ -55,39 +50,38 @@ fun Library() {
     val lists by remember { g.lib.lists() }.collectAsState(emptyList())
     val albums by remember { g.lib.albums() }.collectAsState(emptyList())
     val artists by remember { g.lib.artists() }.collectAsState(emptyList())
+    val facts =
+        listOfNotNull(
+            lists.size.takeIf { it > 0 }?.let { count(R.plurals.lists, it) },
+            albums.size.takeIf { it > 0 }?.let { count(R.plurals.albums, it) },
+            artists.size.takeIf { it > 0 }?.let { count(R.plurals.artists, it) },
+        ).joinToString(" · ")
     LazyColumn(Modifier.fillMaxSize(), contentPadding = Pad) {
-        item { Top(back = false) }
-        item { Hero(stringResource(R.string.library), null) }
-        item { Header(stringResource(R.string.lists), count(R.plurals.lists, lists.size), Icons.Library) }
         item {
-            Line(stringResource(R.string.new_list), null, { sheets.open { Make() } }, lead = {
-                Box(
-                    Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(Radius.s))
-                        .background(Kit.c.raised),
-                    contentAlignment = Alignment.Center,
-                ) { Glyph(Icons.Plus) }
-            })
+            Poster(
+                stringResource(R.string.library),
+                albums.firstNotNullOfOrNull { it.art } ?: artists.firstNotNullOfOrNull { it.art } ?: lists.firstNotNullOfOrNull { it.art },
+                facts,
+                { Top(back = false) },
+                faces = artists.take(4).map { a -> Face(a.art) { nav.go(Key.Artist(a.id!!.v, a.name)) } },
+                actions = {
+                    Row(Modifier.padding(top = Space.s)) {
+                        Action(stringResource(R.string.new_list), { sheets.open { Make() } }, icon = Icons.Plus)
+                    }
+                },
+            )
         }
+        if (lists.isNotEmpty()) item { Header(stringResource(R.string.lists), aside = "${lists.size}") }
         items(lists, key = { "l${it.id.v}" }) { p ->
             Line(p.name, "${count(R.plurals.songs, p.size)} · ${span(p.ms)}", {
                 nav.go(Key.Playlist(p.id.v, p.name))
             }, art = p.art)
         }
-        if (albums.isNotEmpty()) {
-            item {
-                Header(stringResource(R.string.albums), count(R.plurals.albums, albums.size), Icons.Disc)
-            }
-        }
+        if (albums.isNotEmpty()) item { Header(stringResource(R.string.albums), aside = "${albums.size}") }
         items(albums, key = { "a${it.id!!.v}" }) { a ->
             Line(a.title, a.artists.joinToString { it.name }, { nav.go(Key.Album(a.id!!.v, a.title)) }, art = a.art)
         }
-        if (artists.isNotEmpty()) {
-            item {
-                Header(stringResource(R.string.artists), count(R.plurals.artists, artists.size), Icons.User)
-            }
-        }
+        if (artists.isNotEmpty()) item { Header(stringResource(R.string.artists), aside = "${artists.size}") }
         items(artists, key = { "r${it.id!!.v}" }) { a ->
             Line(a.name, null, { nav.go(Key.Artist(a.id!!.v, a.name)) }, art = a.art, circle = true)
         }
