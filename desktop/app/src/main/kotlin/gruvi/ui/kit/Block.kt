@@ -40,7 +40,7 @@ fun Block(
     back: @Composable BoxScope.() -> Unit = {},
     content: @Composable BoxScope.() -> Unit,
 ) {
-    Box(modifier.clip(shape).tap(press = 0.99f, shape = shape, onClick = onClick)) {
+    Box(modifier.rise().clip(shape).tap(press = 0.99f, shape = shape, onClick = onClick)) {
         back()
         content()
     }

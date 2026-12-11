@@ -1,7 +1,13 @@
 package gruvi.ui.player
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -72,6 +78,7 @@ import gruvi.ui.common.tone
 import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Cover
 import gruvi.ui.kit.Dot
+import gruvi.ui.kit.Ease
 import gruvi.ui.kit.Fab
 import gruvi.ui.kit.Glyph
 import gruvi.ui.kit.Haze
@@ -81,6 +88,7 @@ import gruvi.ui.kit.Line
 import gruvi.ui.kit.Radius
 import gruvi.ui.kit.Seek
 import gruvi.ui.kit.Space
+import gruvi.ui.kit.Swap
 import gruvi.ui.kit.T
 import gruvi.ui.kit.clock
 import gruvi.ui.kit.reveal
@@ -228,6 +236,10 @@ fun Dock(modifier: Modifier = Modifier) {
     }
 }
 
+private val next =
+    (fadeIn(tween(260, 120)) + slideInHorizontally(tween(260, 120, Ease)) { it / 16 })
+        .togetherWith(fadeOut(tween(160)) + slideOutHorizontally(tween(160)) { -it / 16 })
+
 @Composable
 private fun Shut(
     t: Track,
@@ -256,22 +268,26 @@ private fun Shut(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Space.s),
         ) {
-            Row(
+            AnimatedContent(
+                t,
                 Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(Radius.s))
                     .tap(press = 0.98f, lit = false, onClick = onOpen)
                     .padding(Space.xs),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Space.m),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Cover(t.art, 40.dp, Modifier.alpha(if (now.playing) 1f else 0.4f))
-                    if (!now.playing) Glyph(Icons.PauseFill, size = 18.dp)
-                }
-                Column(Modifier.weight(1f)) {
-                    T(t.title, style = Kit.t.strong.copy(fontWeight = FontWeight.Bold))
-                    T(t.by, style = Kit.t.sub, color = Kit.c.sub)
+                transitionSpec = { next },
+                contentKey = { it.id },
+                label = "track",
+            ) { s ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Cover(s.art, 40.dp, Modifier.alpha(if (now.playing) 1f else 0.4f))
+                        if (!now.playing) Glyph(Icons.PauseFill, size = 18.dp)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        T(s.title, style = Kit.t.strong.copy(fontWeight = FontWeight.Bold))
+                        T(s.by, style = Kit.t.sub, color = Kit.c.sub)
+                    }
                 }
             }
             Knobs(now)
@@ -385,7 +401,7 @@ private fun Who(
                 g.lib.like(t, !liked)
                 g.tracker.like(t, !liked)
             }
-        }, size = 36.dp, glyph = 18.dp, tint = Kit.c.text)
+        }, size = 36.dp, glyph = 18.dp, tint = Kit.c.text, swap = Swap.Pop)
     }
 }
 
@@ -428,7 +444,7 @@ private fun Keys(
     val g = LocalGraph.current
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap)) {
         Btn(Icons.PrevFill, g.deck::prev, size = step, glyph = glyph)
-        Fab(if (now.playing) Icons.PauseFill else Icons.PlayFill, g.deck::toggle, size = play)
+        Fab(if (now.playing) Icons.PauseFill else Icons.PlayFill, g.deck::toggle, size = play, swap = Swap.Turn)
         Btn(Icons.NextFill, g.deck::next, size = step, glyph = glyph)
     }
 }

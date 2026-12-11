@@ -80,6 +80,7 @@ import gruvi.ui.kit.Poster
 import gruvi.ui.kit.Radius
 import gruvi.ui.kit.Seek
 import gruvi.ui.kit.Space
+import gruvi.ui.kit.Swap
 import gruvi.ui.kit.T
 import gruvi.ui.kit.clock
 import gruvi.ui.kit.reveal
@@ -308,7 +309,7 @@ private fun ColumnScope.Dock(
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.l)) {
                 Btn(Icons.PrevFill, g.deck::prev, size = 44.dp, glyph = 24.dp)
-                Fab(if (now.playing) Icons.PauseFill else Icons.PlayFill, g.deck::toggle, size = 60.dp)
+                Fab(if (now.playing) Icons.PauseFill else Icons.PlayFill, g.deck::toggle, size = 60.dp, swap = Swap.Turn)
                 Btn(Icons.NextFill, g.deck::next, size = 44.dp, glyph = 24.dp)
             }
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End) {
@@ -373,7 +374,7 @@ internal fun Title(
                 g.lib.like(t, !liked)
                 g.tracker.like(t, !liked)
             }
-        })
+        }, swap = Swap.Pop)
     }
 }
 

@@ -40,6 +40,7 @@ import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.Pad
 import gruvi.ui.kit.Space
+import gruvi.ui.kit.Swap
 import gruvi.ui.mix.names
 import gruvi.ui.res.R
 import gruvi.ui.res.album
@@ -108,7 +109,7 @@ private fun Head(p: Album.Page) {
                 { g.deck.play(p.tracks, 0, From.Album, shuffle = true) },
                 Modifier.padding(top = Space.s),
             ) {
-                Btn(if (saved) Icons.Liked else Icons.Heart, { g.bg.launch { g.lib.save(a, !saved) } }, bg = Kit.c.raised)
+                Btn(if (saved) Icons.Liked else Icons.Heart, { g.bg.launch { g.lib.save(a, !saved) } }, bg = Kit.c.raised, swap = Swap.Pop)
                 Save(p.tracks)
             }
         },

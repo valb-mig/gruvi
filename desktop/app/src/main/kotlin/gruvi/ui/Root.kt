@@ -30,6 +30,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +53,7 @@ import gruvi.ui.diag.Diag
 import gruvi.ui.home.Home
 import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Ease
+import gruvi.ui.kit.Entry
 import gruvi.ui.kit.Glyph
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
@@ -239,7 +241,8 @@ fun Root(shell: Shell) {
                             .clip(RoundedCornerShape(Radius.l))
                             .background(Kit.c.surface),
                     ) {
-                        Page(shell.nav.top)
+                        val top = shell.nav.top
+                        key(top) { Entry { Page(top) } }
                     }
                     shell.side?.let {
                         Box(

@@ -22,6 +22,7 @@ import gruvi.ui.kit.Cover
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.Space
+import gruvi.ui.kit.Swap
 import gruvi.ui.kit.T
 import gruvi.ui.res.R
 import gruvi.ui.res.nothing
@@ -55,7 +56,7 @@ fun Float(
                 t?.let { T(it.by, style = Kit.t.sub, color = Kit.c.sub) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Btn(Icons.PrevFill, g.deck::prev, size = 32.dp, glyph = 16.dp)
-                    Btn(if (now.playing) Icons.PauseFill else Icons.PlayFill, g.deck::toggle, size = 36.dp, glyph = 20.dp)
+                    Btn(if (now.playing) Icons.PauseFill else Icons.PlayFill, g.deck::toggle, size = 36.dp, glyph = 20.dp, swap = Swap.Turn)
                     Btn(Icons.NextFill, g.deck::next, size = 32.dp, glyph = 16.dp)
                 }
             }

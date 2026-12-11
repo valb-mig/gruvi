@@ -137,7 +137,7 @@ fun Tile(
     cover: @Composable () -> Unit,
 ) {
     Column(
-        modifier.width(size).tap(shape = card, bleed = Space.s, long = long, onClick = onClick),
+        modifier.rise().width(size).tap(shape = card, bleed = Space.s, long = long, onClick = onClick),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         horizontalAlignment = if (circle) Alignment.CenterHorizontally else Alignment.Start,
     ) {
@@ -163,7 +163,7 @@ fun Lit(
 ) {
     val width = if (wide) size * 2 + Space.m else size
     Column(
-        modifier.width(width).tap(shape = card, bleed = Space.s, onClick = onClick),
+        modifier.rise().width(width).tap(shape = card, bleed = Space.s, onClick = onClick),
         verticalArrangement = Arrangement.spacedBy(Space.s),
     ) {
         Box(Modifier.size(width, size)) {
@@ -227,6 +227,7 @@ fun Header(
 ) {
     Row(
         Modifier
+            .rise()
             .fillMaxWidth()
             .then(if (onMore != null) Modifier.tap(press = 0.99f, lit = false, onClick = onMore) else Modifier)
             .padding(horizontal = Space.l, vertical = Space.m),
@@ -280,6 +281,7 @@ fun Line(
 ) {
     Row(
         modifier
+            .rise()
             .fillMaxWidth()
             .then(if (active) Modifier.background(glass, RoundedCornerShape(Radius.m)) else Modifier)
             .tap(press = 0.985f, long = long, onClick = onClick)
