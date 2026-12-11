@@ -33,6 +33,7 @@ import gruvi.track.Track
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
+import gruvi.ui.kit.Act
 import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Field
 import gruvi.ui.kit.Ghost
@@ -44,6 +45,7 @@ import gruvi.ui.kit.LocalSheets
 import gruvi.ui.kit.Option
 import gruvi.ui.kit.Rule
 import gruvi.ui.kit.Space
+import gruvi.ui.kit.Swipe
 import gruvi.ui.kit.T
 import gruvi.ui.kit.clock
 import kotlinx.coroutines.delay
@@ -112,24 +114,35 @@ fun TrackLine(
     extra: (@Composable () -> Unit)? = null,
     by: String? = t.by,
 ) {
+    val g = LocalGraph.current
     val sheets = LocalSheets.current
     val menu = { sheets.open { TrackMenu(t, from, extra) } }
     val num: (@Composable () -> Unit)? = n?.let { { Num(it, active) } }
     val side = n != null
-    Line(
-        title = t.title,
-        sub = listOfNotNull(by?.ifBlank { null }, note ?: t.ms?.takeUnless { side }?.let(::clock)).joinToString(" · ").ifEmpty { null },
-        onClick = onPlay,
-        art = t.art.takeIf { cover },
-        active = active,
-        lead = num,
-        trail = {
-            if (side) t.ms?.let { T(clock(it), style = Kit.t.sub, color = Kit.c.sub) }
-            if (saved) Glyph(Icons.Saved, size = 16.dp, tint = Kit.c.ok)
-            Ghost(Icons.More, menu)
-        },
-        long = menu,
-    )
+    val liked by remember(t.id) { g.lib.liked(t.id) }.collectAsState(false)
+    val like =
+        Act(if (liked) Icons.Liked else Icons.Heart) {
+            g.bg.launch {
+                g.lib.like(t, !liked)
+                g.tracker.like(t, !liked)
+            }
+        }
+    Swipe(left = like, right = Act(Icons.Queue) { g.deck.last(t, from) }) {
+        Line(
+            title = t.title,
+            sub = listOfNotNull(by?.ifBlank { null }, note ?: t.ms?.takeUnless { side }?.let(::clock)).joinToString(" · ").ifEmpty { null },
+            onClick = onPlay,
+            art = t.art.takeIf { cover },
+            active = active,
+            lead = num,
+            trail = {
+                if (side) t.ms?.let { T(clock(it), style = Kit.t.sub, color = Kit.c.sub) }
+                if (saved) Glyph(Icons.Saved, size = 16.dp, tint = Kit.c.ok)
+                Ghost(Icons.More, menu)
+            },
+            long = menu,
+        )
+    }
 }
 
 @Composable
