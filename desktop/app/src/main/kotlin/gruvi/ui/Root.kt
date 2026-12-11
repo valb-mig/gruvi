@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -38,6 +39,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -72,6 +75,7 @@ import gruvi.ui.player.Dock
 import gruvi.ui.player.Pane
 import gruvi.ui.player.QueuePage
 import gruvi.ui.player.Stage
+import gruvi.ui.player.Volume
 import gruvi.ui.res.R
 import gruvi.ui.res.find
 import gruvi.ui.res.find_key
@@ -247,7 +251,7 @@ fun Root(shell: Shell) {
                     }
                 }
             }
-            Dock(Modifier.align(Alignment.BottomStart).padding(start = Space.s, top = 60.dp, bottom = Space.s))
+            Dock(Modifier.align(Alignment.BottomStart).padding(top = 60.dp))
             AnimatedVisibility(shell.full, enter = fadeIn(tween(180)), exit = fadeOut(tween(150))) {
                 Stage { shell.full = false }
             }
@@ -298,6 +302,8 @@ private fun Head(nav: Nav) {
         nav.tab(k)
         shell.full = false
     }
+    val density = LocalDensity.current
+    var side by remember { mutableStateOf(0.dp) }
     BoxWithConstraints(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = Space.m)) {
         Row(
             Modifier.align(Alignment.CenterStart).clip(RoundedCornerShape(Radius.m)).tap(press = 0.98f) {
@@ -309,12 +315,15 @@ private fun Head(nav: Nav) {
             Image(logo, null, Modifier.size(30.dp).clip(RoundedCornerShape(7.dp)))
             T("gruvi", style = Kit.t.title.copy(fontWeight = FontWeight.Bold))
         }
-        Find(Modifier.align(Alignment.Center).width(minOf(440.dp, maxWidth * 0.34f))) { shell.search() }
+        val room = (maxWidth - (side + Space.l) * 2).coerceAtLeast(0.dp)
+        Find(Modifier.align(Alignment.Center).width(minOf(440.dp, maxWidth * 0.34f, room))) { shell.search() }
         Row(
-            Modifier.align(Alignment.CenterEnd),
+            Modifier.align(Alignment.CenterEnd).onSizeChanged { side = with(density) { it.width.toDp() } },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
+            Volume()
+            Spacer(Modifier.width(Space.s))
             tabs.forEach { (k, icon, label) -> Tab(icon, stringResource(label), nav.tab == k) { open(k) } }
             Spacer(Modifier.width(Space.s))
             Tab(Icons.Settings, stringResource(R.string.settings), nav.tab == Key.Settings) { open(Key.Settings) }

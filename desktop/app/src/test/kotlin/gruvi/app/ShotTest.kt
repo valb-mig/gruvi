@@ -2,6 +2,8 @@ package gruvi.app
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
@@ -63,6 +65,7 @@ class ShotTest {
                 ImageComposeScene(1280, 820, Density(1f)) {
                     CompositionLocalProvider(LocalGraph provides g) { Theme { Root(shell) } }
                 }
+            if (p == "dock") scene.sendPointerEvent(PointerEventType.Move, Offset(60f, 790f))
             var t = 0L
             repeat(40) {
                 scene.render(t)
