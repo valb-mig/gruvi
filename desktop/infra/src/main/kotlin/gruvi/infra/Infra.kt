@@ -19,7 +19,7 @@ import gruvi.infra.media.Bin
 import gruvi.infra.media.Net
 import gruvi.infra.mpv.Mpv
 import gruvi.infra.os.Dirs
-import gruvi.infra.os.Usage
+import gruvi.jvm.disk.Usage
 import gruvi.jvm.kv.Settings
 import gruvi.jvm.lyric.Lrclib
 import gruvi.jvm.net.Http

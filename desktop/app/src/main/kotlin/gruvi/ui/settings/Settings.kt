@@ -44,7 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import gruvi.app.Build
 import gruvi.infra.os.Dirs
-import gruvi.infra.os.Usage
+import gruvi.jvm.disk.Usage
 import gruvi.source.Tier
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
