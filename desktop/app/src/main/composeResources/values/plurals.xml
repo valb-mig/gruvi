@@ -55,4 +55,9 @@
         <item quantity="many">%1$d novas</item>
         <item quantity="other">%1$d novas</item>
     </plurals>
+    <plurals name="offline">
+        <item quantity="one">%1$d música, toca sem internet</item>
+        <item quantity="many">%1$d músicas, tocam sem internet</item>
+        <item quantity="other">%1$d músicas, tocam sem internet</item>
+    </plurals>
 </resources>

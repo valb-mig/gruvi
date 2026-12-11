@@ -31,6 +31,7 @@
     <string name="go_album">Ir para o álbum</string>
 
     <string name="new_list">Nova playlist</string>
+    <string name="new_list_sub">Dê um nome e vá juntando</string>
     <string name="list_name">Nome da playlist</string>
     <string name="rename">Renomear</string>
     <string name="delete_list">Apagar playlist</string>
