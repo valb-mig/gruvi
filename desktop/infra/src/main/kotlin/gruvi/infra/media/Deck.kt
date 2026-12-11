@@ -114,7 +114,7 @@ class Deck(
                     }
                     "paused-for-cache" -> {
                         cache = e.on
-                        if (phase != Phase.Idle && phase != Phase.Ended) set(if (e.on) Phase.Buffering else Phase.Ready)
+                        if (!stopped()) set(if (e.on) Phase.Buffering else Phase.Ready)
                     }
                 }
             is Mpv.Event.Num ->
@@ -141,6 +141,8 @@ class Deck(
     }
 
     private fun playing() = !paused && phase == Phase.Ready
+
+    private fun stopped() = phase == Phase.Idle || phase == Phase.Ended
 
     private fun set(p: Phase) {
         if (phase == p) return
@@ -277,7 +279,7 @@ class Deck(
 
     fun toggle() =
         run {
-            if (phase == Phase.Idle || phase == Phase.Ended) {
+            if (stopped()) {
                 if (at in items.indices) load(at, Why.Pick, if (phase == Phase.Idle) ms.get() else 0)
                 return@run
             }
@@ -288,7 +290,7 @@ class Deck(
 
     fun resume() =
         run {
-            if (paused) toggle()
+            if (paused || stopped()) toggle()
         }
 
     fun next() = run { next(false)?.let { load(it, Why.Pick) } }
