@@ -213,7 +213,7 @@
     <string name="taste_empty">Ainda aprendendo</string>
     <string name="taste_empty_sub">Ouça algumas músicas e o gruvi começa a montar seu perfil.</string>
     <string name="home">Início</string>
-    <string name="find">Buscar</string>
+    <string name="find">Buscar · Ctrl F</string>
     <string name="lyrics">Letra</string>
     <string name="mini">Mini player</string>
     <string name="show">Mostrar o gruvi</string>
@@ -224,7 +224,6 @@
     <string name="kept">Salvo em %1$s e copiado</string>
     <string name="nothing">Nada tocando</string>
     <string name="settings">Configurações</string>
-    <string name="find_key">Ctrl F</string>
     <string name="audio">Áudio</string>
     <string name="audio_sub">Qualidade do que toca e do que você baixa</string>
     <string name="now_tier">agora: %1$s</string>

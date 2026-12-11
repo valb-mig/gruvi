@@ -22,8 +22,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -44,7 +42,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import gruvi.app.Graph
 import gruvi.ui.album.AlbumPage
 import gruvi.ui.artist.ArtistPage
@@ -54,7 +51,6 @@ import gruvi.ui.home.Home
 import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Ease
 import gruvi.ui.kit.Entry
-import gruvi.ui.kit.Glyph
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.LocalSheets
@@ -84,7 +80,6 @@ import gruvi.ui.player.pulse
 import gruvi.ui.player.wave
 import gruvi.ui.res.R
 import gruvi.ui.res.find
-import gruvi.ui.res.find_key
 import gruvi.ui.res.home
 import gruvi.ui.res.library
 import gruvi.ui.res.likes
@@ -327,9 +322,9 @@ private fun Head(nav: Nav) {
             Image(logo, null, Modifier.size(30.dp).clip(RoundedCornerShape(7.dp)))
             T("gruvi", style = Kit.t.title.copy(fontWeight = FontWeight.Bold))
         }
-        Box(Modifier.weight(1f).padding(horizontal = Space.l)) {
-            Find(Modifier.widthIn(max = 320.dp).fillMaxWidth()) { shell.search() }
-        }
+        Spacer(Modifier.width(Space.s))
+        Tab(Icons.Search, stringResource(R.string.find), shell.finder) { shell.search() }
+        Spacer(Modifier.weight(1f))
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -340,27 +335,6 @@ private fun Head(nav: Nav) {
             Spacer(Modifier.width(Space.s))
             Tab(Icons.Settings, stringResource(R.string.settings), nav.tab == Key.Settings) { open(Key.Settings) }
         }
-    }
-}
-
-@Composable
-private fun Find(
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier
-            .height(40.dp)
-            .clip(RoundedCornerShape(50))
-            .background(Kit.c.raised)
-            .tap(press = 0.98f, shape = CircleShape, onClick = onClick)
-            .padding(horizontal = Space.l),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Space.s),
-    ) {
-        Glyph(Icons.Search, size = 18.dp, tint = Kit.c.sub)
-        T(stringResource(R.string.find), Modifier.weight(1f), style = Kit.t.body.copy(fontSize = 14.sp), color = Kit.c.sub)
-        T(stringResource(R.string.find_key), style = Kit.t.tiny, color = Kit.c.faint)
     }
 }
 
