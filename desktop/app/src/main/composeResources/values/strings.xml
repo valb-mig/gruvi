@@ -134,9 +134,9 @@
     <string name="now_title">Continuar</string>
     <string name="resume">Continuar %1$s</string>
     <string name="day">Hoje</string>
+    <string name="day_date">%1$s, %2$s de %3$s</string>
+    <string name="part_hours">%1$sh – %2$sh</string>
     <string name="day_title">Seu dia</string>
-    <string name="day_now">Agora</string>
-    <string name="day_next">Em seguida</string>
     <string name="up_next">A seguir</string>
     <string name="day_parts">manhã, tarde e noite</string>
     <string name="keep_list">Salvar</string>

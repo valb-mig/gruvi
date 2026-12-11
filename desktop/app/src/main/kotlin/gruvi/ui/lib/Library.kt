@@ -1,10 +1,7 @@
 package gruvi.ui.lib
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -25,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,7 +46,6 @@ import gruvi.ui.kit.Card
 import gruvi.ui.kit.Clear
 import gruvi.ui.kit.Cover
 import gruvi.ui.kit.Dash
-import gruvi.ui.kit.Ease
 import gruvi.ui.kit.Fab
 import gruvi.ui.kit.Faces
 import gruvi.ui.kit.Field
@@ -66,6 +61,8 @@ import gruvi.ui.kit.Slate
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
 import gruvi.ui.kit.glass
+import gruvi.ui.kit.reveal
+import gruvi.ui.kit.shown
 import gruvi.ui.kit.span
 import gruvi.ui.res.R
 import gruvi.ui.res.albums
@@ -180,8 +177,7 @@ private fun Offline(
     val g = LocalGraph.current
     val nav = LocalNav.current
     val src = remember { MutableInteractionSource() }
-    val hover by src.collectIsHoveredAsState()
-    val shown = animateFloatAsState(if (hover) 1f else 0f, tween(200, easing = Ease), label = "offline")
+    val shown = src.shown()
     val sub = if (list.isEmpty()) stringResource(R.string.saved_empty) else count(R.plurals.offline, list.size)
     Block({ nav.go(Key.Saved) }, modifier.hoverable(src), back = { Slate() }) {
         Column(Modifier.padding(Space.l), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -195,10 +191,7 @@ private fun Offline(
                 Modifier
                     .align(Alignment.BottomEnd)
                     .padding(Space.l)
-                    .graphicsLayer {
-                        alpha = shown.value
-                        translationY = (1f - shown.value) * 4.dp.toPx()
-                    },
+                    .reveal(shown),
                 size = 36.dp,
             )
         }

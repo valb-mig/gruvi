@@ -50,6 +50,7 @@ import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
 import gruvi.ui.LocalShell
+import gruvi.ui.common.br
 import gruvi.ui.kit.Action
 import gruvi.ui.kit.Field
 import gruvi.ui.kit.Ghost
@@ -107,7 +108,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import java.util.Locale
 import gruvi.ui.kit.Option as SheetOption
 
 private enum class Part(
@@ -122,7 +122,6 @@ private enum class Part(
 }
 
 private val round = RoundedCornerShape(Radius.l)
-private val br = Locale.forLanguageTag("pt-BR")
 
 @Composable
 fun Settings() {

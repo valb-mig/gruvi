@@ -38,6 +38,9 @@ import gruvi.ui.res.step_wait
 import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import java.util.Locale
+
+val br: Locale = Locale.forLanguageTag("pt-BR")
 
 @Composable
 fun label(k: Track.Kind): String =
