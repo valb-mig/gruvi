@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -30,7 +31,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -39,8 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -302,11 +300,12 @@ private fun Head(nav: Nav) {
         nav.tab(k)
         shell.full = false
     }
-    val density = LocalDensity.current
-    var side by remember { mutableStateOf(0.dp) }
-    BoxWithConstraints(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = Space.m)) {
+    Row(
+        Modifier.fillMaxWidth().height(60.dp).padding(horizontal = Space.m),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Row(
-            Modifier.align(Alignment.CenterStart).clip(RoundedCornerShape(Radius.m)).tap(press = 0.98f) {
+            Modifier.clip(RoundedCornerShape(Radius.m)).tap(press = 0.98f) {
                 open(Key.Home)
             }.padding(Space.xs),
             verticalAlignment = Alignment.CenterVertically,
@@ -315,10 +314,10 @@ private fun Head(nav: Nav) {
             Image(logo, null, Modifier.size(30.dp).clip(RoundedCornerShape(7.dp)))
             T("gruvi", style = Kit.t.title.copy(fontWeight = FontWeight.Bold))
         }
-        val room = (maxWidth - (side + Space.l) * 2).coerceAtLeast(0.dp)
-        Find(Modifier.align(Alignment.Center).width(minOf(440.dp, maxWidth * 0.34f, room))) { shell.search() }
+        Box(Modifier.weight(1f).padding(horizontal = Space.l)) {
+            Find(Modifier.widthIn(max = 320.dp).fillMaxWidth()) { shell.search() }
+        }
         Row(
-            Modifier.align(Alignment.CenterEnd).onSizeChanged { side = with(density) { it.width.toDp() } },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
