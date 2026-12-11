@@ -30,7 +30,7 @@ class App :
             .diskCache {
                 DiskCache
                     .Builder()
-                    .directory(cacheDir.resolve("img").toOkioPath())
+                    .directory(graph.img.toOkioPath())
                     .maxSizeBytes(100L * 1024 * 1024)
                     .build()
             }.build()

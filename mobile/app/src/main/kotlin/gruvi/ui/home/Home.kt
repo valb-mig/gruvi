@@ -1,19 +1,18 @@
 package gruvi.ui.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -21,14 +20,13 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import gruvi.app.R
 import gruvi.event.Ctx.From
 import gruvi.mix.Mix
-import gruvi.source.Tier
 import gruvi.track.covers
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
@@ -49,7 +47,6 @@ import gruvi.ui.kit.Kit
 import gruvi.ui.kit.Lit
 import gruvi.ui.kit.LocalSheets
 import gruvi.ui.kit.Pad
-import gruvi.ui.kit.Pill
 import gruvi.ui.kit.Shelf
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
@@ -83,7 +80,6 @@ fun Home() {
         Backdrop(cover(), Kit.c.bg, Modifier.fillMaxWidth().height(460.dp))
         LazyColumn(Modifier.fillMaxSize(), contentPadding = Pad) {
             item { Bar() }
-            item { Quick() }
             if (bare) {
                 item {
                     Empty(Icons.Search, stringResource(R.string.home_empty), stringResource(R.string.home_empty_sub)) {
@@ -175,7 +171,7 @@ fun Home() {
             }
             recent?.takeIf { it.isNotEmpty() }?.let { r ->
                 item(key = "recent") {
-                    Shelf(stringResource(R.string.recent), icon = Icons.History, onMore = { nav.go(Key.Recent) }) {
+                    Shelf(stringResource(R.string.recent), icon = Icons.History, onMore = { nav.tab(Key.Recent) }) {
                         itemsIndexed(r, key = { _, t -> t.id.v }) { i, t ->
                             Card(t.art, t.title, t.by, { g.deck.play(r, i, From.Recent) }, long = {
                                 sheets.open { TrackMenu(t, From.Recent) }
@@ -240,59 +236,31 @@ private fun MixCard(m: Mix) {
     Lit(m.tracks.covers(3), title(m), sub(m), { nav.go(Key.Mix(m.id)) }, wide = m.kind == Mix.Kind.Day)
 }
 
-@UnstableApi
 @Composable
 private fun Bar() {
-    val g = LocalGraph.current
     val nav = LocalNav.current
-    val tier by g.settings.tier.collectAsState()
     Row(
         Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(horizontal = Space.s, vertical = Space.s),
+            .padding(start = Space.l, end = Space.s, top = Space.s, bottom = Space.s),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.xs),
     ) {
-        Btn(Icons.Search, { nav.go(Key.Search) })
-        Spacer(Modifier.weight(1f))
-        Pill(listOf(Tier.Eco to "Eco", Tier.Auto to "Auto", Tier.Max to "Max"), tier, g.settings::tier)
-        Spacer(Modifier.weight(1f))
-        Btn(Icons.Settings, { nav.go(Key.Diag) })
-    }
-}
-
-@Composable
-private fun Quick() {
-    val nav = LocalNav.current
-    val links: List<Triple<ImageVector, Int, () -> Unit>> =
-        listOf(
-            Triple(Icons.Heart, R.string.likes) { nav.tab(Key.Likes) },
-            Triple(Icons.History, R.string.recent_short) { nav.go(Key.Recent) },
-            Triple(Icons.Download, R.string.saved) { nav.go(Key.Saved) },
-            Triple(Icons.Disc, R.string.albums) { nav.tab(Key.Library) },
-            Triple(Icons.User, R.string.artists) { nav.tab(Key.Library) },
-            Triple(Icons.Library, R.string.lists) { nav.tab(Key.Library) },
-        )
-    Column(
-        Modifier.padding(horizontal = Space.l, vertical = Space.s),
-        verticalArrangement = Arrangement.spacedBy(Space.xs),
-    ) {
-        links.chunked(3).forEach { row ->
-            Row(Modifier.fillMaxWidth()) {
-                row.forEach { (icon, label, go) ->
-                    Row(
-                        Modifier
-                            .weight(1f)
-                            .tap(onClick = go)
-                            .padding(vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Glyph(icon, size = 20.dp)
-                        Spacer(Modifier.width(10.dp))
-                        T(stringResource(label), style = Kit.t.strong)
-                    }
-                }
-            }
+        Row(
+            Modifier
+                .weight(1f)
+                .height(44.dp)
+                .clip(CircleShape)
+                .background(Kit.c.raised)
+                .tap(press = 0.98f) { nav.go(Key.Search) }
+                .padding(horizontal = Space.l),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
+        ) {
+            Glyph(Icons.Search, size = 19.dp, tint = Kit.c.sub)
+            T(stringResource(R.string.search_hint), style = Kit.t.body, color = Kit.c.sub)
         }
+        Btn(Icons.Settings, { nav.go(Key.Settings) })
     }
 }

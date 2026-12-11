@@ -10,6 +10,7 @@ import gruvi.infra.job.Jobs
 import gruvi.infra.media.Feed
 import gruvi.infra.media.Parts
 import gruvi.infra.media.Stash
+import gruvi.jvm.disk.Usage
 import gruvi.jvm.kv.Book
 import gruvi.jvm.kv.Shows
 import gruvi.jvm.media.Line
@@ -31,6 +32,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
+import java.io.File
 
 @UnstableApi
 class Graph(ctx: Context) {
@@ -52,6 +54,7 @@ class Graph(ctx: Context) {
             Feed.cache(ctx)
         }, { Feed.vault(ctx) })
     val saves = Stash(ctx, infra.hold, line) { parts.vault }
+    val img = File(ctx.cacheDir, "img")
     val deck = Deck(ctx)
     val mixes = infra.mixes
     val photos = Photos(catalog, lib, mixes)
@@ -85,4 +88,6 @@ class Graph(ctx: Context) {
                 .collect { soft { chef.touch(it) } }
         }
     }
+
+    fun usage() = Usage(parts.cache.cacheSpace, Usage.size(img), parts.vault.cacheSpace, Feed.CACHE)
 }
