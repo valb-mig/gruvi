@@ -66,6 +66,9 @@ class ShotTest {
                     CompositionLocalProvider(LocalGraph provides g) { Theme { Root(shell) } }
                 }
             if (p == "dock") scene.sendPointerEvent(PointerEventType.Move, Offset(60f, 790f))
+            System.getProperty("mouse")?.split(",")?.mapNotNull { it.toFloatOrNull() }?.takeIf { it.size == 2 }?.let { (x, y) ->
+                scene.sendPointerEvent(PointerEventType.Move, Offset(x, y))
+            }
             var t = 0L
             repeat(40) {
                 scene.render(t)

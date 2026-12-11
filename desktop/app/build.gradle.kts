@@ -77,6 +77,7 @@ tasks.test {
     systemProperty("query", providers.gradleProperty("query").getOrElse(""))
     systemProperty("seek", providers.gradleProperty("seek").getOrElse(""))
     systemProperty("height", providers.gradleProperty("height").getOrElse(""))
+    systemProperty("mouse", providers.gradleProperty("mouse").getOrElse(""))
     jvmArgs("--enable-native-access=ALL-UNNAMED")
     testLogging {
         showStandardStreams = true
