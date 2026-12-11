@@ -62,7 +62,7 @@ class ShotTest {
                     }
             }
             val scene =
-                ImageComposeScene(1280, 820, Density(1f)) {
+                ImageComposeScene(1280, System.getProperty("height")?.toIntOrNull() ?: 820, Density(1f)) {
                     CompositionLocalProvider(LocalGraph provides g) { Theme { Root(shell) } }
                 }
             if (p == "dock") scene.sendPointerEvent(PointerEventType.Move, Offset(60f, 790f))
