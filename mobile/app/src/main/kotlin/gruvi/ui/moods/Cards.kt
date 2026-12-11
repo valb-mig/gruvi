@@ -24,12 +24,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -40,15 +39,17 @@ import gruvi.app.R
 import gruvi.moods.Phase
 import gruvi.moods.Recap
 import gruvi.taste.Moment
+import gruvi.track.Art
 import gruvi.track.Artist
 import gruvi.ui.LocalGraph
 import gruvi.ui.common.Res
 import gruvi.ui.common.count
 import gruvi.ui.common.load
 import gruvi.ui.kit.Cover
-import gruvi.ui.kit.Glyph
-import gruvi.ui.kit.Icons
+import gruvi.ui.kit.Dot
+import gruvi.ui.kit.Halo
 import gruvi.ui.kit.Kit
+import gruvi.ui.kit.Logo
 import gruvi.ui.kit.Mosaic
 import gruvi.ui.kit.Radius
 import gruvi.ui.kit.Space
@@ -107,29 +108,25 @@ private fun part(p: Moment.Part): String =
 fun Frame(
     layer: GraphicsLayer,
     tag: String,
+    arts: List<Art?>,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     BoxWithConstraints(modifier.aspectRatio(9f / 16f)) {
         CompositionLocalProvider(LocalDensity provides Density(constraints.maxWidth / CARD, 1f)) {
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .shot(layer)
-                    .clip(RoundedCornerShape(Radius.xl))
-                    .background(Brush.verticalGradient(listOf(Color(0xFF1E1E22), Color(0xFF060607))))
-                    .background(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.08f), Color.Transparent), radius = 900f))
-                    .padding(28.dp),
-            ) {
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .clipToBounds(),
-                    verticalArrangement = Arrangement.spacedBy(Space.m),
-                    content = content,
-                )
-                Footer(tag)
+            Box(Modifier.fillMaxSize().shot(layer)) {
+                Halo(arts, Modifier.matchParentSize())
+                Column(Modifier.fillMaxSize().padding(28.dp)) {
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .clipToBounds(),
+                        verticalArrangement = Arrangement.spacedBy(Space.m),
+                        content = content,
+                    )
+                    Footer(tag)
+                }
             }
         }
     }
@@ -157,28 +154,33 @@ private fun Footer(tag: String) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.s),
     ) {
-        Box(
-            Modifier
-                .size(26.dp)
-                .clip(RoundedCornerShape(7.dp))
-                .background(Kit.c.text),
-            contentAlignment = Alignment.Center,
-        ) { Glyph(Icons.Wave, size = 16.dp, tint = Kit.c.bg) }
-        T(stringResource(R.string.made_with), style = Kit.t.strong)
+        Logo(26.dp)
+        T(stringResource(R.string.made_with), style = Kit.t.strong.copy(fontWeight = FontWeight.Bold))
         Spacer(Modifier.weight(1f))
         T(tag, style = Kit.t.tiny, color = Kit.c.sub)
     }
 }
 
 @Composable
-private fun Kicker(text: String) = T(text.uppercase(), style = Kit.t.tiny.copy(letterSpacing = 2.sp), color = Kit.c.sub)
+private fun Kicker(text: String) =
+    T(text, style = Kit.t.strong.copy(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold), color = Kit.c.sub)
 
 @Composable
 private fun Big(
     text: String,
     size: Int = 44,
     lines: Int = 3,
-) = T(text, style = Kit.t.big.copy(fontSize = size.sp, lineHeight = (size + 4).sp), lines = lines)
+) = T(
+    text,
+    style =
+    Kit.t.big.copy(
+        fontSize = size.sp,
+        lineHeight = (size + 2).sp,
+        fontWeight = FontWeight.ExtraBold,
+        letterSpacing = (-size / 40f).sp,
+    ),
+    lines = lines,
+)
 
 @Composable
 private fun Rank(items: List<Pair<String, String>>) {
@@ -216,16 +218,25 @@ fun Slide(
 ) {
     val tag = "${month(r.month)} ${r.year}"
     val prev = month(if (r.month == 1) 12 else r.month - 1).lowercase()
-    Frame(layer, tag, modifier) {
+    Frame(layer, tag, r.songs.take(3).map { it.first.art }, modifier) {
         when (i) {
             0 -> {
                 Kicker(stringResource(R.string.your_month))
                 Big(month(r.month), 56, 1)
-                T("${r.year}${if (r.live) " · " + stringResource(R.string.so_far) else ""}", style = Kit.t.head, color = Kit.c.sub)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                    T("${r.year}", style = Kit.t.body, color = Kit.c.sub)
+                    if (r.live) {
+                        Dot(Kit.c.text, 6)
+                        T(stringResource(R.string.so_far), style = Kit.t.tiny.copy(fontWeight = FontWeight.SemiBold))
+                    }
+                }
                 Spacer(Modifier.height(Space.l))
                 Fit(260.dp) { Mosaic(r.songs.map { it.first.art }, it) }
                 Spacer(Modifier.height(Space.l))
-                T(mins(r.ms), style = Kit.t.title)
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    T(mins(r.ms), style = Kit.t.head.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold))
+                    T(count(R.plurals.days, r.days), Modifier.padding(bottom = 3.dp), style = Kit.t.body, color = Kit.c.sub)
+                }
             }
             1 -> {
                 Kicker(stringResource(R.string.you_listened))
@@ -236,7 +247,7 @@ fun Slide(
                 r.prev?.takeIf { it > 0 }?.let { p ->
                     val d = ((r.ms - p) * 100.0 / p).roundToInt()
                     val text = if (d >= 0) stringResource(R.string.more_than, d, prev) else stringResource(R.string.less_than, -d, prev)
-                    T(text, style = Kit.t.strong, color = if (d >= 0) Kit.c.ok else Kit.c.sub)
+                    T(text, style = Kit.t.strong, color = if (d >= 0) Kit.c.text else Kit.c.sub)
                 }
             }
             2 -> {
@@ -357,7 +368,7 @@ private fun Fact(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
-        T(k.uppercase(), style = Kit.t.tiny.copy(letterSpacing = 1.5.sp), color = Kit.c.sub)
+        T(k, style = Kit.t.sub, color = Kit.c.sub)
         T(v, style = Kit.t.head, lines = 2)
     }
 }
@@ -369,7 +380,7 @@ fun PhaseCard(
     layer: GraphicsLayer,
     modifier: Modifier = Modifier,
 ) {
-    Frame(layer, period(p), modifier) {
+    Frame(layer, period(p), p.songs.take(3).map { it.art }, modifier) {
         Kicker(stringResource(R.string.my_phase))
         Big(p.genre?.replaceFirstChar { it.uppercase() } ?: names(p.artists.map { it.name }), 36, 3)
         T(period(p), style = Kit.t.head, color = Kit.c.sub)
