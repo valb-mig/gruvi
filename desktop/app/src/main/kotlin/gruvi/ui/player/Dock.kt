@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -30,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -48,8 +50,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -91,8 +91,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-private val SHUT = DpSize(248.dp, 64.dp)
-private val OPEN = 340.dp
+private val SHUT = DpSize(380.dp, 64.dp)
+private val OPEN = 380.dp
 private val GAP = 32.dp
 private val CURVE = 20.dp
 private val NEAR = 24.dp
@@ -179,11 +179,14 @@ fun Dock(modifier: Modifier = Modifier) {
     val near by hover.collectIsHoveredAsState()
     var open by remember { mutableStateOf(false) }
     LaunchedEffect(near) {
-        delay(if (near) 120 else 300)
-        open = near
+        if (!near) {
+            delay(300)
+            open = false
+        }
     }
     val k = animateFloatAsState(if (open) 1f else 0f, tween(320), label = "dock")
     val wide by remember { derivedStateOf { k.value > 0f } }
+    val shut by remember { derivedStateOf { k.value < 1f } }
     BoxWithConstraints(modifier) {
         val w = (if (wide) OPEN else SHUT.width) + RIM + CURVE
         val room = maxHeight
@@ -192,10 +195,7 @@ fun Dock(modifier: Modifier = Modifier) {
             Modifier
                 .hoverable(hover)
                 .padding(end = NEAR)
-                .onPointerEvent(PointerEventType.Scroll) { e ->
-                    val dy = e.changes.firstOrNull()?.scrollDelta?.y ?: 0f
-                    if (dy != 0f) g.deck.volume(g.deck.now.value.volume - (dy * 5).toInt())
-                },
+                .wheel(g.deck),
         ) {
             Box(
                 Modifier
@@ -214,12 +214,14 @@ fun Dock(modifier: Modifier = Modifier) {
                         Full(t, now)
                     }
                 }
-                Box(
-                    Modifier.align(Alignment.BottomStart).size(SHUT.width + RIM, SHUT.height + RIM).graphicsLayer {
-                        alpha = 1f - k.value
-                    },
-                ) {
-                    Shut(t, now)
+                if (shut) {
+                    Box(
+                        Modifier.align(Alignment.BottomStart).size(SHUT.width + RIM, SHUT.height + RIM).graphicsLayer {
+                            alpha = 1f - k.value
+                        },
+                    ) {
+                        Shut(t, now) { open = true }
+                    }
                 }
             }
         }
@@ -230,6 +232,7 @@ fun Dock(modifier: Modifier = Modifier) {
 private fun Shut(
     t: Track,
     now: Deck.Now,
+    onOpen: () -> Unit,
 ) {
     val g = LocalGraph.current
     val pos = position(g.deck)
@@ -249,18 +252,25 @@ private fun Shut(
     ) {
         Haze(t.art, Modifier.matchParentSize().melt(SHUT.height + RIM))
         Row(
-            Modifier.fillMaxSize().padding(start = RIM + Space.m, end = Space.l, bottom = RIM),
+            Modifier.fillMaxSize().padding(start = RIM + Space.s, end = Space.s, bottom = RIM),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Space.m),
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Cover(t.art, 40.dp, Modifier.alpha(if (now.playing) 1f else 0.4f))
-                if (!now.playing) Glyph(Icons.PauseFill, size = 18.dp)
+            Row(
+                Modifier.weight(1f).clip(RoundedCornerShape(Radius.s)).tap(press = 0.98f, onClick = onOpen).padding(Space.xs),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Space.m),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Cover(t.art, 40.dp, Modifier.alpha(if (now.playing) 1f else 0.4f))
+                    if (!now.playing) Glyph(Icons.PauseFill, size = 18.dp)
+                }
+                Column(Modifier.weight(1f)) {
+                    T(t.title, style = Kit.t.strong.copy(fontWeight = FontWeight.Bold))
+                    T(t.by, style = Kit.t.sub, color = Kit.c.sub)
+                }
             }
-            Column(Modifier.weight(1f)) {
-                T(t.title, style = Kit.t.strong.copy(fontWeight = FontWeight.Bold))
-                T(t.by, style = Kit.t.sub, color = Kit.c.sub)
-            }
+            Knobs(now)
         }
     }
 }
@@ -379,9 +389,7 @@ private fun Controls(
             glyph = 16.dp,
             tint = if (now.shuffle) Kit.c.text else Kit.c.sub,
         )
-        Btn(Icons.PrevFill, g.deck::prev, size = 40.dp, glyph = 20.dp)
-        Fab(if (now.playing) Icons.PauseFill else Icons.PlayFill, g.deck::toggle, size = 48.dp)
-        Btn(Icons.NextFill, g.deck::next, size = 40.dp, glyph = 20.dp)
+        Keys(now, 40.dp, 48.dp, 20.dp, Space.xs)
         Btn(
             if (now.repeat == Deck.ONE) Icons.RepeatOne else Icons.Repeat,
             g.deck::repeat,
@@ -390,6 +398,49 @@ private fun Controls(
             glyph = 16.dp,
             tint = if (now.repeat == Deck.OFF) Kit.c.sub else Kit.c.text,
         )
+    }
+}
+
+@Composable
+private fun Keys(
+    now: Deck.Now,
+    step: Dp,
+    play: Dp,
+    glyph: Dp,
+    gap: Dp,
+    modifier: Modifier = Modifier,
+) {
+    val g = LocalGraph.current
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap)) {
+        Btn(Icons.PrevFill, g.deck::prev, size = step, glyph = glyph)
+        Fab(if (now.playing) Icons.PauseFill else Icons.PlayFill, g.deck::toggle, size = play)
+        Btn(Icons.NextFill, g.deck::next, size = step, glyph = glyph)
+    }
+}
+
+@Composable
+private fun Knobs(now: Deck.Now) {
+    val icon = remember { MutableInteractionSource() }
+    val bar = remember { MutableInteractionSource() }
+    val onIcon by icon.collectIsHoveredAsState()
+    val onBar by bar.collectIsHoveredAsState()
+    var vol by remember { mutableStateOf(false) }
+    LaunchedEffect(onIcon, onBar) {
+        if (onIcon) {
+            vol = true
+        } else if (!onBar) {
+            delay(250)
+            vol = false
+        }
+    }
+    val k = animateFloatAsState(if (vol) 1f else 0f, tween(180), label = "knobs")
+    val bare by remember { derivedStateOf { k.value > 0f } }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(contentAlignment = Alignment.Center) {
+            Keys(now, 32.dp, 36.dp, 17.dp, 2.dp, Modifier.graphicsLayer { alpha = 1f - k.value })
+            if (bare) Level(Modifier.width(96.dp).hoverable(bar).graphicsLayer { alpha = k.value })
+        }
+        Mute(Modifier.hoverable(icon), size = 32.dp, glyph = 18.dp)
     }
 }
 
