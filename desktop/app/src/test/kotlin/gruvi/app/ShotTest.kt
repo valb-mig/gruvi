@@ -16,6 +16,8 @@ import org.junit.Assume
 import org.junit.Test
 import java.io.File
 
+private fun point(name: String) = System.getProperty(name)?.split(",")?.mapNotNull { it.toFloatOrNull() }?.takeIf { it.size == 2 }
+
 class ShotTest {
     @Test
     fun shots() {
@@ -66,11 +68,19 @@ class ShotTest {
                     CompositionLocalProvider(LocalGraph provides g) { Theme { Root(shell) } }
                 }
             if (p == "dock") scene.sendPointerEvent(PointerEventType.Move, Offset(60f, 790f))
-            System.getProperty("mouse")?.split(",")?.mapNotNull { it.toFloatOrNull() }?.takeIf { it.size == 2 }?.let { (x, y) ->
-                scene.sendPointerEvent(PointerEventType.Move, Offset(x, y))
-            }
+            val mouse = point("mouse")
             var t = 0L
+            point("click")?.let { (x, y) ->
+                repeat(10) {
+                    scene.render(t)
+                    Thread.sleep(200)
+                    t += 200_000_000L
+                }
+                scene.sendPointerEvent(PointerEventType.Press, Offset(x, y))
+                scene.sendPointerEvent(PointerEventType.Release, Offset(x, y))
+            }
             repeat(40) {
+                mouse?.let { (x, y) -> scene.sendPointerEvent(PointerEventType.Move, Offset(x + it % 2, y)) }
                 scene.render(t)
                 Thread.sleep(200)
                 t += 200_000_000L

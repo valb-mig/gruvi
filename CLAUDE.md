@@ -37,7 +37,7 @@ Use JDK 17 for Gradle (`JAVA_HOME=/usr/lib/jvm/java-17-openjdk`). Gradle is capp
 - Desktop run: `./gradlew -p desktop :app:run` (`--args="--tray"` starts hidden)
 - Desktop db test: `./gradlew -p desktop :infra:test --tests gruvi.infra.db.DbTest`
 - Desktop live player test (plays a few seconds at low volume, uses the real data dirs, close the app first): `./gradlew -p desktop :infra:test --tests gruvi.infra.LiveTest -Plive=1 --rerun`
-- Desktop screenshots to `desktop/app/build/shots` (real data dirs, close the app first): `./gradlew -p desktop :app:test -Pshot=1 -Ppages=home,search,queue,full,artist,dock -Pplay=1 --rerun` (`-Pmouse=x,y` hovers a point, to check hover states)
+- Desktop screenshots to `desktop/app/build/shots` (real data dirs, close the app first): `./gradlew -p desktop :app:test -Pshot=1 -Ppages=home,search,queue,full,artist,dock -Pplay=1 --rerun` (`-Pmouse=x,y` hovers a point, `-Pclick=x,y` clicks one first)
 - Desktop install to `~/.local` (launcher entry, icon, `gruvi` on PATH): `desktop/dist/install.sh`
 
 ## Release
