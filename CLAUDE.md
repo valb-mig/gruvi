@@ -42,8 +42,9 @@ Use JDK 17 for Gradle (`JAVA_HOME=/usr/lib/jvm/java-17-openjdk`). Gradle is capp
 
 ## Release
 
-- Mobile: version in `mobile/gradle.properties` (`versionCode` = major*10000 + minor*100 + patch). Pushing to `release` runs `.github/workflows/release.yml`, which signs with the `ANDROID_*` secrets (locally from the gitignored `mobile/keystore.properties`, a copy lives in `~/.config/gruvi/`) and publishes `gruvi.apk` as tag `vX.Y.Z` (latest). Bump before pushing.
-- Desktop: version in `desktop/gradle.properties`. Pushing to `release-desktop` runs `.github/workflows/desktop.yml` and publishes the AppImage, `.deb`, `.rpm`, `gruvi-desktop.tar.gz` (with `gruvi.desktop` and `gruvi.png` inside) and `install.sh` as tag `desktop-vX.Y.Z` (never latest, so `releases/latest/download/gruvi.apk` keeps pointing at the APK). Bump before pushing. Pull requests touching the desktop build the packages as an artifact without publishing.
+- Pushing to `release` runs both workflows; each publishes only when its own version has no release yet and skips with a notice otherwise, so one push can ship the APK, the desktop or both.
+- Mobile: version in `mobile/gradle.properties` (`versionCode` = major*10000 + minor*100 + patch). `.github/workflows/release.yml` signs with the `ANDROID_*` secrets (locally from the gitignored `mobile/keystore.properties`, a copy lives in `~/.config/gruvi/`) and publishes `gruvi.apk` as tag `vX.Y.Z` (latest).
+- Desktop: version in `desktop/gradle.properties`. `.github/workflows/desktop.yml` publishes the AppImage, `.deb`, `.rpm`, `gruvi-desktop.tar.gz` (with `gruvi.desktop` and `gruvi.png` inside) and `install.sh` as tag `desktop-vX.Y.Z` (never latest, so `releases/latest/download/gruvi.apk` keeps pointing at the APK). Pull requests touching the desktop build the packages as an artifact without publishing.
 - Install for users: `install.sh` at the root (`curl -fsSL https://raw.githubusercontent.com/valb-mig/gruvi/main/install.sh | sh`) finds the newest `desktop-v*` release through the GitHub API and installs it in `~/.local/opt/gruvi`; `--remove` uninstalls. `desktop/dist/install.sh` builds from source into the same place.
 
 ## Device

@@ -176,14 +176,14 @@ Meça desempenho sempre na build de release; a de debug do Compose é bem mais l
 
 ## Release
 
-Cada push na branch `release` dispara o workflow [release](.github/workflows/release.yml), que roda o ktlint e os testes do domínio, compila o APK assinado e publica a release `vX.Y.Z` com o `gruvi.apk`. A versão vem de `version` no `mobile/gradle.properties` (o `versionCode` sai dela: `0.4.0` vira `400`). Para soltar uma versão nova:
+Cada push na branch `release` dispara dois workflows, um para o celular e um para o PC. Cada um só publica se a versão dele ainda não saiu; se já saiu, pula e deixa um aviso. Então dá para soltar só o APK, só o PC ou os dois no mesmo push:
 
 ```sh
-# suba a versão no mobile/gradle.properties e commite na main
+# suba a versão no mobile/gradle.properties e/ou no desktop/gradle.properties e commite na main
 git push origin main:release
 ```
 
-Se a versão já foi publicada, o workflow para e avisa. A assinatura usa quatro secrets do repositório, e um quinto é opcional:
+O do celular, [release](.github/workflows/release.yml), roda o ktlint e os testes do domínio, compila o APK assinado e publica a release `vX.Y.Z` com o `gruvi.apk`. A versão vem de `version` no `mobile/gradle.properties` (o `versionCode` sai dela: `0.4.0` vira `400`). A assinatura usa quatro secrets do repositório, e um quinto é opcional:
 
 | Secret | |
 |---|---|
@@ -195,7 +195,7 @@ Se a versão já foi publicada, o workflow para e avisa. A assinatura usa quatro
 
 Guarde o keystore fora do repositório: sem ele, um APK novo não instala por cima do antigo. Localmente, o `assembleRelease` assina com a mesma chave se existir um `mobile/keystore.properties` (fora do git) com `store`, `storePassword`, `alias` e `keyPassword`; sem ele, assina com a chave de debug.
 
-O PC tem o próprio workflow, [desktop](.github/workflows/desktop.yml): suba `version` no `desktop/gradle.properties` e dê `git push origin main:release-desktop`. Ele publica, na tag `desktop-vX.Y.Z`, o AppImage, o `.deb`, o `.rpm`, o `gruvi-desktop.tar.gz` e o `install.sh`, sem tirar o APK da última release (o instalador acha a release do PC mais nova pela API do GitHub). Em pull requests que mexem no PC, o mesmo workflow monta os pacotes e guarda como artefato, sem publicar.
+O do PC, [desktop](.github/workflows/desktop.yml), lê a versão de `version` no `desktop/gradle.properties` e publica, na tag `desktop-vX.Y.Z`, o AppImage, o `.deb`, o `.rpm`, o `gruvi-desktop.tar.gz` e o `install.sh`, sem tirar o APK da última release (o instalador acha a release do PC mais nova pela API do GitHub). Em pull requests que mexem no PC, o mesmo workflow monta os pacotes e guarda como artefato, sem publicar.
 
 ## Créditos
 
