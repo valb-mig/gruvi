@@ -2,7 +2,7 @@ name: desktop
 
 on:
   push:
-    branches: [release-desktop]
+    branches: [release]
   pull_request:
     paths: ["desktop/**", "core/**", "install.sh", ".github/workflows/desktop.yml"]
   workflow_dispatch:
@@ -15,31 +15,39 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  linux:
-    name: linux
+  version:
+    name: versão
     runs-on: ubuntu-latest
-    env:
-      PUBLISH: ${{ github.event_name == 'push' }}
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      build: ${{ steps.version.outputs.build }}
     steps:
       - uses: actions/checkout@v7
 
       - name: versão do gradle.properties
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           v=$(sed -n 's/^version=//p' desktop/gradle.properties)
           [ -n "$v" ] || { echo "::error::versão não encontrada em desktop/gradle.properties"; exit 1; }
           echo "tag=desktop-v$v" >> "$GITHUB_OUTPUT"
-
-      - name: conferir a release
-        if: env.PUBLISH == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.version.outputs.tag }}
-        run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "::error::$TAG já foi publicada. Suba a versão em desktop/gradle.properties antes de dar push na release-desktop."
-            exit 1
+          if [ "$GITHUB_EVENT_NAME" = push ] && gh release view "desktop-v$v" >/dev/null 2>&1; then
+            echo "::notice::desktop-v$v já foi publicada, então não sai pacote novo do PC. Suba a versão em desktop/gradle.properties para soltar outro."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
           fi
+
+  linux:
+    name: linux
+    needs: version
+    if: needs.version.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    env:
+      PUBLISH: ${{ github.event_name == 'push' }}
+    steps:
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-java@v5
         with:
@@ -94,7 +102,7 @@ jobs:
         if: env.PUBLISH == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.version.outputs.tag }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
           cat > notes.md <<'NOTES'
           Instale com uma linha (sem sudo, na sua pasta de usuário):
@@ -110,5 +118,5 @@ jobs:
         if: failure() && env.made == '1'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.version.outputs.tag }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: gh release delete "$TAG" --cleanup-tag --yes || true
