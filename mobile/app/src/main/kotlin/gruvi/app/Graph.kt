@@ -25,12 +25,20 @@ import gruvi.show.Tunes
 import gruvi.source.Resolve
 import gruvi.taste.Faves
 import gruvi.time.Clock
+import gruvi.ui.widget.Wall
 import gruvi.util.soft
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -50,7 +58,7 @@ class Graph(ctx: Context) {
     val tracker = Tracker(infra.log, clock, Session(clock), net)
     val bg = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val parts =
-        Parts(catalog, resolve, line, health, tracker, lib, net, settings, ok, clock, bg, infra.hold, {
+        Parts(catalog, resolve, line, health, tracker, lib, net, settings, ok, clock, bg, infra.hold, infra.kv, {
             Feed.cache(ctx)
         }, { Feed.vault(ctx) })
     val saves = Stash(ctx, infra.hold, line) { parts.vault }
@@ -64,6 +72,9 @@ class Graph(ctx: Context) {
     val faves = Faves(infra.history, clock)
     private val reel = Reel(infra.history, scout, catalog, clock)
     val kv = infra.kv
+    val full = MutableStateFlow(false)
+    val rev = MutableStateFlow(0)
+    val wall = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     val book = Book(kv)
     val take = Take(catalog, lib, book)
     val chef =
@@ -73,6 +84,14 @@ class Graph(ctx: Context) {
 
     init {
         bg.launch { soft { infra.warm() } }
+        bg.launch {
+            wall.conflate().collect {
+                delay(150)
+                rev.update { it + 1 }
+                soft { Wall.paint(ctx) }
+            }
+        }
+        bg.launch { lib.likes().drop(1).collect { wall.tryEmit(Unit) } }
         Jobs.plan(ctx)
         bg.launch {
             if (chef.stale()) {

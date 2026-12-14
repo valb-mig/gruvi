@@ -22,6 +22,10 @@ class App :
     override val chef get() = graph.chef
     override val mixes get() = graph.mixes
 
+    override fun wall() {
+        graph.wall.tryEmit(Unit)
+    }
+
     override fun newImageLoader(context: PlatformContext): ImageLoader =
         ImageLoader
             .Builder(context)

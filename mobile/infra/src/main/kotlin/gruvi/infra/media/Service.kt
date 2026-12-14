@@ -34,6 +34,7 @@ class Service : MediaLibraryService() {
         diary = Diary(player, p).also { it.attach() }
         Endless(player, p, scope).attach()
         Gain(player, p, scope).attach()
+        Keep(player, p.kv) { (application as Host).wall() }.attach()
         session =
             MediaLibrarySession
                 .Builder(this, player, Tree(p, scope, ::getString))

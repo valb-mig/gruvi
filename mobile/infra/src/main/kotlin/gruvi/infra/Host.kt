@@ -10,4 +10,6 @@ interface Host {
     val parts: Parts
     val chef: Chef
     val mixes: Mixes
+
+    fun wall()
 }

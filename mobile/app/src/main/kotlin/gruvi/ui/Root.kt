@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -123,6 +124,15 @@ fun Root() {
     val nav = remember { Nav(stack) }
     val activity = LocalActivity.current
     var full by remember { mutableStateOf(false) }
+    val g = LocalGraph.current
+    LaunchedEffect(Unit) {
+        g.full.collect {
+            if (it) {
+                full = true
+                g.full.value = false
+            }
+        }
+    }
     val routes =
         entryProvider<Key> {
             entry<Key.Home> { Home() }

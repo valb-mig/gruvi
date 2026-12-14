@@ -5,6 +5,7 @@ import androidx.media3.datasource.cache.SimpleCache
 import gruvi.catalog.Catalog
 import gruvi.db.Hold
 import gruvi.event.Tracker
+import gruvi.jvm.kv.Kv
 import gruvi.jvm.kv.Settings
 import gruvi.jvm.media.Line
 import gruvi.lib.Lib
@@ -28,6 +29,7 @@ class Parts(
     val clock: Clock,
     val bg: CoroutineScope,
     val hold: Hold,
+    val kv: Kv,
     cache: () -> SimpleCache,
     vault: () -> SimpleCache,
 ) {

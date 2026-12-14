@@ -258,4 +258,9 @@
     <string name="about_sub">Tudo o que você ouve fica neste celular.</string>
     <string name="version">gruvi %1$s</string>
     <string name="diag_sub">Fonte, codec e saúde do player</string>
+    <string name="widget_wide">Tocando agora</string>
+    <string name="widget_wide_sub">Capa, nome, controles e curtir</string>
+    <string name="widget_small">Tocar e pausar</string>
+    <string name="widget_small_sub">Capa e tocar/pausar</string>
+    <string name="widget_idle">Nada tocando</string>
 </resources>
