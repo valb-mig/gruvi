@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import gruvi.app.Build
 import gruvi.infra.os.Dirs
 import gruvi.jvm.disk.Usage
+import gruvi.play.Fade
 import gruvi.source.Tier
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
@@ -60,6 +61,7 @@ import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.LocalSheets
 import gruvi.ui.kit.Pad
+import gruvi.ui.kit.Pill
 import gruvi.ui.kit.Radius
 import gruvi.ui.kit.Rule
 import gruvi.ui.kit.Space
@@ -78,6 +80,9 @@ import gruvi.ui.res.cache_of
 import gruvi.ui.res.covers
 import gruvi.ui.res.diag
 import gruvi.ui.res.eco_sub
+import gruvi.ui.res.fade
+import gruvi.ui.res.fade_off
+import gruvi.ui.res.fade_sub
 import gruvi.ui.res.guest
 import gruvi.ui.res.guest_sub
 import gruvi.ui.res.here
@@ -145,6 +150,7 @@ fun Settings() {
                 Section(R.string.audio, stringResource(R.string.audio_sub)) {
                     Quality()
                     Even()
+                    Fader()
                 }
             }
             item { Section(R.string.picks, null) { Dial(Modifier.fillMaxWidth()) } }
@@ -213,6 +219,18 @@ private fun Even() {
     val on by g.settings.level.collectAsState()
     Rows {
         Item(stringResource(R.string.level), stringResource(R.string.level_sub), { g.settings.level(!on) }, trail = { Flip(on) })
+    }
+}
+
+@Composable
+private fun Fader() {
+    val g = LocalGraph.current
+    val secs by g.settings.fade.collectAsState()
+    val off = stringResource(R.string.fade_off)
+    Rows {
+        Item(stringResource(R.string.fade), stringResource(R.string.fade_sub), trail = {
+            Pill(Fade.steps.map { it to if (it == 0) off else "$it s" }, secs, g.settings::fade)
+        })
     }
 }
 

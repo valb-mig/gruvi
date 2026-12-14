@@ -61,7 +61,8 @@ class Graph {
     val bg = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val feed = Feed(ok, line, infra.cache, infra.vault)
     private val proxy = Proxy(feed)
-    val deck = Deck(infra.mpv(kv.get("volume")?.toIntOrNull() ?: 80), proxy)
+    private val vol = kv.get("volume")?.toIntOrNull() ?: 80
+    val deck = Deck(infra.mpv(vol), infra.mpv(vol), proxy) { settings.fade.value }
     val saves = Saver(infra.hold, feed, bg)
     val mixes = infra.mixes
     val photos = Photos(catalog, lib, mixes)
@@ -84,7 +85,7 @@ class Graph {
         deck.listen(Watch(deck, feed, health, net, clock, bg))
         deck.listen(diary)
         deck.listen(Endless(deck, catalog, line, bg))
-        deck.volume(kv.get("volume")?.toIntOrNull() ?: 80)
+        deck.volume(vol)
         keep.load()
         bg.launch { soft { infra.warm() } }
         jobs.start()

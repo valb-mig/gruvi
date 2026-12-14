@@ -2,6 +2,7 @@ package gruvi.infra.media
 
 import gruvi.event.Ctx.From
 import gruvi.infra.mpv.Mpv
+import gruvi.play.Fade
 import gruvi.track.Track
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -13,11 +14,14 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
+import kotlin.math.log10
 import kotlin.math.roundToLong
 
 class Deck(
-    private val mpv: Mpv,
+    first: Mpv,
+    second: Mpv,
     private val proxy: Proxy,
+    private val secs: () -> Int,
 ) {
     data class Cue(
         val track: Track,
@@ -62,6 +66,26 @@ class Deck(
         fun near(next: Cue) {}
     }
 
+    private class Voice(
+        val mpv: Mpv,
+    ) {
+        var id: String? = null
+        var ready = false
+        var norm = 0.0
+        var dip = 0.0
+
+        fun apply() {
+            mpv.set("volume-gain", "%.2f".format(Locale.ROOT, norm + dip))
+        }
+
+        fun clear() {
+            id = null
+            ready = false
+            dip = 0.0
+            apply()
+        }
+    }
+
     private val one = Executors.newSingleThreadExecutor { r -> Thread(r, "deck").apply { isDaemon = true } }.asCoroutineDispatcher()
     val scope = CoroutineScope(SupervisorJob() + one)
     private val ears = mutableListOf<Ear>()
@@ -78,6 +102,12 @@ class Deck(
     private var warned = -1
     private var rev = 0
     private val ms = AtomicLong(0)
+    private val voices = listOf(Voice(first), Voice(second))
+    private var lead = 0
+    private var tail: Voice? = null
+    private var span = 0L
+    private val mpv get() = voices[lead].mpv
+    private val spare get() = voices[1 - lead]
     private val s = MutableStateFlow(Now())
     private val q = MutableStateFlow<List<Track>>(emptyList())
 
@@ -85,9 +115,11 @@ class Deck(
     val queue: StateFlow<List<Track>> = q.asStateFlow()
 
     init {
-        mpv.set("af", "@lvl:lavfi=[astats=metadata=1:reset=1]")
-        mpv.observe(listOf("pause", "paused-for-cache"), listOf("time-pos", "duration"))
-        mpv.start { e -> scope.launch { on(e) } }
+        voices.forEach { v ->
+            v.mpv.set("af", "@lvl:lavfi=[astats=metadata=1:reset=1]")
+            v.mpv.observe(listOf("pause", "paused-for-cache"), listOf("time-pos", "duration"))
+            v.mpv.start { e -> scope.launch { on(v, e) } }
+        }
     }
 
     fun listen(e: Ear) {
@@ -114,7 +146,11 @@ class Deck(
         it.isFinite()
     }
 
-    private fun on(e: Mpv.Event) {
+    private fun on(
+        v: Voice,
+        e: Mpv.Event,
+    ) {
+        if (v !== voices[lead]) return aside(v, e)
         when (e) {
             is Mpv.Event.Flag ->
                 when (e.name) {
@@ -132,6 +168,8 @@ class Deck(
                     "time-pos" -> {
                         ms.set(((e.v ?: 0.0) * 1000).roundToLong())
                         near()
+                        blend()
+                        edge()
                     }
                     "duration" -> e.v?.let { len = (it * 1000).roundToLong() }
                 }
@@ -149,6 +187,88 @@ class Deck(
         }
         sync()
     }
+
+    private fun aside(
+        v: Voice,
+        e: Mpv.Event,
+    ) {
+        when {
+            v === tail && e is Mpv.Event.Ended -> {
+                tail = null
+                v.clear()
+            }
+            v === tail -> {}
+            e === Mpv.Event.Restart -> v.ready = v.id != null
+            e is Mpv.Event.Ended && e.reason == Mpv.Reason.Error -> v.clear()
+        }
+    }
+
+    private fun edge() {
+        if (span > 0 || len <= 0 || repeat == ONE) return
+        val s = secs()
+        if (s <= 0) return
+        val n = next(true) ?: return
+        val c = items.getOrNull(n) ?: return
+        val left = len - ms.get()
+        if (left <= Fade.LEAD && spare.id != c.track.id.v) prime(c)
+        val from = cur() ?: return
+        val d = Fade.span(s, len, from.from, shuffle, spare.id == c.track.id.v && spare.ready) ?: return
+        if (left <= d) cross(n, d)
+    }
+
+    private fun prime(c: Cue) {
+        val v = spare
+        v.id = c.track.id.v
+        v.ready = false
+        v.norm = 0.0
+        v.dip = SILENT
+        v.apply()
+        v.mpv.set("pause", "yes")
+        v.mpv.async("loadfile", proxy.url(c.track.id.v, rev), "replace")
+    }
+
+    private fun cross(
+        n: Int,
+        d: Long,
+    ) {
+        val c = items[n]
+        tail = voices[lead]
+        span = d
+        lead = 1 - lead
+        at = n
+        len = mpv.num("duration")?.let { (it * 1000).roundToLong() } ?: c.track.ms ?: 0
+        ms.set(0)
+        cache = false
+        ears.forEach { it.moved(c, Why.Auto) }
+        mpv.set("pause", "no")
+        blend()
+    }
+
+    private fun blend() {
+        if (span <= 0) return
+        val k = ms.get().toDouble() / span
+        val v = voices[lead]
+        v.dip = db(Fade.rise(k))
+        v.apply()
+        tail?.let {
+            it.dip = db(Fade.fall(k))
+            it.apply()
+        }
+        if (k >= 1.0) settle()
+    }
+
+    private fun settle() {
+        span = 0
+        tail?.let {
+            it.mpv.async("stop")
+            it.clear()
+        }
+        tail = null
+        voices[lead].dip = 0.0
+        voices[lead].apply()
+    }
+
+    private fun db(x: Double): Double = if (x <= 0.001) SILENT else 20 * log10(x)
 
     private fun playing() = !paused && phase == Phase.Ready
 
@@ -202,6 +322,7 @@ class Deck(
         start: Long = 0,
     ) {
         val c = items.getOrNull(i) ?: return
+        settle()
         at = i
         len = c.track.ms ?: 0
         ms.set(start)
@@ -293,10 +414,16 @@ class Deck(
                 if (at in items.indices) load(at, Why.Pick, if (phase == Phase.Idle) ms.get() else 0)
                 return@run
             }
-            mpv.set("pause", if (paused) "no" else "yes")
+            val v = if (paused) "no" else "yes"
+            mpv.set("pause", v)
+            tail?.mpv?.set("pause", v)
         }
 
-    fun pause() = run { mpv.set("pause", "yes") }
+    fun pause() =
+        run {
+            mpv.set("pause", "yes")
+            tail?.mpv?.set("pause", "yes")
+        }
 
     fun resume() =
         run {
@@ -316,6 +443,7 @@ class Deck(
 
     fun seek(ms: Long) =
         run {
+            settle()
             this.ms.set(ms)
             if (phase == Phase.Idle && at in items.indices) {
                 load(at, Why.Seek, ms)
@@ -343,11 +471,15 @@ class Deck(
     fun volume(v: Int) =
         run {
             volume = v.coerceIn(0, 100)
-            mpv.set("volume", volume.toString())
+            voices.forEach { it.mpv.set("volume", volume.toString()) }
             sync()
         }
 
-    fun gain(db: Double) = run { mpv.set("volume-gain", "%.2f".format(Locale.ROOT, db)) }
+    fun gain(db: Double) =
+        run {
+            voices[lead].norm = db
+            voices[lead].apply()
+        }
 
     fun after(
         t: Track,
@@ -427,12 +559,13 @@ class Deck(
     fun skip() = run { next(false)?.let { load(it, Why.Pick) } }
 
     fun close() {
-        mpv.close()
+        voices.forEach { it.mpv.close() }
     }
 
     companion object {
         const val OFF = 0
         const val ONE = 1
         const val ALL = 2
+        private const val SILENT = -60.0
     }
 }

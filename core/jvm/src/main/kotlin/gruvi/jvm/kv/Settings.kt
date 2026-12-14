@@ -1,5 +1,6 @@
 package gruvi.jvm.kv
 
+import gruvi.play.Fade
 import gruvi.source.Tier
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,9 +19,18 @@ class Settings(private val kv: Kv) {
 
     val level: StateFlow<Boolean> = l.asStateFlow()
 
+    private val f = MutableStateFlow(kv.get("fade")?.toIntOrNull()?.takeIf { it in Fade.steps } ?: 0)
+
+    val fade: StateFlow<Int> = f.asStateFlow()
+
     fun tier(v: Tier) {
         t.value = v
         kv.set("tier", v.name)
+    }
+
+    fun fade(secs: Int) {
+        f.value = secs.takeIf { it in Fade.steps } ?: 0
+        kv.set("fade", f.value.takeIf { it > 0 }?.toString())
     }
 
     fun level(on: Boolean) {

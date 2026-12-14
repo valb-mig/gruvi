@@ -31,6 +31,7 @@ import androidx.media3.common.util.UnstableApi
 import gruvi.app.BuildConfig
 import gruvi.app.R
 import gruvi.jvm.disk.Usage
+import gruvi.play.Fade
 import gruvi.source.Tier
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
@@ -42,6 +43,7 @@ import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.Logo
 import gruvi.ui.kit.Pad
+import gruvi.ui.kit.Pill
 import gruvi.ui.kit.Radius
 import gruvi.ui.kit.Rule
 import gruvi.ui.kit.Space
@@ -63,6 +65,7 @@ fun Settings() {
             Section(R.string.audio) {
                 Quality()
                 Even()
+                Fader()
             }
         }
         item { Section(R.string.storage) { Store() } }
@@ -119,6 +122,27 @@ private fun Even() {
             T(stringResource(R.string.level_sub), style = Kit.t.sub, color = Kit.c.sub)
         }
         Flip(on)
+    }
+}
+
+@Composable
+private fun Fader() {
+    val g = LocalGraph.current
+    val secs by g.settings.fade.collectAsState()
+    val off = stringResource(R.string.fade_off)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(round)
+            .background(Kit.c.raised)
+            .padding(Space.l),
+        verticalArrangement = Arrangement.spacedBy(Space.m),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+            T(stringResource(R.string.fade), style = Kit.t.strong)
+            T(stringResource(R.string.fade_sub), style = Kit.t.sub, color = Kit.c.sub)
+        }
+        Pill(Fade.steps.map { it to if (it == 0) off else "$it s" }, secs, g.settings::fade)
     }
 }
 
