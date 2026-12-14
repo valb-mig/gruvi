@@ -4,6 +4,7 @@ import gruvi.catalog.Photos
 import gruvi.event.Session
 import gruvi.event.Tracker
 import gruvi.infra.Infra
+import gruvi.infra.dbus.Bus
 import gruvi.infra.job.Jobs
 import gruvi.infra.media.Deck
 import gruvi.infra.media.Diary
@@ -12,6 +13,7 @@ import gruvi.infra.media.Feed
 import gruvi.infra.media.Proxy
 import gruvi.infra.media.Saver
 import gruvi.infra.media.Watch
+import gruvi.jvm.backup.Crate
 import gruvi.jvm.codec.pack
 import gruvi.jvm.kv.Book
 import gruvi.jvm.kv.Shows
@@ -40,10 +42,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
+import kotlin.system.exitProcess
 
 class Graph {
     private val clock: Clock = Clock.Sys
-    private val infra = Infra(clock, Build.LASTFM)
+    private val infra = Infra(clock, Build.LASTFM, Build.VERSION)
     val kv = infra.kv
     val ok = infra.ok
     val lib = infra.lib
@@ -77,7 +80,8 @@ class Graph {
         Chef(tunes, infra.links, catalog, photos, mixes, lib, infra.drops, infra.labels, infra.tags, clock, reel, book) {
             settings.novelty.value
         }
-    val jobs = Jobs(chef, mixes, feed, kv, bg)
+    val backup = infra.backup
+    val jobs = Jobs(chef, mixes, feed, kv, backup, bg)
     private val diary = Diary(tracker, bg) { deck.now.value.len }
     private val keep = Keep(deck, kv, bg)
 
@@ -137,6 +141,17 @@ class Graph {
             book.drop(name)
             jobs.soon()
         }
+    }
+
+    fun restore(r: Crate.Read) {
+        diary.close()
+        keep.save()
+        backup.keep()
+        deck.close()
+        infra.restore(r)
+        Again.spawn()
+        Bus.close()
+        exitProcess(0)
     }
 
     fun close() {

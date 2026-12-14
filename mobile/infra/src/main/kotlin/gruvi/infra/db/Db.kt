@@ -32,7 +32,7 @@ import gruvi.db.TrackRow
         EdgeRow::class, SeenRow::class, MixRow::class, HintRow::class, ReleaseRow::class, SaveRow::class,
         TagRow::class, TaggedRow::class, GenreRow::class,
     ],
-    version = 5,
+    version = Db.VERSION,
     autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
 )
 abstract class Db : RoomDatabase() {
@@ -41,6 +41,8 @@ abstract class Db : RoomDatabase() {
     abstract fun mind(): Mind
 
     companion object {
+        const val VERSION = 5
+
         fun open(ctx: Context, dev: String): Db = Room.databaseBuilder(ctx, Db::class.java, "gruvi.db").addMigrations(Uids(dev)).build()
     }
 }

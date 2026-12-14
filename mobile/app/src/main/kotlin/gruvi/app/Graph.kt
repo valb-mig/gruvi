@@ -1,6 +1,8 @@
 package gruvi.app
 
 import android.content.Context
+import android.content.Intent
+import android.os.Build
 import androidx.media3.common.util.UnstableApi
 import gruvi.catalog.Photos
 import gruvi.event.Session
@@ -10,6 +12,7 @@ import gruvi.infra.job.Jobs
 import gruvi.infra.media.Feed
 import gruvi.infra.media.Parts
 import gruvi.infra.media.Stash
+import gruvi.jvm.backup.Crate
 import gruvi.jvm.disk.Usage
 import gruvi.jvm.kv.Book
 import gruvi.jvm.kv.Shows
@@ -41,11 +44,13 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
+import kotlin.system.exitProcess
 
 @UnstableApi
-class Graph(ctx: Context) {
+class Graph(private val ctx: Context) {
     private val clock: Clock = Clock.Sys
-    private val infra = Infra(ctx, clock, BuildConfig.LASTFM)
+    private val infra = Infra(ctx, clock, BuildConfig.LASTFM, BuildConfig.VERSION_NAME, Build.MODEL)
+    val backup = infra.backup
     val ok = infra.ok
     val lib = infra.lib
     val catalog = infra.catalog
@@ -109,4 +114,12 @@ class Graph(ctx: Context) {
     }
 
     fun usage() = Usage(parts.cache.cacheSpace, Usage.size(img), parts.vault.cacheSpace, Feed.CACHE)
+
+    fun restore(r: Crate.Read) {
+        backup.keep()
+        infra.restore(r)
+        val home = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)?.component
+        if (home != null) ctx.startActivity(Intent.makeRestartActivityTask(home))
+        exitProcess(0)
+    }
 }

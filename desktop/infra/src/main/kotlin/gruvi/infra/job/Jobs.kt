@@ -1,6 +1,7 @@
 package gruvi.infra.job
 
 import gruvi.infra.media.Feed
+import gruvi.jvm.backup.Backup
 import gruvi.jvm.kv.Kv
 import gruvi.mix.Chef
 import gruvi.mix.Mix
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -21,6 +23,7 @@ class Jobs(
     private val mixes: Mixes,
     private val feed: Feed,
     private val kv: Kv,
+    private val backup: Backup,
     private val scope: CoroutineScope,
 ) {
     private var cooked: String?
@@ -43,12 +46,19 @@ class Jobs(
 
     private suspend fun round() {
         val today = LocalDate.now()
+        if (LocalTime.now() >= SIX && backup.due()) soft { week() }
         val due = LocalTime.now() >= SIX && cooked != today.toString()
         when {
             chef.stale() || due -> cook()
             chef.late() -> chef.now()
         }
     }
+
+    private suspend fun week() =
+        withContext(Dispatchers.IO) {
+            val dir = File(backup.folder() ?: return@withContext).apply { mkdirs() }
+            backup.weekly({ File(dir, it).outputStream() }, { dir.list()?.toList().orEmpty() }, { File(dir, it).delete() })
+        }
 
     private suspend fun cook() {
         repeat(3) { n ->

@@ -20,7 +20,7 @@ class LiveTest {
     @Test
     fun plays() =
         runBlocking {
-            val infra = Infra(Clock.Sys, "")
+            val infra = Infra(Clock.Sys, "", "0")
             infra.warm()
             val resolve = Resolve(infra.pins, infra.catalog)
             val line = Line(resolve, infra.streams, infra.catalog, infra.kv) { Tier.Max }
