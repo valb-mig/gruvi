@@ -32,14 +32,18 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import gruvi.app.Graph
@@ -183,6 +187,7 @@ class Shell {
     var finder by mutableStateOf(false)
     var note by mutableStateOf<String?>(null)
     var focused by mutableStateOf(false)
+    var intro by mutableStateOf(false)
     val stack = mutableStateListOf<Key>(Key.Home)
     val nav = Nav(stack)
     val sheets = Sheets()
@@ -219,48 +224,59 @@ val LocalShell = staticCompositionLocalOf<Shell> { error("shell") }
 
 @Composable
 fun Root(shell: Shell) {
+    var spot by remember { mutableStateOf(Rect.Zero) }
     CompositionLocalProvider(LocalSheets provides shell.sheets, LocalNav provides shell.nav, LocalShell provides shell) {
-        BoxWithConstraints(
-            Modifier
-                .fillMaxSize()
-                .background(Kit.c.bg),
-        ) {
-            Column(Modifier.fillMaxSize()) {
-                Head(shell.nav)
-                Row(Modifier.weight(1f).fillMaxWidth().padding(start = Space.s, bottom = Space.s)) {
+        Intro(shell.intro, { spot }, { shell.intro = false }) {
+            Frame(shell) { spot = it }
+        }
+    }
+}
+
+@Composable
+private fun Frame(
+    shell: Shell,
+    mark: (Rect) -> Unit,
+) {
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .background(Kit.c.bg),
+    ) {
+        Column(Modifier.fillMaxSize()) {
+            Head(shell.nav, mark)
+            Row(Modifier.weight(1f).fillMaxWidth().padding(start = Space.s, bottom = Space.s)) {
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .padding(end = Space.s)
+                        .clip(RoundedCornerShape(Radius.l))
+                        .background(Kit.c.surface),
+                ) {
+                    val top = shell.nav.top
+                    key(top) { Entry { Page(top) } }
+                }
+                shell.side?.let {
                     Box(
                         Modifier
-                            .weight(1f)
+                            .width(360.dp)
                             .fillMaxHeight()
                             .padding(end = Space.s)
                             .clip(RoundedCornerShape(Radius.l))
                             .background(Kit.c.surface),
                     ) {
-                        val top = shell.nav.top
-                        key(top) { Entry { Page(top) } }
-                    }
-                    shell.side?.let {
-                        Box(
-                            Modifier
-                                .width(360.dp)
-                                .fillMaxHeight()
-                                .padding(end = Space.s)
-                                .clip(RoundedCornerShape(Radius.l))
-                                .background(Kit.c.surface),
-                        ) {
-                            Pane(it)
-                        }
+                        Pane(it)
                     }
                 }
             }
-            Dock(Modifier.align(Alignment.BottomStart).padding(top = 60.dp))
-            AnimatedVisibility(shell.full, enter = fadeIn(tween(180)), exit = fadeOut(tween(150))) {
-                Stage { shell.full = false }
-            }
-            Finder(shell)
-            SheetHost(shell.sheets)
-            shell.note?.let { Note(it) { shell.note = null } }
         }
+        Dock(Modifier.align(Alignment.BottomStart).padding(top = 60.dp))
+        AnimatedVisibility(shell.full, enter = fadeIn(tween(180)), exit = fadeOut(tween(150))) {
+            Stage { shell.full = false }
+        }
+        Finder(shell)
+        SheetHost(shell.sheets)
+        shell.note?.let { Note(it) { shell.note = null } }
     }
 }
 
@@ -298,7 +314,10 @@ private val tabs: List<Triple<Key, ImageVector, StringResource>> =
     )
 
 @Composable
-private fun Head(nav: Nav) {
+private fun Head(
+    nav: Nav,
+    mark: (Rect) -> Unit,
+) {
     val shell = LocalShell.current
     val open = { k: Key ->
         nav.tab(k)
@@ -319,7 +338,7 @@ private fun Head(nav: Nav) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Image(logo, null, Modifier.size(30.dp).clip(RoundedCornerShape(7.dp)))
+            Image(logo, null, Modifier.size(30.dp).clip(RoundedCornerShape(7.dp)).onGloballyPositioned { mark(it.boundsInRoot()) })
             T("gruvi", style = Kit.t.title.copy(fontWeight = FontWeight.Bold))
         }
         Spacer(Modifier.width(Space.s))

@@ -267,7 +267,7 @@ private fun BoxScope.Stage(
             }
         }
         if (compact) Head(t, by, top, Modifier.graphicsLayer { alpha = p })
-        Dock(now, Modifier.align(Alignment.BottomCenter))
+        Dock(now, close, Modifier.align(Alignment.BottomCenter))
     }
 }
 
@@ -412,6 +412,7 @@ private fun Love(t: Track) {
 @Composable
 private fun Dock(
     now: Deck.Now,
+    close: () -> Unit,
     modifier: Modifier,
 ) {
     val g = LocalGraph.current
@@ -444,13 +445,16 @@ private fun Dock(
                 tint = if (now.repeat == Player.REPEAT_MODE_OFF) Kit.c.sub else Kit.c.text,
             )
         }
-        Next(now)
+        Next(now, close)
     }
 }
 
 @UnstableApi
 @Composable
-private fun Next(now: Deck.Now) {
+private fun Next(
+    now: Deck.Now,
+    close: () -> Unit,
+) {
     val g = LocalGraph.current
     val nav = LocalNav.current
     val queue by g.deck.queue.collectAsState()
@@ -464,7 +468,10 @@ private fun Next(now: Deck.Now) {
             .clip(shape)
             .background(veil)
             .border(1.dp, Kit.c.line, shape)
-            .tap(press = 0.99f) { nav.go(Key.Queue) }
+            .tap(press = 0.99f) {
+                close()
+                nav.go(Key.Queue)
+            }
             .padding(Space.m),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.m),
