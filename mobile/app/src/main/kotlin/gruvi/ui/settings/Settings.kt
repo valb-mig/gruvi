@@ -36,6 +36,7 @@ import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
 import gruvi.ui.common.Top
+import gruvi.ui.kit.Flip
 import gruvi.ui.kit.Glyph
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
@@ -58,7 +59,12 @@ private val br = Locale.forLanguageTag("pt-BR")
 fun Settings() {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = Pad) {
         item { Top(stringResource(R.string.settings)) }
-        item { Section(R.string.audio) { Quality() } }
+        item {
+            Section(R.string.audio) {
+                Quality()
+                Even()
+            }
+        }
         item { Section(R.string.storage) { Store() } }
         item { Section(R.string.about) { About() } }
     }
@@ -91,6 +97,28 @@ private fun Quality() {
         Choice(Tier.Auto, 2, R.string.auto_sub, tier, now)
         Choice(Tier.Max, 3, R.string.max_sub, tier, now)
         T(stringResource(R.string.quality_sub), Modifier.padding(horizontal = Space.xs), style = Kit.t.sub, color = Kit.c.faint)
+    }
+}
+
+@Composable
+private fun Even() {
+    val g = LocalGraph.current
+    val on by g.settings.level.collectAsState()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(round)
+            .background(Kit.c.raised)
+            .tap(press = 0.98f) { g.settings.level(!on) }
+            .padding(Space.l),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.l),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+            T(stringResource(R.string.level), style = Kit.t.strong)
+            T(stringResource(R.string.level_sub), style = Kit.t.sub, color = Kit.c.sub)
+        }
+        Flip(on)
     }
 }
 

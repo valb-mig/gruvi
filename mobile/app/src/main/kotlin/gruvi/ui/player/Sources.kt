@@ -12,11 +12,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import gruvi.app.R
+import gruvi.source.Level
 import gruvi.source.Pin
 import gruvi.track.Track
 import gruvi.ui.LocalGraph
 import gruvi.ui.common.Oops
 import gruvi.ui.common.Res
+import gruvi.ui.common.decibels
 import gruvi.ui.common.label
 import gruvi.ui.common.load
 import gruvi.ui.kit.Busy
@@ -38,6 +40,8 @@ fun Sources(t: Track) {
     val g = LocalGraph.current
     val sheets = LocalSheets.current
     val live by g.line.playing.collectAsState()
+    val loud by g.line.loud.collectAsState()
+    val even by g.settings.level.collectAsState()
     val res by load(t.id) { g.resolve.options(t) to g.resolve.pinned(t) }
     val pick = { src: Track? ->
         g.bg.launch {
@@ -79,7 +83,12 @@ fun Sources(t: Track) {
                     items(opts, key = { it.id.v }) { o ->
                         Line(
                             o.title,
-                            listOfNotNull(label(o.kind), o.by.ifBlank { null }, o.ms?.let(::clock)).joinToString(" · "),
+                            listOfNotNull(
+                                label(o.kind),
+                                o.by.ifBlank { null },
+                                o.ms?.let(::clock),
+                                loud?.takeIf { even && live?.src?.id == o.id }?.let { decibels(Level.gain(it)) },
+                            ).joinToString(" · "),
                             { pick(o) },
                             art = o.art,
                             active = live?.src?.id == o.id,
