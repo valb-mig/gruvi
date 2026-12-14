@@ -75,6 +75,8 @@ import gruvi.ui.res.about_sub
 import gruvi.ui.res.audio
 import gruvi.ui.res.audio_sub
 import gruvi.ui.res.auto_sub
+import gruvi.ui.res.backup
+import gruvi.ui.res.backup_sub
 import gruvi.ui.res.cache_note
 import gruvi.ui.res.cache_of
 import gruvi.ui.res.covers
@@ -126,6 +128,7 @@ private enum class Part(
     Picks(Icons.Wave, R.string.picks),
     Share(Icons.Share, R.string.sharing),
     Store(Icons.Folder, R.string.storage),
+    Safe(Icons.History, R.string.backup),
     About(Icons.Pulse, R.string.about),
 }
 
@@ -156,6 +159,7 @@ fun Settings() {
             item { Section(R.string.picks, null) { Dial(Modifier.fillMaxWidth()) } }
             item { Section(R.string.sharing, null) { Share() } }
             item { Section(R.string.storage, null) { Store() } }
+            item { Section(R.string.backup, stringResource(R.string.backup_sub)) { Safe() } }
             item { Section(R.string.about, null) { About() } }
         }
     }
@@ -279,12 +283,12 @@ private fun Bars(level: Int) {
 }
 
 @Composable
-private fun Rows(content: @Composable ColumnScope.() -> Unit) {
+internal fun Rows(content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth().clip(round).background(Kit.c.raised), content = content)
 }
 
 @Composable
-private fun Item(
+internal fun Item(
     title: String,
     sub: String,
     onClick: (() -> Unit)? = null,

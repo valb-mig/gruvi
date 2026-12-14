@@ -33,7 +33,7 @@ import java.io.File
         EdgeRow::class, SeenRow::class, MixRow::class, HintRow::class, ReleaseRow::class, SaveRow::class,
         TagRow::class, TaggedRow::class, GenreRow::class,
     ],
-    version = 5,
+    version = Db.VERSION,
 )
 abstract class Db : RoomDatabase() {
     abstract fun dao(): Dao
@@ -41,6 +41,8 @@ abstract class Db : RoomDatabase() {
     abstract fun mind(): Mind
 
     companion object {
+        const val VERSION = 5
+
         fun open(file: File): Db =
             Room
                 .databaseBuilder<Db>(file.absolutePath)

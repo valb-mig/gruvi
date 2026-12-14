@@ -14,11 +14,14 @@ import gruvi.db.Ties
 import gruvi.event.Log
 import gruvi.graph.Links
 import gruvi.infra.db.Db
+import gruvi.infra.db.Raw
 import gruvi.infra.kv.Disk
 import gruvi.infra.media.Bin
 import gruvi.infra.media.Net
 import gruvi.infra.mpv.Mpv
 import gruvi.infra.os.Dirs
+import gruvi.jvm.backup.Backup
+import gruvi.jvm.backup.Crate
 import gruvi.jvm.disk.Usage
 import gruvi.jvm.kv.Settings
 import gruvi.jvm.lyric.Lrclib
@@ -35,6 +38,7 @@ import gruvi.tag.Labels
 import gruvi.tag.Tags
 import gruvi.taste.History
 import gruvi.time.Clock
+import gruvi.util.soft
 import java.io.File
 
 private const val CAP = 2L * 1024 * 1024 * 1024
@@ -42,13 +46,20 @@ private const val CAP = 2L * 1024 * 1024 * 1024
 class Infra(
     clock: Clock,
     lastfm: String,
+    version: String,
 ) {
     val kv = Disk(File(Dirs.config, "kv.properties"))
     val ok = Http.ok()
     private val http = Http.ktor(ok)
     private val tube = Tube(http, kv)
     private val ids = Ids(kv.get("dev") ?: Ids.fresh().also { kv.set("dev", it) })
-    private val db = Db.open(File(Dirs.data, "gruvi.db"))
+    private val file = File(Dirs.data, "gruvi.db")
+    val backup = Backup(file, Dirs.sub(Dirs.data, "backup"), kv, Db.VERSION, version, "PC", ::Raw)
+    private val db =
+        run {
+            soft { backup.guard() }
+            Db.open(file)
+        }
     private val dao = db.dao()
     val lib: Lib = Store(dao, clock, ids)
     val catalog: Catalog = tube.music
@@ -90,6 +101,12 @@ class Infra(
         )
 
     suspend fun warm() = tube.warm()
+
+    fun restore(r: Crate.Read) {
+        db.close()
+        backup.swap(r)
+        kv.save()
+    }
 
     fun close() {
         kv.save()
