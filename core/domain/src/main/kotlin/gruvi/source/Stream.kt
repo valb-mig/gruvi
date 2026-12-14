@@ -8,6 +8,7 @@ data class Stream(
     val headers: Map<String, String> = emptyMap(),
     val chunk: Long? = null,
     val hls: Boolean = false,
+    val loud: Double? = null,
 )
 
 data class Fmt(
