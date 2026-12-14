@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.roundToLong
@@ -345,6 +346,8 @@ class Deck(
             mpv.set("volume", volume.toString())
             sync()
         }
+
+    fun gain(db: Double) = run { mpv.set("volume-gain", "%.2f".format(Locale.ROOT, db)) }
 
     fun after(
         t: Track,

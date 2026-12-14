@@ -42,6 +42,8 @@ import java.util.Locale
 
 val br: Locale = Locale.forLanguageTag("pt-BR")
 
+fun decibels(db: Double): String = String.format(br, "%.1f dB", db).replace('-', '\u2212')
+
 @Composable
 fun label(k: Track.Kind): String =
     stringResource(

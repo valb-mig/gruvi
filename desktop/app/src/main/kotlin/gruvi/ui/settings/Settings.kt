@@ -53,6 +53,7 @@ import gruvi.ui.LocalShell
 import gruvi.ui.common.br
 import gruvi.ui.kit.Action
 import gruvi.ui.kit.Field
+import gruvi.ui.kit.Flip
 import gruvi.ui.kit.Ghost
 import gruvi.ui.kit.Glyph
 import gruvi.ui.kit.Icons
@@ -82,6 +83,8 @@ import gruvi.ui.res.guest_sub
 import gruvi.ui.res.here
 import gruvi.ui.res.intake
 import gruvi.ui.res.intake_sub
+import gruvi.ui.res.level
+import gruvi.ui.res.level_sub
 import gruvi.ui.res.max_sub
 import gruvi.ui.res.my_name
 import gruvi.ui.res.my_name_sub
@@ -138,7 +141,12 @@ fun Settings() {
             Part.entries.forEach { p -> Entry(p, p == on) { scope.launch { state.animateScrollToItem(p.ordinal) } } }
         }
         LazyColumn(Modifier.widthIn(max = 720.dp).fillMaxHeight(), state, contentPadding = Pad) {
-            item { Section(R.string.audio, stringResource(R.string.audio_sub)) { Quality() } }
+            item {
+                Section(R.string.audio, stringResource(R.string.audio_sub)) {
+                    Quality()
+                    Even()
+                }
+            }
             item { Section(R.string.picks, null) { Dial(Modifier.fillMaxWidth()) } }
             item { Section(R.string.sharing, null) { Share() } }
             item { Section(R.string.storage, null) { Store() } }
@@ -196,6 +204,15 @@ private fun Quality() {
             Choice(Tier.Max, 3, stringResource(R.string.max_sub), tier, now)
         }
         T(stringResource(R.string.quality_sub), Modifier.padding(horizontal = Space.xs), style = Kit.t.sub, color = Kit.c.faint)
+    }
+}
+
+@Composable
+private fun Even() {
+    val g = LocalGraph.current
+    val on by g.settings.level.collectAsState()
+    Rows {
+        Item(stringResource(R.string.level), stringResource(R.string.level_sub), { g.settings.level(!on) }, trail = { Flip(on) })
     }
 }
 
