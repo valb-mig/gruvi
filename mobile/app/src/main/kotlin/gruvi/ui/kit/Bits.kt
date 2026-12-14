@@ -33,6 +33,8 @@ fun <K> Pill(
     on: K,
     pick: (K) -> Unit,
     modifier: Modifier = Modifier,
+    mark: K = on,
+    fill: Boolean = false,
 ) {
     Row(
         modifier
@@ -44,14 +46,15 @@ fun <K> Pill(
             val sel = k == on
             Row(
                 Modifier
+                    .then(if (fill) Modifier.weight(1f) else Modifier)
                     .clip(RoundedCornerShape(50))
                     .background(if (sel) Kit.c.line else Color.Transparent)
                     .tap(press = 0.94f) { pick(k) }
                     .padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             ) {
-                if (sel) Dot(Kit.c.text)
+                if (k == mark) Dot(Kit.c.text)
                 T(
                     label,
                     style = Kit.t.strong.copy(fontSize = Kit.t.sub.fontSize),

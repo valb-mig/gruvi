@@ -66,6 +66,7 @@ fun Settings() {
                 Quality()
                 Even()
                 Fader()
+                Tuner()
             }
         }
         item { Section(R.string.storage) { Store() } }
@@ -144,6 +145,31 @@ private fun Fader() {
             T(stringResource(R.string.fade_sub), style = Kit.t.sub, color = Kit.c.sub)
         }
         Pill(Fade.steps.map { it to if (it == 0) off else "$it s" }, secs, g.settings::fade)
+    }
+}
+
+@UnstableApi
+@Composable
+private fun Tuner() {
+    val g = LocalGraph.current
+    val nav = LocalNav.current
+    val now by g.parts.out.collectAsState()
+    val outs by g.settings.eq.collectAsState()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(round)
+            .background(Kit.c.raised)
+            .tap(press = 0.98f) { nav.go(Key.Eq) }
+            .padding(Space.l),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.l),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+            T(stringResource(R.string.eq), style = Kit.t.strong)
+            T(stringResource(label(now)) + " · " + stringResource(label(outs.of(now).preset)), style = Kit.t.sub, color = Kit.c.sub)
+        }
+        Glyph(Icons.Right, size = 18.dp, tint = Kit.c.faint)
     }
 }
 

@@ -1,13 +1,20 @@
 package gruvi.infra.media
 
 import android.content.Context
+import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.os.Handler
+import android.os.Looper
 import gruvi.event.Ctx
 import gruvi.event.Route
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
@@ -45,6 +52,23 @@ class Net(ctx: Context) : Route {
             else -> Ctx.Out.Speaker
         }
     }
+
+    fun outs(): Flow<Ctx.Out> =
+        callbackFlow {
+            val cb =
+                object : AudioDeviceCallback() {
+                    override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) {
+                        trySend(out())
+                    }
+
+                    override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) {
+                        trySend(out())
+                    }
+                }
+            trySend(out())
+            am.registerAudioDeviceCallback(cb, Handler(Looper.getMainLooper()))
+            awaitClose { am.unregisterAudioDeviceCallback(cb) }
+        }.distinctUntilChanged()
 
     private companion object {
         val blue =
