@@ -240,6 +240,8 @@
     <string name="about">Sobre</string>
     <string name="about_sub">Tudo o que você ouve fica neste PC.</string>
     <string name="quality_sub">Vale pra tocar e pra baixar.</string>
+    <string name="level">Normalizar volume</string>
+    <string name="level_sub">Abaixa as músicas que vêm mais altas, pro volume não pular de uma pra outra.</string>
     <string name="eco_sub">Menor bitrate. Poupa dados e cache.</string>
     <string name="auto_sub">Max em rede livre, Eco em rede medida.</string>
     <string name="max_sub">Melhor stream disponível, sempre.</string>

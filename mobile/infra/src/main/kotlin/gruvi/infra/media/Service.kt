@@ -60,6 +60,7 @@ class Service : MediaLibraryService() {
         Watch(player, p, scope).attach()
         diary = Diary(player, p).also { it.attach() }
         Endless(player, p, scope).attach()
+        Gain(player, p, scope).attach()
         session =
             MediaLibrarySession
                 .Builder(this, player, Tree(p, scope, ::getString))

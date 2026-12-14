@@ -56,6 +56,7 @@ class Audio(
             headers = s.headers,
             chunk = s.rangeChunkSizeBytes.takeIf { (s.requireBoundedRange || s.useRangeChunks) && it > 0 },
             hls = s.mimeType?.contains("mpegurl", true) == true,
+            loud = s.loudnessDb,
         )
 
     private fun codec(s: ExtractedStream): Fmt.Codec {

@@ -33,8 +33,10 @@ class Line(
     private val hard = ConcurrentHashMap.newKeySet<String>()
     private val cur = MutableStateFlow<String?>(null)
     private val now = MutableStateFlow<Live?>(null)
+    private val level = MutableStateFlow<Double?>(null)
 
     val playing: StateFlow<Live?> = now.asStateFlow()
+    val loud: StateFlow<Double?> = level.asStateFlow()
 
     fun know(t: Track) {
         tracks[t.id.v] = t
@@ -43,6 +45,7 @@ class Line(
     fun focus(id: String?) {
         cur.value = id
         now.value = id?.let(live::get)
+        level.value = id?.let(::stored)
     }
 
     suspend fun track(id: String): Track =
@@ -58,7 +61,11 @@ class Line(
         val l = Live(t, src, s)
         live[id] = l
         kv.set("key.$id", l.key)
-        if (cur.value == id) now.value = l
+        kv.set("loud.$id", s.loud?.toString())
+        if (cur.value == id) {
+            now.value = l
+            level.value = s.loud
+        }
         if (old != null && old.key != l.key) throw Broke(Fault(Fault.Kind.Expired))
         return l
     }
@@ -66,6 +73,8 @@ class Line(
     fun known(id: String): String? = live[id]?.key
 
     fun last(id: String): String = kv.get("key.$id") ?: id
+
+    private fun stored(id: String): Double? = live[id]?.stream?.loud ?: kv.get("loud.$id")?.toDoubleOrNull()
 
     fun drop(id: String) {
         live.remove(id)

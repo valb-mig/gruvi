@@ -25,6 +25,7 @@ import gruvi.show.Reel
 import gruvi.show.Scout
 import gruvi.show.Show
 import gruvi.show.Tunes
+import gruvi.source.Level
 import gruvi.source.Resolve
 import gruvi.taste.Faves
 import gruvi.time.Clock
@@ -33,6 +34,7 @@ import gruvi.util.soft
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -92,6 +94,10 @@ class Graph {
                 .mapNotNull { it.track?.takeUnless(Show::of)?.artists?.firstOrNull { a -> a.id != null } }
                 .distinctUntilChanged()
                 .collect { soft { chef.touch(it) } }
+        }
+        bg.launch {
+            combine(line.loud, settings.level) { loud, on -> if (on) Level.gain(loud) else 0.0 }
+                .collect(deck::gain)
         }
         bg.launch {
             deck.now
