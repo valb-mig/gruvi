@@ -72,5 +72,6 @@ dependencies {
     implementation(libs.nav3.ui)
     implementation(libs.coil.compose)
     implementation(libs.coil.okhttp)
+    implementation(libs.glance.appwidget)
     implementation(libs.profileinstaller)
 }
