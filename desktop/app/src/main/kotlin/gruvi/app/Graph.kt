@@ -1,6 +1,7 @@
 package gruvi.app
 
 import gruvi.catalog.Photos
+import gruvi.event.Ctx
 import gruvi.event.Session
 import gruvi.event.Tracker
 import gruvi.infra.Infra
@@ -36,11 +37,15 @@ import gruvi.util.soft
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.system.exitProcess
 
@@ -62,6 +67,7 @@ class Graph {
     val health = Health(clock)
     val tracker = Tracker(infra.log, clock, Session(clock), net)
     val bg = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    val out: StateFlow<Ctx.Out?> = net.outs().stateIn(bg, SharingStarted.Eagerly, null)
     val feed = Feed(ok, line, infra.cache, infra.vault)
     private val proxy = Proxy(feed)
     private val vol = kv.get("volume")?.toIntOrNull() ?: 80
@@ -104,6 +110,7 @@ class Graph {
             combine(line.loud, settings.level) { loud, on -> if (on) Level.gain(loud) else 0.0 }
                 .collect(deck::gain)
         }
+        bg.launch { settings.curve(out.filterNotNull()).collect(deck::eq) }
         bg.launch {
             deck.now
                 .map { it.volume }

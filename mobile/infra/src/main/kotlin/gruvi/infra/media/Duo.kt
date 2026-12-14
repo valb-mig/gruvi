@@ -15,7 +15,10 @@ import gruvi.play.Fade
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -25,6 +28,7 @@ class Duo(
     private val b: ExoPlayer,
     private val attrs: AudioAttributes,
     private val secs: StateFlow<Int>,
+    fx: Flow<Boolean>,
     private val scope: CoroutineScope,
 ) : ForwardingSimpleBasePlayer(a) {
     private var lead = a
@@ -51,9 +55,13 @@ class Duo(
                     spare.stop()
                     primed = null
                 }
-                offload(it == 0)
                 arm()
             }
+        }
+        scope.launch {
+            combine(secs, fx) { s, on -> s == 0 && !on }
+                .distinctUntilChanged()
+                .collect(::offload)
         }
     }
 

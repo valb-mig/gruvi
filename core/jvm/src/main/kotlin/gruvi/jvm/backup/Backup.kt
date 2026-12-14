@@ -136,7 +136,7 @@ class Backup(
         private const val WEEK_MS = 7L * 24 * 60 * 60 * 1000
         private const val FOLDER = "backup.dir"
         private const val WEEK = "backup.week"
-        val KEYS = listOf("tier", "novelty", "level", "fade", "guests")
+        val KEYS = listOf("tier", "novelty", "level", "fade", "eq.speaker", "eq.wired", "eq.bluetooth", "guests")
         private const val LAST = "backup.last"
         private const val BUILD = "backup.build"
         private const val AUTO = "auto"

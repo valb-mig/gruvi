@@ -2,6 +2,7 @@ package gruvi.infra.media
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.media.AudioManager
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
@@ -13,12 +14,14 @@ import androidx.media3.session.MediaSession
 import gruvi.infra.Host
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.map
 
 @UnstableApi
 class Service : MediaLibraryService() {
     private val scope = MainScope()
     private var session: MediaLibrarySession? = null
     private var diary: Diary? = null
+    private var eq: Eq? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -29,11 +32,13 @@ class Service : MediaLibraryService() {
                 .setUsage(C.USAGE_MEDIA)
                 .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
                 .build()
-        val player = Duo(exo(p, attrs, true), exo(p, attrs, false), attrs, p.settings.fade, scope)
+        val sid = getSystemService(AudioManager::class.java).generateAudioSessionId()
+        val player = Duo(exo(p, attrs, true, sid), exo(p, attrs, false, sid), attrs, p.settings.fade, p.curve.map { !it.flat }, scope)
         Watch(player, p, scope).attach()
         diary = Diary(player, p).also { it.attach() }
         Endless(player, p, scope).attach()
-        Gain(player, p, scope).attach()
+        Gain(player, p, p.curve, scope).attach()
+        eq = Eq(this, sid, p.curve, scope).also { it.attach() }
         Keep(player, p.kv) { (application as Host).wall() }.attach()
         session =
             MediaLibrarySession
@@ -46,6 +51,7 @@ class Service : MediaLibraryService() {
         p: Parts,
         attrs: AudioAttributes,
         focus: Boolean,
+        sid: Int,
     ): ExoPlayer =
         ExoPlayer
             .Builder(this)
@@ -63,6 +69,7 @@ class Service : MediaLibraryService() {
                     .setBufferDurationsMs(30_000, 120_000, 1_500, 3_000)
                     .build(),
             ).build()
+            .also { it.audioSessionId = sid }
 
     override fun onGetSession(info: MediaSession.ControllerInfo): MediaLibrarySession? = session
 
@@ -73,6 +80,7 @@ class Service : MediaLibraryService() {
 
     override fun onDestroy() {
         diary?.close()
+        eq?.close()
         session?.run {
             player.release()
             release()

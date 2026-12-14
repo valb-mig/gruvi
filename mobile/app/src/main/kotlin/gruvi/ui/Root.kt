@@ -56,6 +56,7 @@ import gruvi.ui.player.Full
 import gruvi.ui.player.Mini
 import gruvi.ui.player.QueuePage
 import gruvi.ui.search.Search
+import gruvi.ui.settings.Eq
 import gruvi.ui.settings.Settings
 
 val LocalGraph = staticCompositionLocalOf<Graph> { error("graph") }
@@ -74,6 +75,8 @@ sealed interface Key {
     data object Queue : Key
 
     data object Diag : Key
+
+    data object Eq : Key
 
     data object Settings : Key
 
@@ -142,6 +145,7 @@ fun Root() {
             entry<Key.Recent> { Recent() }
             entry<Key.Queue> { QueuePage() }
             entry<Key.Diag> { Diag() }
+            entry<Key.Eq> { Eq() }
             entry<Key.Settings> { Settings() }
             entry<Key.Artist> { ArtistPage(it) }
             entry<Key.Album> { AlbumPage(it) }

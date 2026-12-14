@@ -245,6 +245,17 @@
     <string name="fade">Crossfade</string>
     <string name="fade_sub">Emenda o fim de uma música no começo da próxima. Álbum tocado na ordem continua sem emenda.</string>
     <string name="fade_off">Desligado</string>
+    <string name="eq">Equalizador</string>
+    <string name="eq_sub">Um ajuste pra cada saída, trocado sozinho quando ela muda.</string>
+    <string name="eq_note">Plano não mexe no som. Com ganho, o volume desce um pouco pra não distorcer.</string>
+    <string name="eq_flat">Plano</string>
+    <string name="eq_bass">Graves</string>
+    <string name="eq_voice">Voz</string>
+    <string name="eq_treble">Agudos</string>
+    <string name="eq_custom">Personalizado</string>
+    <string name="out_speaker">Alto-falante</string>
+    <string name="out_wired">Fone</string>
+    <string name="out_bluetooth">Bluetooth</string>
     <string name="eco_sub">Menor bitrate. Poupa dados e cache.</string>
     <string name="auto_sub">Max em rede livre, Eco em rede medida.</string>
     <string name="max_sub">Melhor stream disponível, sempre.</string>
