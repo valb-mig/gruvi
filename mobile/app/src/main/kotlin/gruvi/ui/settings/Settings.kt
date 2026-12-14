@@ -69,6 +69,7 @@ fun Settings() {
             }
         }
         item { Section(R.string.storage) { Store() } }
+        item { Section(R.string.backup) { Safe() } }
         item { Section(R.string.about) { About() } }
     }
 }

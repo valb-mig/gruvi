@@ -21,6 +21,7 @@ class App :
     override val parts get() = graph.parts
     override val chef get() = graph.chef
     override val mixes get() = graph.mixes
+    override val backup get() = graph.backup
 
     override fun wall() {
         graph.wall.tryEmit(Unit)

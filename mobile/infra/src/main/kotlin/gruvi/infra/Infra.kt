@@ -15,9 +15,12 @@ import gruvi.db.Ties
 import gruvi.event.Log
 import gruvi.graph.Links
 import gruvi.infra.db.Db
+import gruvi.infra.db.Raw
 import gruvi.infra.kv.Prefs
 import gruvi.infra.media.Net
 import gruvi.infra.token.Token
+import gruvi.jvm.backup.Backup
+import gruvi.jvm.backup.Crate
 import gruvi.jvm.kv.Kv
 import gruvi.jvm.kv.Settings
 import gruvi.jvm.lyric.Lrclib
@@ -34,18 +37,27 @@ import gruvi.tag.Labels
 import gruvi.tag.Tags
 import gruvi.taste.History
 import gruvi.time.Clock
+import gruvi.util.soft
+import java.io.File
 
 class Infra(
     ctx: Context,
     clock: Clock,
     lastfm: String,
+    version: String,
+    from: String,
 ) {
     val kv: Kv = Prefs(ctx)
     val ok = Http.ok()
     private val http = Http.ktor(ok)
     private val tube = Tube(http, kv, Token(ctx))
     private val ids = Ids(kv.get("dev") ?: Ids.fresh().also { kv.set("dev", it) })
-    private val db = Db.open(ctx, ids.dev)
+    val backup = Backup(ctx.getDatabasePath("gruvi.db"), File(ctx.filesDir, "backup"), kv, Db.VERSION, version, from, ::Raw)
+    private val db =
+        run {
+            soft { backup.guard() }
+            Db.open(ctx, ids.dev)
+        }
     private val dao = db.dao()
     val lib: Lib = Store(dao, clock, ids)
     val catalog: Catalog = tube.music
@@ -64,4 +76,9 @@ class Infra(
     val net = Net(ctx)
 
     suspend fun warm() = tube.warm()
+
+    fun restore(r: Crate.Read) {
+        db.close()
+        backup.swap(r)
+    }
 }
