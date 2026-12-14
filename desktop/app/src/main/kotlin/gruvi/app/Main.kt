@@ -61,7 +61,11 @@ fun main(args: Array<String>) {
         return
     }
     val g = Graph()
-    val shell = Shell().apply { shown = "--tray" !in args }
+    val shell =
+        Shell().apply {
+            shown = "--tray" !in args
+            intro = shown
+        }
     val ui = CoroutineScope(SupervisorJob() + Dispatchers.Swing)
     val open: (String) -> Unit = { t -> uri(t)?.let { ui.launch { receive(g, shell, it) } } }
     Mpris(g.deck, { ui.launch { shell.shown = true } }, { ui.launch { quit(g) } }, open, g.bg)
@@ -188,6 +192,10 @@ private fun keys(
     shell: Shell,
 ): Boolean {
     if (e.type != KeyEventType.KeyDown) return false
+    if (shell.intro) {
+        shell.intro = false
+        return true
+    }
     val ctrl = e.isCtrlPressed
     when {
         e.key == Key.Spacebar && !ctrl -> g.deck.toggle()
