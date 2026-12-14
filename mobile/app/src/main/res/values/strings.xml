@@ -241,6 +241,9 @@
     <string name="quality_sub">Vale pra tocar e pra baixar.</string>
     <string name="level">Normalizar volume</string>
     <string name="level_sub">Abaixa as músicas que vêm mais altas, pro volume não pular de uma pra outra.</string>
+    <string name="fade">Crossfade</string>
+    <string name="fade_sub">Emenda o fim de uma música no começo da próxima. Álbum tocado na ordem continua sem emenda.</string>
+    <string name="fade_off">Desligado</string>
     <string name="eco_sub">Menor bitrate. Poupa dados e cache.</string>
     <string name="auto_sub">Max no Wi-Fi, Eco no 4G.</string>
     <string name="max_sub">Melhor stream disponível, sempre.</string>
