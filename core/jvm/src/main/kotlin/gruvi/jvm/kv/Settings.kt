@@ -1,10 +1,16 @@
 package gruvi.jvm.kv
 
+import gruvi.eq.Curve
+import gruvi.eq.Outs
+import gruvi.event.Ctx.Out
 import gruvi.play.Fade
 import gruvi.source.Tier
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 class Settings(private val kv: Kv) {
     private val t = MutableStateFlow(kv.get("tier")?.let { runCatching { Tier.valueOf(it) }.getOrNull() } ?: Tier.Auto)
@@ -22,6 +28,22 @@ class Settings(private val kv: Kv) {
     private val f = MutableStateFlow(kv.get("fade")?.toIntOrNull()?.takeIf { it in Fade.steps } ?: 0)
 
     val fade: StateFlow<Int> = f.asStateFlow()
+
+    private val e = MutableStateFlow(Outs.slots.fold(Outs()) { o, s -> o.put(s, Curve.parse(kv.get(key(s)))) })
+
+    val eq: StateFlow<Outs> = e.asStateFlow()
+
+    fun eq(
+        out: Out,
+        c: Curve,
+    ) {
+        e.value = e.value.put(out, c)
+        kv.set(key(Outs.slot(out)), c.text())
+    }
+
+    fun curve(outs: Flow<Out>): Flow<Curve> = combine(eq, outs) { e, o -> e.of(o) }.distinctUntilChanged()
+
+    private fun key(o: Out) = "eq." + o.name.lowercase()
 
     fun tier(v: Tier) {
         t.value = v
