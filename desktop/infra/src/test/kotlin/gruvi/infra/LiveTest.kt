@@ -26,7 +26,7 @@ class LiveTest {
             val line = Line(resolve, infra.streams, infra.catalog, infra.kv) { Tier.Max }
             val feed = Feed(infra.ok, line, infra.cache, infra.vault)
             val proxy = Proxy(feed)
-            val deck = Deck(infra.mpv(15), proxy)
+            val deck = Deck(infra.mpv(15), infra.mpv(15), proxy) { 0 }
             deck.listen(
                 object : Deck.Ear {
                     override fun phase(p: Deck.Phase) = println("phase $p")
