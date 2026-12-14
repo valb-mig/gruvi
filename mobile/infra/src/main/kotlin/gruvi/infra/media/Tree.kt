@@ -69,6 +69,15 @@ class Tree(
         pl.play()
     }
 
+    override fun onPlaybackResumption(
+        session: MediaSession,
+        controller: MediaSession.ControllerInfo,
+        isForPlayback: Boolean,
+    ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+        val s = Keep.load(p.kv) ?: return Futures.immediateFailedFuture(UnsupportedOperationException())
+        return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(s.items, s.at, s.ms))
+    }
+
     override fun onAddMediaItems(
         session: MediaSession,
         controller: MediaSession.ControllerInfo,

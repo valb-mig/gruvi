@@ -21,6 +21,7 @@ import gruvi.ui.Root
 import gruvi.ui.kit.Theme
 import gruvi.ui.share.open
 import gruvi.ui.share.text
+import gruvi.ui.widget.FULL
 import kotlinx.coroutines.launch
 
 @UnstableApi
@@ -34,6 +35,7 @@ class Main : ComponentActivity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
         if (state == null) take(intent)
+        if (intent.getBooleanExtra(FULL, false)) g.full.value = true
         val fresh = state == null
         setContent {
             Theme {
@@ -48,6 +50,7 @@ class Main : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         take(intent)
+        if (intent.getBooleanExtra(FULL, false)) (application as App).graph.full.value = true
     }
 
     private fun take(i: Intent) {
