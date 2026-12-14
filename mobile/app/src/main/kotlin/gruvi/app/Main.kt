@@ -10,7 +10,12 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.media3.common.util.UnstableApi
+import gruvi.ui.Intro
 import gruvi.ui.LocalGraph
 import gruvi.ui.Root
 import gruvi.ui.kit.Theme
@@ -29,9 +34,13 @@ class Main : ComponentActivity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
         if (state == null) take(intent)
+        val fresh = state == null
         setContent {
             Theme {
-                CompositionLocalProvider(LocalGraph provides g) { Root() }
+                CompositionLocalProvider(LocalGraph provides g) {
+                    var intro by rememberSaveable { mutableStateOf(fresh) }
+                    Intro(intro, { intro = false }) { Root() }
+                }
             }
         }
     }
