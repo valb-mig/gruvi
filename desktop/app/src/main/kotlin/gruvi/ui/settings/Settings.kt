@@ -154,6 +154,7 @@ fun Settings() {
                     Quality()
                     Even()
                     Fader()
+                    Tuner()
                 }
             }
             item { Section(R.string.picks, null) { Dial(Modifier.fillMaxWidth()) } }

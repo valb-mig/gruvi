@@ -1,5 +1,6 @@
 package gruvi.infra.media
 
+import gruvi.eq.Curve
 import gruvi.event.Ctx.From
 import gruvi.infra.mpv.Mpv
 import gruvi.play.Fade
@@ -73,9 +74,10 @@ class Deck(
         var ready = false
         var norm = 0.0
         var dip = 0.0
+        var pre = 0.0
 
         fun apply() {
-            mpv.set("volume-gain", "%.2f".format(Locale.ROOT, norm + dip))
+            mpv.set("volume-gain", "%.2f".format(Locale.ROOT, norm + dip + pre))
         }
 
         fun clear() {
@@ -106,6 +108,7 @@ class Deck(
     private var lead = 0
     private var tail: Voice? = null
     private var span = 0L
+    private var curve = Curve.Flat
     private val mpv get() = voices[lead].mpv
     private val spare get() = voices[1 - lead]
     private val s = MutableStateFlow(Now())
@@ -116,7 +119,7 @@ class Deck(
 
     init {
         voices.forEach { v ->
-            v.mpv.set("af", "@lvl:lavfi=[astats=metadata=1:reset=1]")
+            v.mpv.set("af", chain(curve))
             v.mpv.observe(listOf("pause", "paused-for-cache"), listOf("time-pos", "duration"))
             v.mpv.start { e -> scope.launch { on(v, e) } }
         }
@@ -480,6 +483,27 @@ class Deck(
             voices[lead].norm = db
             voices[lead].apply()
         }
+
+    fun eq(c: Curve) =
+        run {
+            val was = curve
+            curve = c
+            voices.forEach { v ->
+                if (c.flat != was.flat) {
+                    v.mpv.set("af", chain(c))
+                } else if (!c.flat) {
+                    c.gains.forEachIndexed { i, g -> if (g != was.gains[i]) v.mpv.cmd("af-command", "eq", "g", "$g", "equalizer@b$i") }
+                }
+                v.pre = c.pre.toDouble()
+                v.apply()
+            }
+        }
+
+    private fun chain(c: Curve): String {
+        val bands = c.gains.mapIndexed { i, g -> "equalizer@b$i=f=${Curve.hz[i]}:t=o:w=2:g=$g" }
+        val eq = if (c.flat) null else "@eq:lavfi=[${bands.joinToString(",")}]"
+        return listOfNotNull(eq, "@lvl:lavfi=[astats=metadata=1:reset=1]").joinToString(",")
+    }
 
     fun after(
         t: Track,

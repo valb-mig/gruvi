@@ -33,6 +33,7 @@ fun <K> Pill(
     on: K,
     pick: (K) -> Unit,
     modifier: Modifier = Modifier,
+    mark: K = on,
 ) {
     Row(
         modifier
@@ -51,7 +52,7 @@ fun <K> Pill(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                if (sel) Dot(Kit.c.text)
+                if (k == mark) Dot(Kit.c.text)
                 T(
                     label,
                     style = Kit.t.strong.copy(fontSize = Kit.t.sub.fontSize),
