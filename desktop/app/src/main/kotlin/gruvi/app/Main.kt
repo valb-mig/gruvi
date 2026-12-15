@@ -56,6 +56,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.swing.Swing
 import okio.Path.Companion.toOkioPath
 import org.jetbrains.compose.resources.stringResource
+import java.awt.GraphicsEnvironment
 
 fun main(args: Array<String>) {
     if (Setup.hook(args)) return
@@ -149,7 +150,7 @@ private fun ApplicationScope.Main(
     g: Graph,
     shell: Shell,
 ) {
-    val state = rememberWindowState(size = DpSize(1280.dp, 820.dp), position = WindowPosition(Alignment.Center))
+    val state = rememberWindowState(size = fit(), position = WindowPosition(Alignment.Center))
     Window(
         onCloseRequest = { shell.shown = false },
         state = state,
@@ -221,6 +222,11 @@ private fun keys(
         else -> return false
     }
     return true
+}
+
+private fun fit(): DpSize {
+    val area = GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
+    return DpSize(minOf(1280f, area.width * 0.92f).dp, minOf(820f, area.height * 0.92f).dp)
 }
 
 private fun name() {
