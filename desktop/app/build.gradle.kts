@@ -105,7 +105,7 @@ compose.desktop {
             )
         if (!windows) jvmArgs += "--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED"
         nativeDistributions {
-            targetFormats(TargetFormat.AppImage, TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.Msi)
+            targetFormats(TargetFormat.AppImage, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "gruvi"
             packageVersion = version.toString()
             description = "Player de YouTube Music"
@@ -134,11 +134,6 @@ compose.desktop {
             }
             windows {
                 iconFile.set(project.file("icon.ico"))
-                installationPath = "Programs\\gruvi"
-                perUserInstall = true
-                menu = true
-                menuGroup = "gruvi"
-                upgradeUuid = "c1fbef6e-22f6-493c-b846-87dc1cd965cc"
             }
         }
         buildTypes.release.proguard {

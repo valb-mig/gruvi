@@ -32,6 +32,7 @@ import gruvi.infra.os.Dirs
 import gruvi.infra.os.Os
 import gruvi.infra.os.Solo
 import gruvi.infra.win.Scheme
+import gruvi.infra.win.Setup
 import gruvi.ui.LocalGraph
 import gruvi.ui.Root
 import gruvi.ui.Shell
@@ -57,6 +58,7 @@ import okio.Path.Companion.toOkioPath
 import org.jetbrains.compose.resources.stringResource
 
 fun main(args: Array<String>) {
+    if (Setup.hook(args)) return
     name()
     val link = args.filterNot { it.startsWith("--") }.firstNotNullOfOrNull(::uri)
     if (!solo.claim(link.orEmpty())) return

@@ -16,6 +16,10 @@ object Scheme {
         }
     }
 
+    fun unbind() {
+        runCatching { Native.load("advapi32", Reg::class.java).RegDeleteTreeW(user, WString(ROOT)) }
+    }
+
     private fun put(
         api: Reg,
         path: String,
@@ -32,6 +36,11 @@ object Scheme {
             type: Int,
             data: WString,
             size: Int,
+        ): Int
+
+        fun RegDeleteTreeW(
+            key: Pointer,
+            sub: WString,
         ): Int
     }
 
