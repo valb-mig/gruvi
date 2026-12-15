@@ -33,6 +33,14 @@ class Solo(
         }
     }
 
+    fun stop() {
+        if (!send(QUIT)) return
+        repeat(100) {
+            if (!at.path.toFile().exists()) return
+            Thread.sleep(100)
+        }
+    }
+
     override fun close() {
         val s = server ?: return
         server = null
@@ -49,7 +57,8 @@ class Solo(
             true
         }.getOrDefault(false)
 
-    private companion object {
-        const val MAX = 64 * 1024
+    companion object {
+        const val QUIT = "--quit"
+        private const val MAX = 64 * 1024
     }
 }

@@ -32,7 +32,6 @@ import gruvi.infra.os.Dirs
 import gruvi.infra.os.Os
 import gruvi.infra.os.Solo
 import gruvi.infra.win.Scheme
-import gruvi.infra.win.Setup
 import gruvi.ui.LocalGraph
 import gruvi.ui.Root
 import gruvi.ui.Shell
@@ -59,7 +58,7 @@ import org.jetbrains.compose.resources.stringResource
 import java.awt.GraphicsEnvironment
 
 fun main(args: Array<String>) {
-    if (Setup.hook(args)) return
+    if (Solo.QUIT in args) return solo.stop()
     name()
     val link = args.filterNot { it.startsWith("--") }.firstNotNullOfOrNull(::uri)
     if (!solo.claim(link.orEmpty())) return
@@ -73,7 +72,13 @@ fun main(args: Array<String>) {
     val ui = CoroutineScope(SupervisorJob() + Dispatchers.Swing)
     val open: (String) -> Unit = { t -> uri(t)?.let { ui.launch { receive(g, shell, it) } } }
     val raise = { ui.launch { shell.raise() } }
-    solo.serve { t -> if (t.isBlank()) raise() else open(t) }
+    solo.serve { t ->
+        when {
+            t == Solo.QUIT -> ui.launch { quit(g) }
+            t.isBlank() -> raise()
+            else -> open(t)
+        }
+    }
     Mpris(g.deck, { raise() }, { ui.launch { quit(g) } }, open, g.bg)
     link?.let(open)
     Ping(g, shell, g.bg).start()
