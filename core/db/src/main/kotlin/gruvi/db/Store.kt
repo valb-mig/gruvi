@@ -1,6 +1,7 @@
 package gruvi.db
 
 import gruvi.jvm.codec.json
+import gruvi.lib.Covers
 import gruvi.lib.Lib
 import gruvi.lib.Playlist
 import gruvi.time.Clock
@@ -14,6 +15,7 @@ class Store(
     private val dao: Dao,
     private val clock: Clock,
     private val ids: Ids,
+    private val covers: Covers = Covers.None,
 ) : Lib {
     override suspend fun keep(t: Track) = dao.put(t.row())
 
@@ -32,7 +34,11 @@ class Store(
 
     override fun lists() =
         dao.lists().map { r ->
-            r.map { Playlist(Playlist.Id(it.id), it.name, it.n, it.ms, it.art?.let(::Art)) }
+            r.map {
+                val id = Playlist.Id(it.id)
+                val own = covers.of(id)
+                Playlist(id, it.name, it.n, it.ms, own ?: it.art?.let(::Art), own != null)
+            }
         }
 
     override fun list(id: Playlist.Id) = dao.list(id.v).map { r -> r.map { it.track() } }
@@ -41,7 +47,15 @@ class Store(
 
     override suspend fun rename(id: Playlist.Id, name: String) = dao.rename(id.v, name, clock.now())
 
-    override suspend fun drop(id: Playlist.Id) = dao.drop(id.v)
+    override suspend fun drop(id: Playlist.Id) {
+        dao.drop(id.v)
+        covers.set(id, null)
+    }
+
+    override suspend fun cover(id: Playlist.Id, image: ByteArray?) {
+        covers.set(id, image)
+        dao.touch(id.v, clock.now())
+    }
 
     override suspend fun add(id: Playlist.Id, t: Track) = dao.append(id.v, t.row(), clock.now(), ids)
 

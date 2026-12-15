@@ -30,6 +30,8 @@ interface Lib {
 
     suspend fun move(id: Playlist.Id, from: Int, to: Int)
 
+    suspend fun cover(id: Playlist.Id, image: ByteArray?)
+
     fun artists(): Flow<List<Artist>>
 
     fun follows(id: Artist.Id): Flow<Boolean>
