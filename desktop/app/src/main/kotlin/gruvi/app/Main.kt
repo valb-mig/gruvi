@@ -34,6 +34,7 @@ import gruvi.infra.dbus.Mpris
 import gruvi.infra.os.Dirs
 import gruvi.infra.os.Os
 import gruvi.infra.os.Solo
+import gruvi.infra.win.Caption
 import gruvi.infra.win.Scheme
 import gruvi.infra.win.Taskbar
 import gruvi.ui.LocalGraph
@@ -61,6 +62,8 @@ import kotlinx.coroutines.swing.Swing
 import okio.Path.Companion.toOkioPath
 import org.jetbrains.compose.resources.stringResource
 import java.awt.GraphicsEnvironment
+import java.awt.event.WindowAdapter
+import java.awt.event.WindowEvent
 
 fun main(args: Array<String>) {
     if (Solo.QUIT in args) return solo.stop()
@@ -182,6 +185,17 @@ private fun ApplicationScope.Main(
         LaunchedEffect(focused) { shell.focused = focused }
         LaunchedEffect(shell.front) { if (shell.front > 0) window.toFront() }
         DisposableEffect(Unit) { onDispose { shell.focused = false } }
+        if (Os.windows) {
+            DisposableEffect(window) {
+                val opened =
+                    object : WindowAdapter() {
+                        override fun windowOpened(e: WindowEvent) = Caption.paint(window)
+                    }
+                if (window.isDisplayable) Caption.paint(window)
+                window.addWindowListener(opened)
+                onDispose { window.removeWindowListener(opened) }
+            }
+        }
         if (shell.shown) Theme { Root(shell) }
     }
 }
