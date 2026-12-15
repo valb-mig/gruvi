@@ -1,15 +1,34 @@
 package gruvi.infra.os
 
-import java.util.concurrent.TimeUnit
+import java.awt.Toolkit
+import java.awt.datatransfer.DataFlavor
+import java.awt.datatransfer.StringSelection
+import java.awt.datatransfer.Transferable
+import java.awt.datatransfer.UnsupportedFlavorException
+import java.io.File
+import javax.imageio.ImageIO
 
 object Clip {
-    fun put(
-        bytes: ByteArray,
-        type: String = "text/plain",
-    ): Boolean =
+    fun text(s: String): Boolean = put { StringSelection(s) }
+
+    fun image(png: ByteArray): Boolean = put { Item(DataFlavor.imageFlavor, ImageIO.read(png.inputStream())!!) }
+
+    fun file(f: File): Boolean = put { Item(DataFlavor.javaFileListFlavor, listOf(f)) }
+
+    private fun put(item: () -> Transferable): Boolean =
         runCatching {
-            val p = ProcessBuilder("wl-copy", "--type", type).start()
-            p.outputStream.use { it.write(bytes) }
-            p.waitFor(3, TimeUnit.SECONDS) && p.exitValue() == 0
+            Toolkit.getDefaultToolkit().systemClipboard.setContents(item(), null)
+            true
         }.getOrDefault(false)
+
+    private class Item(
+        private val flavor: DataFlavor,
+        private val data: Any,
+    ) : Transferable {
+        override fun getTransferDataFlavors() = arrayOf(flavor)
+
+        override fun isDataFlavorSupported(f: DataFlavor) = f == flavor
+
+        override fun getTransferData(f: DataFlavor): Any = if (f == flavor) data else throw UnsupportedFlavorException(f)
+    }
 }

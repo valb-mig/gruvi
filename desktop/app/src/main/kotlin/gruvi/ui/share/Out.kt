@@ -65,7 +65,7 @@ fun Ways(
         sheets.close()
         g.bg.launch {
             val l = soft { pack().link() } ?: return@launch
-            if (Clip.put(l.toByteArray())) shell.note = getString(R.string.link_copied)
+            if (Clip.text(l)) shell.note = getString(R.string.link_copied)
         }
     })
 }
@@ -122,6 +122,6 @@ private fun write(
     val dir = Dirs.user("DOWNLOAD", "Downloads").resolve("gruvi").apply { mkdirs() }
     val f = dir.resolve(name.replace(bad, "_").trim().ifEmpty { "gruvi" } + ".gruvi")
     f.writeText(p.json())
-    Clip.put((f.toPath().toUri().toString() + "\r\n").toByteArray(), "text/uri-list")
+    Clip.file(f)
     return f
 }

@@ -40,7 +40,7 @@ suspend fun send(
     return withContext(Dispatchers.IO) {
         val file = Dirs.user("PICTURES", "Pictures").resolve("gruvi").apply { mkdirs() }.resolve("gruvi-$name.png")
         file.writeBytes(png)
-        Clip.put(png, "image/png")
+        Clip.image(png)
         file
     }
 }
