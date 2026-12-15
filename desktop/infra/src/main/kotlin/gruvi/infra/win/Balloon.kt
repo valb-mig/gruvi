@@ -9,7 +9,7 @@ import java.io.File
 import javax.swing.Timer
 
 class Balloon(
-    private val icon: Image,
+    private val icon: () -> Image,
 ) : Toast {
     private var tray: TrayIcon? = null
     private val drop = Timer(6_000) { remove() }.apply { isRepeats = false }
@@ -28,7 +28,7 @@ class Balloon(
 
     private fun add(): TrayIcon? =
         runCatching {
-            TrayIcon(icon, "gruvi").apply {
+            TrayIcon(icon(), "gruvi").apply {
                 isImageAutoSize = true
                 SystemTray.getSystemTray().add(this)
             }

@@ -5,6 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -32,6 +35,7 @@ import gruvi.infra.os.Dirs
 import gruvi.infra.os.Os
 import gruvi.infra.os.Solo
 import gruvi.infra.win.Scheme
+import gruvi.infra.win.Taskbar
 import gruvi.ui.LocalGraph
 import gruvi.ui.Root
 import gruvi.ui.Shell
@@ -51,6 +55,7 @@ import gruvi.ui.share.uri
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.swing.Swing
 import okio.Path.Companion.toOkioPath
@@ -116,7 +121,7 @@ private fun quit(g: Graph) {
     kotlin.system.exitProcess(0)
 }
 
-private val glyph by lazy { bitmap("/tray.png") }
+fun glyph(light: Boolean) = if (light) "/tray-dark.png" else "/tray.png"
 
 @Composable
 private fun ApplicationScope.Shelltray(
@@ -132,8 +137,17 @@ private fun ApplicationScope.Shelltray(
             stringResource(R.string.mini),
             stringResource(R.string.quit),
         )
+    val light by produceState(false) {
+        if (Os.windows) {
+            while (true) {
+                value = Taskbar.light()
+                delay(5_000)
+            }
+        }
+    }
+    val icon = remember(light) { bitmap(glyph(light)) }
     Tray(
-        icon = glyph,
+        icon = icon,
         tooltip = "gruvi",
         primaryAction = { shell.shown = !shell.shown },
         menuContent = {
