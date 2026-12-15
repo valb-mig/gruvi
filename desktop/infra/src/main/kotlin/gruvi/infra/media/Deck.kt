@@ -65,6 +65,8 @@ class Deck(
         fun changed() {}
 
         fun near(next: Cue) {}
+
+        fun seeked() {}
     }
 
     private class Voice(
@@ -435,26 +437,21 @@ class Deck(
 
     fun next() = run { next(false)?.let { load(it, Why.Pick) } }
 
-    fun prev() =
-        run {
-            if (ms.get() > 3_000) {
-                mpv.async("seek", "0", "absolute")
-            } else {
-                prior()?.let { load(it, Why.Pick) } ?: mpv.async("seek", "0", "absolute")
-            }
-        }
+    fun prev() = run { prior()?.takeIf { ms.get() <= 3_000 }?.let { load(it, Why.Pick) } ?: to(0) }
 
-    fun seek(ms: Long) =
-        run {
-            settle()
-            this.ms.set(ms)
-            if (phase == Phase.Idle && at in items.indices) {
-                load(at, Why.Seek, ms)
-            } else {
-                mpv.async("seek", (ms / 1000.0).toString(), "absolute")
-            }
-            sync()
+    fun seek(ms: Long) = run { to(ms) }
+
+    private fun to(ms: Long) {
+        settle()
+        this.ms.set(ms)
+        if (phase == Phase.Idle && at in items.indices) {
+            load(at, Why.Seek, ms)
+        } else {
+            mpv.async("seek", (ms / 1000.0).toString(), "absolute")
         }
+        sync()
+        ears.forEach { it.seeked() }
+    }
 
     fun jump(i: Int) = run { if (i in items.indices) load(i, Why.Pick) }
 
