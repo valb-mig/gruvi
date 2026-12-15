@@ -19,6 +19,13 @@ val lastfm = System.getenv("LASTFM_KEY") ?: local.getProperty("lastfm.key").orEm
 val discord = providers.gradleProperty("discord").getOrElse("")
 val runtime = providers.environmentVariable("GRUVI_JDK").getOrElse("/usr/lib/jvm/java-27-openjdk")
 val windows = providers.systemProperty("os.name").get().startsWith("Windows")
+val vm =
+    listOf(
+        "-Xmx512m",
+        "-XX:+UseSerialGC",
+        "-Dsun.java2d.uiScale.enabled=true",
+        "--enable-native-access=ALL-UNNAMED",
+    )
 
 kotlin {
     jvmToolchain(17)
@@ -96,13 +103,7 @@ compose.desktop {
     application {
         mainClass = "gruvi.app.MainKt"
         javaHome = runtime
-        jvmArgs +=
-            listOf(
-                "-Xmx512m",
-                "-XX:+UseSerialGC",
-                "-Dsun.java2d.uiScale.enabled=true",
-                "--enable-native-access=ALL-UNNAMED",
-            )
+        jvmArgs += vm
         if (!windows) jvmArgs += "--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED"
         nativeDistributions {
             targetFormats(TargetFormat.AppImage, TargetFormat.Deb, TargetFormat.Rpm)
@@ -140,4 +141,37 @@ compose.desktop {
             isEnabled.set(false)
         }
     }
+}
+
+val skia =
+    configurations.runtimeClasspath.get().copyRecursive().apply {
+        dependencies.add(project.dependencies.create("org.jetbrains.compose.desktop:desktop-jvm-windows-x64:${libs.versions.cmp.get()}"))
+    }
+
+val launcher =
+    tasks.register("launcher") {
+        val out = layout.buildDirectory.file("launcher/gruvi.cmd")
+        val line = vm.joinToString(" ")
+        inputs.property("line", line)
+        outputs.file(out)
+        doLast {
+            val cmd =
+                listOf(
+                    "@echo off",
+                    "set java=%~dp0..\\jre\\bin\\java.exe",
+                    "if not exist \"%java%\" set java=java",
+                    "\"%java%\" $line \"-Dcompose.application.resources.dir=%~dp0native\" -cp \"%~dp0lib\\*\" gruvi.app.MainKt %*",
+                )
+            out.get().asFile.writeText(cmd.joinToString("\r\n", postfix = "\r\n"))
+        }
+    }
+
+tasks.register<Sync>("windows") {
+    into(providers.gradleProperty("into").orElse(layout.buildDirectory.dir("windows").map { it.asFile.path }))
+    from(launcher)
+    into("lib") {
+        from(tasks.jar)
+        from(skia)
+    }
+    into("native") { from(layout.buildDirectory.dir("native/windows-x64")) }
 }
