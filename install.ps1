@@ -1,19 +1,13 @@
 param([switch]$Remove)
 
 $repo = 'valb-mig/gruvi'
-$root = Join-Path $env:LOCALAPPDATA 'valb-mig.gruvi'
-
-function Stop-IfRunning {
-    $open = Get-Process gruvi -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($root, 'OrdinalIgnoreCase') }
-    if ($open) { throw 'gruvi: feche o gruvi antes (bandeja > Sair) e rode de novo.' }
-}
+$dst = Join-Path $env:LOCALAPPDATA 'Programs\gruvi'
 
 function Remove-Gruvi {
     $ErrorActionPreference = 'Stop'
-    Stop-IfRunning
-    $update = Join-Path $root 'Update.exe'
-    if (-not (Test-Path $update)) { throw 'gruvi: não achei o gruvi instalado.' }
-    Start-Process $update -ArgumentList 'uninstall', '--silent' -Wait
+    $uninstall = Join-Path $dst 'unins000.exe'
+    if (-not (Test-Path $uninstall)) { throw 'gruvi: não achei o gruvi instalado.' }
+    Start-Process $uninstall -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
     Write-Host "gruvi removido. Seus dados continuam em $env:APPDATA\gruvi e $env:LOCALAPPDATA\gruvi."
 }
 
@@ -29,12 +23,11 @@ function Install-Gruvi {
     }
     if (-not $tag) { throw "gruvi: não achei nenhuma release do PC para Windows em github.com/$repo/releases" }
 
-    Stop-IfRunning
     $setup = Join-Path ([IO.Path]::GetTempPath()) "gruvi-setup-$([guid]::NewGuid()).exe"
     try {
         Write-Host "Baixando gruvi $tag..."
         Invoke-WebRequest "https://github.com/$repo/releases/download/$tag/gruvi-setup.exe" -OutFile $setup -UseBasicParsing
-        Start-Process $setup -ArgumentList '--silent' -Wait
+        Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
     } finally {
         Remove-Item $setup -Force -ErrorAction SilentlyContinue
     }
