@@ -35,6 +35,7 @@ import gruvi.app.R
 import gruvi.track.Track
 import gruvi.ui.LocalGraph
 import gruvi.ui.common.Top
+import gruvi.ui.common.menu
 import gruvi.ui.kit.Empty
 import gruvi.ui.kit.Ghost
 import gruvi.ui.kit.Glyph
@@ -92,7 +93,7 @@ fun QueuePage() {
             if (i > now.at) {
                 Next(t, i, now.at + 1, q.lastIndex, drag)
             } else {
-                Line(t.title, t.by, { g.deck.jump(i) }, art = t.art, active = i == now.at)
+                Line(t.title, t.by, { g.deck.jump(i) }, art = t.art, active = i == now.at, long = menu(t))
             }
         }
     }
@@ -166,5 +167,6 @@ private fun Next(
             }
         },
         trail = { Ghost(Icons.Close, { g.deck.drop(i) }) },
+        long = menu(t),
     )
 }

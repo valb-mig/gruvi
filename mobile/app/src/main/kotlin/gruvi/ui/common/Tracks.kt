@@ -115,8 +115,7 @@ fun TrackLine(
     by: String? = t.by,
 ) {
     val g = LocalGraph.current
-    val sheets = LocalSheets.current
-    val menu = { sheets.open { TrackMenu(t, from, extra) } }
+    val menu = menu(t, from, extra)
     val num: (@Composable () -> Unit)? = n?.let { { Num(it, active) } }
     val side = n != null
     val liked by remember(t.id) { g.lib.liked(t.id) }.collectAsState(false)
@@ -153,6 +152,17 @@ private fun Num(
     Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) {
         if (active) Glyph(Icons.Wave, size = 16.dp, tint = Kit.c.text) else T("$n", style = Kit.t.sub, color = Kit.c.sub)
     }
+}
+
+@UnstableApi
+@Composable
+fun menu(
+    t: Track,
+    from: From = From.Other,
+    extra: (@Composable () -> Unit)? = null,
+): () -> Unit {
+    val sheets = LocalSheets.current
+    return { sheets.open { TrackMenu(t, from, extra) } }
 }
 
 @UnstableApi
