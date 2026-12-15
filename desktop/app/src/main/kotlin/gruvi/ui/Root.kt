@@ -177,6 +177,11 @@ val LocalNav = staticCompositionLocalOf<Nav> { error("nav") }
 
 enum class Side { Words }
 
+class Call(
+    val label: String,
+    val run: () -> Unit,
+)
+
 @Stable
 class Shell {
     var shown by mutableStateOf(true)
@@ -186,6 +191,7 @@ class Shell {
     var find by mutableIntStateOf(0)
     var finder by mutableStateOf(false)
     var note by mutableStateOf<String?>(null)
+    var call by mutableStateOf<Call?>(null)
     var focused by mutableStateOf(false)
     var front by mutableIntStateOf(0)
     var intro by mutableStateOf(false)
@@ -282,7 +288,12 @@ private fun Frame(
         }
         Finder(shell)
         SheetHost(shell.sheets)
-        shell.note?.let { Note(it) { shell.note = null } }
+        shell.note?.let {
+            Note(it, shell.call) {
+                shell.note = null
+                shell.call = null
+            }
+        }
     }
 }
 
@@ -389,6 +400,7 @@ private fun Tab(
 @Composable
 private fun Note(
     text: String,
+    call: Call?,
     done: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize().padding(bottom = 112.dp), contentAlignment = Alignment.BottomCenter) {
@@ -398,12 +410,23 @@ private fun Note(
                 .background(Kit.c.raised)
                 .tap(press = 1f, onClick = done)
                 .padding(horizontal = Space.l, vertical = Space.m),
+            horizontalArrangement = Arrangement.spacedBy(Space.m),
         ) {
-            T(text, style = Kit.t.sub)
+            T(text, style = Kit.t.sub, color = if (call == null) Kit.c.text else Kit.c.sub)
+            call?.let { c ->
+                T(
+                    c.label,
+                    Modifier.tap(press = 1f) {
+                        c.run()
+                        done()
+                    },
+                    style = Kit.t.sub.copy(fontWeight = FontWeight.SemiBold),
+                )
+            }
         }
     }
     LaunchedEffect(text) {
-        delay(3_500)
+        delay(if (call == null) 3_500 else 8_000)
         done()
     }
 }

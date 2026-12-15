@@ -37,6 +37,8 @@ import gruvi.infra.os.Solo
 import gruvi.infra.win.Caption
 import gruvi.infra.win.Scheme
 import gruvi.infra.win.Taskbar
+import gruvi.jvm.update.Updater
+import gruvi.ui.Call
 import gruvi.ui.LocalGraph
 import gruvi.ui.Root
 import gruvi.ui.Shell
@@ -51,6 +53,8 @@ import gruvi.ui.res.prev
 import gruvi.ui.res.quit
 import gruvi.ui.res.show
 import gruvi.ui.res.toggle
+import gruvi.ui.res.update_go
+import gruvi.ui.res.update_note
 import gruvi.ui.share.receive
 import gruvi.ui.share.uri
 import kotlinx.coroutines.CoroutineScope
@@ -60,6 +64,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.swing.Swing
 import okio.Path.Companion.toOkioPath
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import java.awt.GraphicsEnvironment
 import java.awt.event.WindowAdapter
@@ -90,6 +95,19 @@ fun main(args: Array<String>) {
     Mpris(g.deck, { raise() }, { ui.launch { quit(g) } }, open, g.bg)
     link?.let(open)
     if (!Os.windows) Ping(g, shell, g.bg).start()
+    ui.launch {
+        g.updater.state.collect { s ->
+            val r = (s as? Updater.State.Fresh)?.release ?: return@collect
+            val v = g.updater.version(r) ?: return@collect
+            if (!g.updater.first(r)) return@collect
+            shell.call =
+                Call(getString(R.string.update_go)) {
+                    shell.nav.tab(gruvi.ui.Key.Settings)
+                    g.updater.pull()
+                }
+            shell.note = getString(R.string.update_note, v.toString())
+        }
+    }
     application(exitProcessOnExit = true) {
         setSingletonImageLoaderFactory { ctx ->
             ImageLoader
