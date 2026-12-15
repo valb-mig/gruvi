@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +31,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -43,6 +45,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -81,6 +84,8 @@ import gruvi.ui.res.R
 import gruvi.ui.res.add_list
 import gruvi.ui.res.home_empty_sub
 import gruvi.ui.res.now_playing
+import gruvi.ui.res.past_less
+import gruvi.ui.res.past_more
 import gruvi.ui.res.queue
 import gruvi.ui.res.queue_empty
 import gruvi.ui.res.queue_past
@@ -93,6 +98,8 @@ private val MIST = 640.dp
 private val WIDE = 900.dp
 private val MAX = 1180.dp
 private const val PAST = 0.45f
+private const val RECENT = 3
+private val GRIP = DpSize(20.dp, 32.dp)
 private val card = RoundedCornerShape(Radius.m)
 
 private val big
@@ -220,6 +227,7 @@ private fun Queue(
     val at = now.at
     val next = q.drop(at + 1)
     val drag = remember { Drag() }
+    var all by remember { mutableStateOf(false) }
     LazyColumn(modifier.fillMaxHeight(), contentPadding = PaddingValues(top = Space.xxl, bottom = Pad.calculateBottomPadding())) {
         item {
             Column(Modifier.padding(start = Space.l, bottom = Space.l), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -230,8 +238,26 @@ private fun Queue(
         if (q.isEmpty()) {
             item { Empty(Icons.Queue, stringResource(R.string.queue_empty), stringResource(R.string.home_empty_sub)) }
         }
+        if (at > 0) {
+            val from = if (all) 0 else (at - RECENT).coerceAtLeast(0)
+            item {
+                Label(stringResource(R.string.queue_past)) {
+                    if (at > RECENT) {
+                        val text = if (all) stringResource(R.string.past_less) else stringResource(R.string.past_more, from)
+                        T(text, Modifier.tap(lit = false) { all = !all }, style = Kit.t.sub, color = Kit.c.faint)
+                    }
+                }
+            }
+            itemsIndexed(q.subList(from, at), key = { j, t -> "p${from + j}${t.id.v}" }) { j, t ->
+                Line(t.title, t.by, {
+                    g.deck.jump(from + j)
+                }, Modifier.alpha(PAST), art = t.art, lead = { Gap() }, trail = { More(t) }, long = menu(t))
+            }
+        }
         if (lone) {
-            now.track?.let { t -> item { Line(t.title, t.by, {}, art = t.art, active = true, trail = { More(t) }, long = menu(t)) } }
+            now.track?.let { t ->
+                item { Line(t.title, t.by, {}, art = t.art, active = true, lead = { Gap() }, trail = { More(t) }, long = menu(t)) }
+            }
         }
         if (next.isNotEmpty()) {
             item { Label(stringResource(R.string.up_next)) }
@@ -239,23 +265,21 @@ private fun Queue(
                 Next(t, at + 1 + j, q.lastIndex, at + 1, drag)
             }
         }
-        if (at > 0) {
-            item { Label(stringResource(R.string.queue_past)) }
-            itemsIndexed(q.take(at), key = { i, t -> "p$i${t.id.v}" }) { i, t ->
-                Line(t.title, t.by, { g.deck.jump(i) }, Modifier.alpha(PAST), art = t.art, trail = { More(t) }, long = menu(t))
-            }
-        }
     }
 }
 
 @Composable
-private fun Label(text: String) =
-    T(
-        text,
-        Modifier.padding(start = Space.l, top = Space.l, bottom = Space.s),
-        style = Kit.t.sub.copy(fontWeight = FontWeight.SemiBold),
-        color = Kit.c.sub,
-    )
+private fun Label(
+    text: String,
+    end: @Composable () -> Unit = {},
+) = Row(
+    Modifier.fillMaxWidth().padding(start = Space.l, end = Space.l, top = Space.l, bottom = Space.s),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    T(text, style = Kit.t.sub.copy(fontWeight = FontWeight.SemiBold), color = Kit.c.sub)
+    end()
+}
 
 @Composable
 private fun Next(
@@ -315,7 +339,7 @@ private fun Next(
         lead = {
             Box(
                 Modifier
-                    .size(20.dp, 32.dp)
+                    .size(GRIP)
                     .graphicsLayer { alpha = if (lifted) 1f else shown.value }
                     .then(grab),
                 contentAlignment = Alignment.Center,
@@ -336,3 +360,6 @@ private fun Next(
 
 @Composable
 private fun More(t: Track) = Ghost(Icons.More, menu(t))
+
+@Composable
+private fun Gap() = Spacer(Modifier.size(GRIP))

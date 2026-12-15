@@ -44,6 +44,8 @@
     <string name="recent_empty">Nada tocado ainda</string>
     <string name="queue_empty">Fila vazia</string>
     <string name="queue_past">Já tocou</string>
+    <string name="past_more">Mostrar mais %1$d</string>
+    <string name="past_less">Mostrar menos</string>
 
     <string name="follow">Seguir</string>
     <string name="following">Seguindo</string>
