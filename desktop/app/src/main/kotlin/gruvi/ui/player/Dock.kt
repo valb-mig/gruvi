@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,6 +24,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,7 +42,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.toRect
@@ -106,7 +108,6 @@ private val CURVE = 20.dp
 private val NEAR = 24.dp
 private val RIM = Space.s
 private val FADE = 64.dp
-private const val NEXT = 4
 
 private val edge = Color(0x24FFFCF5)
 
@@ -203,7 +204,7 @@ fun Dock(modifier: Modifier = Modifier) {
             Modifier
                 .hoverable(hover)
                 .padding(end = NEAR)
-                .wheel(g.deck),
+                .then(if (wide) Modifier else Modifier.wheel(g.deck)),
         ) {
             Box(
                 Modifier
@@ -246,22 +247,7 @@ private fun Shut(
     now: Deck.Now,
     onOpen: () -> Unit,
 ) {
-    val g = LocalGraph.current
-    val pos = position(g.deck)
-    val track = Kit.c.line
-    val fill = Kit.c.text
-    Box(
-        Modifier.fillMaxSize().drawWithContent {
-            drawContent()
-            val x = RIM.toPx()
-            val y = size.height - x
-            val line = 2.dp.toPx()
-            val span = size.width - x
-            val done = if (now.len > 0) (pos.value.toFloat() / now.len).coerceIn(0f, 1f) else 0f
-            drawRect(track, Offset(x, y - line), Size(span, line))
-            drawRect(fill, Offset(x, y - line), Size(span * done, line))
-        },
-    ) {
+    Box(Modifier.fillMaxSize()) {
         Haze(t.art, Modifier.matchParentSize().melt(SHUT.height + RIM))
         Row(
             Modifier.fillMaxSize().padding(start = RIM + Space.s, end = Space.s, bottom = RIM),
@@ -304,40 +290,49 @@ private fun Full(
     val nav = LocalNav.current
     val shell = LocalShell.current
     val queue by g.deck.queue.collectAsState()
-    val next = queue.withIndex().drop(now.at + 1).take(NEXT)
+    val next = queue.withIndex().drop(now.at + 1)
     val shown = remember { mutableStateOf(1f) }
     Box(Modifier.fillMaxSize()) {
         Haze(t.art, Modifier.matchParentSize().melt(FADE))
-        Column(
-            Modifier.fillMaxSize().padding(start = Space.m + RIM, end = Space.l, top = Space.l, bottom = Space.l + RIM),
-            verticalArrangement = Arrangement.spacedBy(Space.l),
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = Space.m + RIM, end = Space.l, top = Space.l, bottom = Space.l + RIM),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Box(
-                Modifier.fillMaxWidth().aspectRatio(1f).tap(press = 0.98f, shape = RoundedCornerShape(Radius.l)) {
-                    shell.full = !shell.full
-                },
-            ) {
-                Cover(t.art, OPEN - Space.m - Space.l, round = Radius.l)
-            }
-            Who(t, shown)
-            Track(now)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Toggle(Icons.Mic, Side.Words)
-                Controls(now, shown)
-                Btn(
-                    Icons.Queue,
-                    { nav.go(Key.Queue) },
-                    size = 36.dp,
-                    glyph = 18.dp,
-                    tint = if (nav.top == Key.Queue) Kit.c.text else Kit.c.sub,
-                )
+            item {
+                Column(Modifier.padding(bottom = Space.l), verticalArrangement = Arrangement.spacedBy(Space.l)) {
+                    Box(
+                        Modifier.fillMaxWidth().aspectRatio(1f).tap(press = 0.98f, shape = RoundedCornerShape(Radius.l)) {
+                            shell.full = !shell.full
+                        },
+                    ) {
+                        Cover(t.art, OPEN - Space.m - Space.l, round = Radius.l)
+                    }
+                    Who(t, shown)
+                    Track(now)
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Toggle(Icons.Mic, Side.Words)
+                        Controls(now, shown)
+                        Btn(
+                            Icons.Queue,
+                            { nav.go(Key.Queue) },
+                            size = 36.dp,
+                            glyph = 18.dp,
+                            tint = if (nav.top == Key.Queue) Kit.c.text else Kit.c.sub,
+                        )
+                    }
+                }
             }
             if (next.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                item {
                     val label = Kit.t.sub.copy(fontWeight = FontWeight.SemiBold)
                     T(stringResource(R.string.up_next), Modifier.padding(horizontal = Space.xs), style = label, color = Kit.c.sub)
-                    next.forEach { (i, x) -> Line(x.title, x.by, { g.deck.jump(i) }, art = x.art) }
                 }
+                items(next) { (i, x) -> Line(x.title, x.by, { g.deck.jump(i) }, art = x.art) }
             }
         }
     }
