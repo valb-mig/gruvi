@@ -1,11 +1,10 @@
 package gruvi.infra.dbus
 
-import gruvi.infra.os.Toast
 import org.freedesktop.dbus.types.UInt32
 import org.freedesktop.dbus.types.Variant
 import java.io.File
 
-class Notify : Toast {
+class Notify {
     private val notes: Notes? by lazy {
         runCatching {
             Bus.conn?.getRemoteObject(
@@ -17,7 +16,7 @@ class Notify : Toast {
     }
     private var id = UInt32(0)
 
-    override fun show(
+    fun show(
         title: String,
         body: String,
         art: File?,

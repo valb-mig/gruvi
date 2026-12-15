@@ -89,7 +89,7 @@ fun main(args: Array<String>) {
     }
     Mpris(g.deck, { raise() }, { ui.launch { quit(g) } }, open, g.bg)
     link?.let(open)
-    Ping(g, shell, g.bg).start()
+    if (!Os.windows) Ping(g, shell, g.bg).start()
     application(exitProcessOnExit = true) {
         setSingletonImageLoaderFactory { ctx ->
             ImageLoader
