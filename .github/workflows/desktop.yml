@@ -135,18 +135,17 @@ jobs:
       - name: instalador
         env:
           V: ${{ needs.version.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          dotnet tool install vpk --version 1.2.161 --tool-path vpk-tool
-          ./vpk-tool/vpk pack --packId valb-mig.gruvi --packVersion $env:V --packTitle gruvi --packAuthors gruvi `
-            --packDir desktop/app/build/compose/binaries/main-release/app/gruvi --mainExe gruvi.exe `
-            --icon desktop/app/icon.ico --splashImage desktop/app/splash.gif --splashProgressColor "#5B5A56" `
-            --skipVeloAppCheck --noPortable --outputDir vpk
+          gh release download is-7_1_1 --repo jrsoftware/issrc --pattern 'innosetup-7.1.1-x64.exe' --dir inno
+          Start-Process inno/innosetup-7.1.1-x64.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/CURRENTUSER', '/DIR=C:\inno' -Wait
+          C:\inno\ISCC.exe /Q "/DVersion=$env:V" "/DApp=$PWD\desktop\app\build\compose\binaries\main-release\app\gruvi" "/DOut=$PWD\setup" desktop\dist\gruvi.iss
 
       - name: empacotar
         run: |
           $out = "desktop/app/build/compose/binaries/main-release"
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item (Get-ChildItem vpk/*-Setup.exe).FullName dist/gruvi-setup.exe
+          Copy-Item setup/gruvi-setup.exe dist/gruvi-setup.exe
           7z a -tzip dist/gruvi-windows.zip "./$out/app/gruvi"
           $bad = $null
           [Management.Automation.Language.Parser]::ParseFile("$PWD/install.ps1", [ref]$null, [ref]$bad) | Out-Null
