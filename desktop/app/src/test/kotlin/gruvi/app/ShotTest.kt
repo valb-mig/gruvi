@@ -62,6 +62,7 @@ class ShotTest {
                     when {
                         p.startsWith("mix:") -> shell.nav.go(Key.Mix(p.removePrefix("mix:")))
                         p.startsWith("album:") -> shell.nav.go(Key.Album(p.removePrefix("album:"), ""))
+                        p.startsWith("list:") -> shell.nav.go(Key.Playlist(p.removePrefix("list:").toLong(), ""))
                     }
             }
             val scene =
