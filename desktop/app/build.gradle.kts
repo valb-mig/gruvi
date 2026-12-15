@@ -16,6 +16,7 @@ val local =
             ?.use(::load)
     }
 val lastfm = System.getenv("LASTFM_KEY") ?: local.getProperty("lastfm.key").orEmpty()
+val discord = providers.gradleProperty("discord").getOrElse("")
 val runtime = providers.environmentVariable("GRUVI_JDK").getOrElse("/usr/lib/jvm/java-27-openjdk")
 
 kotlin {
@@ -30,13 +31,17 @@ val meta by tasks.registering {
     val out = layout.buildDirectory.dir("meta")
     val v = version.toString()
     val key = lastfm
+    val app = discord
     inputs.property("v", v)
     inputs.property("key", key)
+    inputs.property("app", app)
     outputs.dir(out)
     doLast {
         val f = out.get().file("gruvi/app/Build.kt").asFile
         f.parentFile.mkdirs()
-        f.writeText("package gruvi.app\n\nobject Build {\n    const val VERSION = \"$v\"\n    const val LASTFM = \"$key\"\n}\n")
+        val fields = mapOf("VERSION" to v, "LASTFM" to key, "DISCORD" to app)
+        val body = fields.entries.joinToString("") { (k, x) -> "    const val $k = \"$x\"\n" }
+        f.writeText("package gruvi.app\n\nobject Build {\n$body}\n")
     }
 }
 

@@ -278,6 +278,9 @@
     <string name="link_copied">Link copiado</string>
     <string name="my_name">Seu nome</string>
     <string name="my_name_sub">Aparece para quem recebe seu gosto</string>
+    <string name="discord">Mostrar no Discord</string>
+    <string name="discord_sub">Seu perfil mostra a música que está tocando</string>
+    <string name="listen_yt">Ouvir no YouTube Music</string>
     <string name="my_taste">Compartilhar meu gosto</string>
     <string name="my_taste_sub">Seus artistas e músicas mais ouvidos</string>
     <string name="name_first">Escreva seu nome primeiro</string>

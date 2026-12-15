@@ -81,6 +81,8 @@ import gruvi.ui.res.cache_note
 import gruvi.ui.res.cache_of
 import gruvi.ui.res.covers
 import gruvi.ui.res.diag
+import gruvi.ui.res.discord
+import gruvi.ui.res.discord_sub
 import gruvi.ui.res.eco_sub
 import gruvi.ui.res.fade
 import gruvi.ui.res.fade_off
@@ -329,6 +331,7 @@ private fun Share() {
     val shell = LocalShell.current
     val sheets = LocalSheets.current
     val guests by g.book.all().collectAsState()
+    val shown by g.presence.on.collectAsState()
     var me by remember { mutableStateOf(g.me) }
     val more = @Composable { Glyph(Icons.Right, size = 18.dp, tint = Kit.c.faint) }
     Rows {
@@ -343,6 +346,10 @@ private fun Share() {
                 Modifier.width(220.dp),
                 icon = false,
             )
+        }
+        if (g.presence.ready) {
+            Rule()
+            Item(stringResource(R.string.discord), stringResource(R.string.discord_sub), { g.presence.on(!shown) }, trail = { Flip(shown) })
         }
         Rule()
         Item(stringResource(R.string.my_taste), stringResource(R.string.my_taste_sub), mine(), { Lead(Icons.Share) }) { more() }

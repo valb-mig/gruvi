@@ -6,6 +6,7 @@ import gruvi.event.Session
 import gruvi.event.Tracker
 import gruvi.infra.Infra
 import gruvi.infra.dbus.Bus
+import gruvi.infra.discord.Presence
 import gruvi.infra.job.Jobs
 import gruvi.infra.media.Deck
 import gruvi.infra.media.Diary
@@ -33,6 +34,8 @@ import gruvi.source.Resolve
 import gruvi.taste.Faves
 import gruvi.time.Clock
 import gruvi.track.Track
+import gruvi.ui.res.R
+import gruvi.ui.res.listen_yt
 import gruvi.util.soft
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -47,6 +50,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import kotlin.system.exitProcess
 
 class Graph {
@@ -90,6 +94,7 @@ class Graph {
     val jobs = Jobs(chef, mixes, feed, kv, backup, bg)
     private val diary = Diary(tracker, bg) { deck.now.value.len }
     private val keep = Keep(deck, kv, bg)
+    val presence = Presence(deck, kv, Build.DISCORD, { getString(R.string.listen_yt) }, bg)
 
     init {
         deck.listen(Watch(deck, feed, health, net, clock, bg))
@@ -99,6 +104,7 @@ class Graph {
         keep.load()
         bg.launch { soft { infra.warm() } }
         jobs.start()
+        presence.start()
         saves.pump()
         bg.launch {
             deck.now
