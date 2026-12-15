@@ -1,6 +1,6 @@
 # gruvi
 
-Personal YouTube Music player for Android and Linux desktop, built for one user and published on GitHub Releases for anyone who wants it. Reference apps: SimpMusic and Metrolist (both GPL-3); extraction comes from InnerTubeX (GPL-3, JitPack).
+Personal YouTube Music player for Android and desktop (Linux and Windows), built for one user and published on GitHub Releases for anyone who wants it. Reference apps: SimpMusic and Metrolist (both GPL-3); extraction comes from InnerTubeX (GPL-3, JitPack).
 
 ## Layout
 
@@ -13,8 +13,8 @@ Monorepo with three independent Gradle builds sharing one wrapper (`./gradlew -p
 - `mobile/` Android app.
   - `infra/` Android adapters: `db/Db` (+ migrations), `media` (Media3 service, cached data source, health watcher, events diary, endless radio, Auto tree), `kv/Prefs`, `token`, `job`. `Infra.kt` is the facade.
   - `app/` Compose UI (foundation only, own kit in `ui/kit`) and the composition root (`app/Graph.kt`, manual DI).
-- `desktop/` Linux app (Arch + Hyprland + quickshell).
-  - `infra/` JVM adapters: `db/Db` (bundled SQLite), `mpv` (libmpv via JNA, loaded `RTLD_LOCAL`), `media` (local HTTP proxy that resolves streams and caches to disk, `Deck` queue, health watcher, diary, endless radio, downloads), `dbus` (MPRIS, notifications, single instance), `job` (in-process scheduler), `kv` (properties file), `os` (XDG dirs). `Infra.kt` is the facade.
+- `desktop/` desktop app, Linux first (Arch + Hyprland + quickshell), also Windows x64.
+  - `infra/` JVM adapters: `db/Db` (bundled SQLite), `mpv` (libmpv via JNA: system `libmpv` loaded `RTLD_LOCAL` on Linux, bundled `libmpv-2.dll` on Windows), `media` (local HTTP proxy that resolves streams and caches to disk, `Deck` queue, health watcher, diary, endless radio, downloads), `dbus` (MPRIS, notifications; inert on Windows), `win` (tray balloon notifications, `gruvi://` registration in HKCU), `job` (in-process scheduler), `kv` (properties file), `os` (`Os.windows`, XDG or `%APPDATA%` dirs, AWT clipboard, `Solo` single instance over a local socket, `Toast` port). `Infra.kt` is the facade.
   - `app/` Compose Desktop UI ported from mobile (own kit in `ui/kit`), composition root (`app/Graph.kt`), window, tray, mini player, shortcuts, queue restore (`app/Keep.kt`).
 
 ## Code standards
@@ -39,13 +39,14 @@ Use JDK 17 for Gradle (`JAVA_HOME=/usr/lib/jvm/java-17-openjdk`). Gradle is capp
 - Desktop live player test (plays a few seconds at low volume, uses the real data dirs, close the app first): `./gradlew -p desktop :infra:test --tests gruvi.infra.LiveTest -Plive=1 --rerun`
 - Desktop screenshots to `desktop/app/build/shots` (real data dirs, close the app first): `./gradlew -p desktop :app:test -Pshot=1 -Ppages=home,search,queue,full,artist,dock -Pplay=1 --rerun` (`-Pmouse=x,y` hovers a point, `-Pclick=x,y` clicks one first)
 - Desktop install to `~/.local` (launcher entry, icon, `gruvi` on PATH): `desktop/dist/install.sh`
+- Windows packages build only on Windows (CI): `:app:packageReleaseMsi` needs `libmpv-2.dll` in `desktop/app/build/native/windows-x64/`.
 
 ## Release
 
 - Pushing to `release` runs both workflows; each publishes only when its own version has no release yet and skips with a notice otherwise, so one push can ship the APK, the desktop or both.
 - Mobile: version in `mobile/gradle.properties` (`versionCode` = major*10000 + minor*100 + patch). `.github/workflows/release.yml` signs with the `ANDROID_*` secrets (locally from the gitignored `mobile/keystore.properties`, a copy lives in `~/.config/gruvi/`) and publishes `gruvi.apk` as tag `vX.Y.Z` (latest).
-- Desktop: version in `desktop/gradle.properties`. `.github/workflows/desktop.yml` publishes the AppImage, `.deb`, `.rpm`, `gruvi-desktop.tar.gz` (with `gruvi.desktop` and `gruvi.png` inside) and `install.sh` as tag `desktop-vX.Y.Z` (never latest, so `releases/latest/download/gruvi.apk` keeps pointing at the APK). Pull requests touching the desktop build the packages as an artifact without publishing.
-- Install for users: `install.sh` at the root (`curl -fsSL https://raw.githubusercontent.com/valb-mig/gruvi/main/install.sh | sh`) finds the newest `desktop-v*` release through the GitHub API and installs it in `~/.local/opt/gruvi`; `--remove` uninstalls. `desktop/dist/install.sh` builds from source into the same place.
+- Desktop: version in `desktop/gradle.properties`. `.github/workflows/desktop.yml` builds on Ubuntu (AppImage, `.deb`, `.rpm`, `gruvi-desktop.tar.gz` with `gruvi.desktop` and `gruvi.png` inside, `install.sh`) and on Windows (`gruvi.msi`, `gruvi-windows.zip`, `install.ps1`, with the latest `libmpv-2.dll` from shinchiro/mpv-winbuild-cmake), then a `publish` job releases all of them as tag `desktop-vX.Y.Z` (never latest, so `releases/latest/download/gruvi.apk` keeps pointing at the APK). Pull requests touching the desktop build the packages as an artifact without publishing.
+- Install for users: `install.sh` at the root (`curl -fsSL https://raw.githubusercontent.com/valb-mig/gruvi/main/install.sh | sh`) finds the newest `desktop-v*` release through the GitHub API and installs it in `~/.local/opt/gruvi`; `--remove` uninstalls. `install.ps1` (`irm https://raw.githubusercontent.com/valb-mig/gruvi/main/install.ps1 | iex`) does the same on Windows in `%LOCALAPPDATA%\Programs\gruvi`, where the per-user MSI also installs; `-Remove` uninstalls. `desktop/dist/install.sh` builds from source into the same place.
 
 ## Device
 
@@ -53,4 +54,4 @@ Never start an emulator on the PC. Ask the user to plug the phone (Moto G24, And
 
 ## Desktop runtime
 
-Needs `mpv` (libmpv) from the system. Data in `~/.local/share/gruvi` (db, vault), config in `~/.config/gruvi/kv.properties`, cache in `~/.cache/gruvi` (2 GB audio LRU, images, covers). Closing the window hides it; quit from the tray, MPRIS or `ctrl+Q`. Launching again raises the running instance. Never kill processes with a pattern that also matches your own shell command (use `pgrep -f '[g]ruvi…'`).
+Linux needs `mpv` (libmpv) from the system. Data in `~/.local/share/gruvi` (db, vault), config in `~/.config/gruvi/kv.properties`, cache in `~/.cache/gruvi` (2 GB audio LRU, images, covers), single-instance socket in `$XDG_RUNTIME_DIR/gruvi/gruvi.sock`. Windows: data and config in `%APPDATA%\gruvi`, cache and socket in `%LOCALAPPDATA%\gruvi`. Closing the window hides it; quit from the tray, MPRIS or `ctrl+Q`. Launching again raises the running instance. Never kill processes with a pattern that also matches your own shell command (use `pgrep -f '[g]ruvi…'`).
