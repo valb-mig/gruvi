@@ -191,6 +191,7 @@ class Shell {
     var find by mutableIntStateOf(0)
     var finder by mutableStateOf(false)
     var note by mutableStateOf<String?>(null)
+    var flash by mutableStateOf<Flash?>(null)
     var call by mutableStateOf<Call?>(null)
     var focused by mutableStateOf(false)
     var front by mutableIntStateOf(0)
@@ -294,6 +295,7 @@ private fun Frame(
                 shell.call = null
             }
         }
+        Blink(shell)
     }
 }
 

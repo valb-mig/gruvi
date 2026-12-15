@@ -39,6 +39,7 @@ import gruvi.infra.win.Scheme
 import gruvi.infra.win.Taskbar
 import gruvi.jvm.update.Updater
 import gruvi.ui.Call
+import gruvi.ui.Flash
 import gruvi.ui.LocalGraph
 import gruvi.ui.Root
 import gruvi.ui.Shell
@@ -258,7 +259,11 @@ private fun keys(
     }
     val ctrl = e.isCtrlPressed
     when {
-        e.key == Key.Spacebar && !ctrl -> g.deck.toggle()
+        e.key == Key.Spacebar && !ctrl -> {
+            val now = g.deck.now.value
+            g.deck.toggle()
+            if (now.track != null) shell.flash = Flash(if (now.playing) Flash.Kind.Pause else Flash.Kind.Play)
+        }
         e.key == Key.Escape -> return shell.back()
         e.key == Key.F && ctrl -> shell.search()
         e.key == Key.DirectionRight && ctrl -> g.deck.next()

@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import gruvi.infra.media.Deck
 import gruvi.track.Track
+import gruvi.ui.Flash
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
@@ -183,6 +184,7 @@ private fun Density.frame(
 @Composable
 fun Dock(modifier: Modifier = Modifier) {
     val g = LocalGraph.current
+    val shell = LocalShell.current
     val now by g.deck.now.collectAsState()
     val t = now.track ?: return
     val hover = remember { MutableInteractionSource() }
@@ -205,7 +207,7 @@ fun Dock(modifier: Modifier = Modifier) {
             Modifier
                 .hoverable(hover)
                 .padding(end = NEAR)
-                .then(if (wide) Modifier else Modifier.wheel(g.deck)),
+                .then(if (wide) Modifier else Modifier.wheel(g.deck) { shell.flash = Flash(Flash.Kind.Level, it) }),
         ) {
             Box(
                 Modifier

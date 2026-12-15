@@ -24,7 +24,9 @@ import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import gruvi.infra.media.Deck
+import gruvi.ui.Flash
 import gruvi.ui.LocalGraph
+import gruvi.ui.LocalShell
 import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Ease
 import gruvi.ui.kit.Icons
@@ -34,10 +36,17 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 @OptIn(ExperimentalComposeUiApi::class)
-fun Modifier.wheel(deck: Deck): Modifier =
+fun Modifier.wheel(
+    deck: Deck,
+    onLevel: (Int) -> Unit = {},
+): Modifier =
     onPointerEvent(PointerEventType.Scroll) { e ->
         val dy = e.changes.firstOrNull()?.scrollDelta?.y ?: 0f
-        if (dy != 0f) deck.volume(deck.now.value.volume - (dy * 5).toInt())
+        if (dy != 0f) {
+            val v = (deck.now.value.volume - (dy * 5).toInt()).coerceIn(0, 100)
+            deck.volume(v)
+            onLevel(v)
+        }
     }
 
 @Composable
@@ -60,14 +69,17 @@ fun Mute(
     glyph: Dp = 20.dp,
 ) {
     val g = LocalGraph.current
+    val shell = LocalShell.current
     val v = level()
     var last by remember { mutableIntStateOf(60) }
     Btn(if (v == 0) Icons.Mute else Icons.Volume, {
         if (v == 0) {
             g.deck.volume(last)
+            shell.flash = Flash(Flash.Kind.Level, last)
         } else {
             last = v
             g.deck.volume(0)
+            shell.flash = Flash(Flash.Kind.Mute)
         }
     }, modifier, size = size, glyph = glyph, tint = Kit.c.sub)
 }
