@@ -125,7 +125,7 @@ A partir do código, `desktop/dist/install.sh` compila e instala no mesmo lugar.
 
 ### Windows
 
-Uma linha no PowerShell, sem administrador, instala na sua pasta de usuário (`%LOCALAPPDATA%\valb-mig.gruvi`), com atalho no menu Iniciar e na área de trabalho:
+Uma linha no PowerShell, sem administrador, instala na sua pasta de usuário (`%LOCALAPPDATA%\Programs\gruvi`), com atalho no menu Iniciar e na área de trabalho:
 
 ```powershell
 irm https://raw.githubusercontent.com/valb-mig/gruvi/main/install.ps1 | iex
@@ -151,7 +151,7 @@ scoop bucket add gruvi https://github.com/valb-mig/gruvi
 scoop install gruvi/gruvi
 ```
 
-Ou baixe da [release do PC](https://github.com/valb-mig/gruvi/releases) o `gruvi-setup.exe` (instala com um clique no mesmo lugar, sem administrador, e abre o gruvi) ou o `gruvi-windows.zip` (extraia e abra `gruvi\gruvi.exe`, sem instalar). A libmpv já vem dentro. Como o app não é assinado, o Windows pode avisar na primeira vez: em "Mais informações", escolha "Executar assim mesmo". Os links `gruvi://` passam a abrir no gruvi depois da primeira vez que ele roda.
+Ou baixe da [release do PC](https://github.com/valb-mig/gruvi/releases) o `gruvi-setup.exe` (instala no mesmo lugar, sem administrador, mostrando cada passo, e abre o gruvi no fim) ou o `gruvi-windows.zip` (extraia e abra `gruvi\gruvi.exe`, sem instalar). A libmpv já vem dentro. Como o app não é assinado, o Windows pode avisar na primeira vez: em "Mais informações", escolha "Executar assim mesmo". Pelo instalador, os links `gruvi://` já abrem no gruvi; pelo zip, depois da primeira vez que ele roda. Desinstalar por Configurações › Aplicativos pergunta antes se é para apagar também o histórico, os downloads e o cache.
 
 ## Como funciona
 
@@ -225,7 +225,7 @@ O do celular, [release](.github/workflows/release.yml), roda o ktlint e os teste
 
 Guarde o keystore fora do repositório: sem ele, um APK novo não instala por cima do antigo. Localmente, o `assembleRelease` assina com a mesma chave se existir um `mobile/keystore.properties` (fora do git) com `store`, `storePassword`, `alias` e `keyPassword`; sem ele, assina com a chave de debug.
 
-O do PC, [desktop](.github/workflows/desktop.yml), lê a versão de `version` no `desktop/gradle.properties` e publica, na tag `desktop-vX.Y.Z`, o AppImage, o `.deb`, o `.rpm`, o `gruvi-desktop.tar.gz` e o `install.sh` (feitos no Ubuntu) e o `gruvi-setup.exe`, o `gruvi-windows.zip` e o `install.ps1` (feitos no Windows, com a libmpv do [shinchiro/mpv-winbuild-cmake](https://github.com/shinchiro/mpv-winbuild-cmake) e o instalador do [Velopack](https://velopack.io), que mostra o G se escrevendo do `desktop/app/splash.gif`), sem tirar o APK da última release (os instaladores acham a release do PC mais nova pela API do GitHub). Depois da release, o workflow atualiza a versão e o SHA256 do `bucket/gruvi.json` (o bucket do Scoop) na `main` e, se existir o secret `WINGET_TOKEN` (um PAT clássico com `public_repo` e `workflow`, com um fork do `microsoft/winget-pkgs` na mesma conta), abre o PR da versão nova do `valb-mig.gruvi` no winget. Em pull requests que mexem no PC, o mesmo workflow monta os pacotes e guarda como artefato, sem publicar.
+O do PC, [desktop](.github/workflows/desktop.yml), lê a versão de `version` no `desktop/gradle.properties` e publica, na tag `desktop-vX.Y.Z`, o AppImage, o `.deb`, o `.rpm`, o `gruvi-desktop.tar.gz` e o `install.sh` (feitos no Ubuntu) e o `gruvi-setup.exe`, o `gruvi-windows.zip` e o `install.ps1` (feitos no Windows, com a libmpv do [shinchiro/mpv-winbuild-cmake](https://github.com/shinchiro/mpv-winbuild-cmake) e o instalador do [Inno Setup](https://jrsoftware.org/isinfo.php), desenhado em `desktop/dist/gruvi.iss`), sem tirar o APK da última release (os instaladores acham a release do PC mais nova pela API do GitHub). Depois da release, o workflow atualiza a versão e o SHA256 do `bucket/gruvi.json` (o bucket do Scoop) na `main` e, se existir o secret `WINGET_TOKEN` (um PAT clássico com `public_repo` e `workflow`, com um fork do `microsoft/winget-pkgs` na mesma conta), abre o PR da versão nova do `valb-mig.gruvi` no winget. Em pull requests que mexem no PC, o mesmo workflow monta os pacotes e guarda como artefato, sem publicar.
 
 ## Créditos
 
