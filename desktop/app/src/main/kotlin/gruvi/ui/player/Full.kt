@@ -231,7 +231,6 @@ private fun Name(
     close: () -> Unit,
     small: Boolean,
 ) {
-    val g = LocalGraph.current
     val nav = LocalNav.current
     val sheets = LocalSheets.current
     val go = { k: Key ->
@@ -239,9 +238,7 @@ private fun Name(
         nav.go(k)
     }
     val artist = t.artists.firstOrNull { it.id != null }
-    val face by produceState(t.artists.firstNotNullOfOrNull { it.art }, t.id) {
-        value = artist?.let { a -> soft { g.photos.fill(listOf(a)) }?.firstOrNull()?.art } ?: value
-    }
+    val face = face(t)
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
             T(t.title, Modifier.weight(1f).padding(top = Space.xs), style = if (small) mid else huge, lines = if (small) 1 else 2)
@@ -391,6 +388,15 @@ private fun BoxScope.Hair(
             .graphicsLayer { alpha = 1f - shown.value }
             .background(Kit.c.text),
     )
+}
+
+@Composable
+internal fun face(t: Track): Art? {
+    val g = LocalGraph.current
+    val art by produceState(t.artists.firstNotNullOfOrNull { it.art }, t.id) {
+        value = t.artists.firstOrNull { it.id != null }?.let { a -> soft { g.photos.fill(listOf(a)) }?.firstOrNull()?.art } ?: value
+    }
+    return art
 }
 
 @Composable

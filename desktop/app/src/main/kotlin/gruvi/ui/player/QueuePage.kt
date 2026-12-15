@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -43,18 +46,28 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import gruvi.event.Ctx.From
 import gruvi.infra.media.Deck
 import gruvi.track.Track
+import gruvi.ui.Key
 import gruvi.ui.LocalGraph
+import gruvi.ui.LocalNav
 import gruvi.ui.LocalShell
+import gruvi.ui.common.ListPick
+import gruvi.ui.common.TrackMenu
 import gruvi.ui.common.facts
 import gruvi.ui.common.position
+import gruvi.ui.kit.Action
+import gruvi.ui.kit.Btn
+import gruvi.ui.kit.Cover
 import gruvi.ui.kit.Empty
 import gruvi.ui.kit.Ghost
 import gruvi.ui.kit.Glyph
+import gruvi.ui.kit.Haze
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.Line
+import gruvi.ui.kit.LocalSheets
 import gruvi.ui.kit.Pad
 import gruvi.ui.kit.Poster
 import gruvi.ui.kit.Radius
@@ -66,6 +79,7 @@ import gruvi.ui.kit.reveal
 import gruvi.ui.kit.shown
 import gruvi.ui.kit.tap
 import gruvi.ui.res.R
+import gruvi.ui.res.add_list
 import gruvi.ui.res.home_empty_sub
 import gruvi.ui.res.now_playing
 import gruvi.ui.res.queue
@@ -76,6 +90,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 private val STAGE = 340.dp
+private val MIST = 640.dp
 private val WIDE = 900.dp
 private val MAX = 1180.dp
 private const val PAST = 0.45f
@@ -119,6 +134,16 @@ fun QueuePage() {
     val now by g.deck.now.collectAsState()
     BoxWithConstraints(Modifier.fillMaxSize().background(Kit.c.bg), contentAlignment = Alignment.TopCenter) {
         val wide = maxWidth >= WIDE
+        val bg = Kit.c.bg
+        now.track?.let { t ->
+            Haze(
+                t.art,
+                Modifier.fillMaxWidth().height(MIST).drawWithContent {
+                    drawContent()
+                    drawRect(Brush.verticalGradient(0.3f to Color.Transparent, 1f to bg))
+                },
+            )
+        }
         Row(
             Modifier.widthIn(max = MAX).fillMaxHeight().padding(horizontal = Space.xl),
             horizontalArrangement = Arrangement.spacedBy(48.dp),
@@ -137,8 +162,12 @@ private fun Stage(
     modifier: Modifier,
 ) {
     val g = LocalGraph.current
+    val nav = LocalNav.current
     val shell = LocalShell.current
+    val sheets = LocalSheets.current
     val pos by position(g.deck)
+    val artist = t.artists.firstOrNull { it.id != null }
+    val face = face(t)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Space.l)) {
         Poster(t.art, Modifier.tap(press = 0.99f, shape = RoundedCornerShape(Radius.xl)) { shell.full = true }, round = Radius.xl)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -147,9 +176,33 @@ private fun Stage(
                 T(stringResource(R.string.now_playing), style = Kit.t.sub.copy(fontWeight = FontWeight.SemiBold), color = Kit.c.sub)
             }
             T(t.title, style = big, lines = 2)
-            T(t.by, style = Kit.t.body, color = Kit.c.sub)
+            Column(Modifier.padding(top = Space.xs), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+                Row(
+                    artist?.let { a -> Modifier.tap(lit = false) { nav.go(Key.Artist(a.id!!.v, a.name)) } } ?: Modifier,
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Space.s),
+                ) {
+                    Cover(face, 24.dp, circle = true)
+                    T(t.by, style = Kit.t.body, color = Kit.c.sub)
+                }
+                t.album?.let { a ->
+                    Row(
+                        a.id?.let { id -> Modifier.tap(lit = false) { nav.go(Key.Album(id.v, a.title)) } } ?: Modifier,
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Glyph(Icons.Disc, size = 15.dp, tint = Kit.c.sub)
+                        T(a.title, style = Kit.t.sub, color = Kit.c.sub)
+                    }
+                }
+            }
         }
         Seek(pos, now.len, g.deck::seek, Modifier.fillMaxWidth())
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            Love(t, Kit.c.glass)
+            Action(stringResource(R.string.add_list), { sheets.open { ListPick(t) } }, icon = Icons.ListAdd, bg = Kit.c.glass)
+            Btn(Icons.More, { sheets.open { TrackMenu(t, From.Other) } }, size = 40.dp, glyph = 18.dp, bg = Kit.c.glass)
+        }
     }
 }
 
