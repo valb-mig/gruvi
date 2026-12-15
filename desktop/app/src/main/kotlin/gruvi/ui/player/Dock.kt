@@ -75,6 +75,7 @@ import gruvi.ui.LocalShell
 import gruvi.ui.Side
 import gruvi.ui.common.calm
 import gruvi.ui.common.label
+import gruvi.ui.common.menu
 import gruvi.ui.common.position
 import gruvi.ui.common.tone
 import gruvi.ui.kit.Btn
@@ -332,7 +333,7 @@ private fun Full(
                     val label = Kit.t.sub.copy(fontWeight = FontWeight.SemiBold)
                     T(stringResource(R.string.up_next), Modifier.padding(horizontal = Space.xs), style = label, color = Kit.c.sub)
                 }
-                items(next) { (i, x) -> Line(x.title, x.by, { g.deck.jump(i) }, art = x.art) }
+                items(next) { (i, x) -> Line(x.title, x.by, { g.deck.jump(i) }, art = x.art, long = menu(x)) }
             }
         }
     }

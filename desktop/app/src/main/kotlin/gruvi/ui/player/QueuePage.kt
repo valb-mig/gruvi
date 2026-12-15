@@ -46,7 +46,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import gruvi.event.Ctx.From
 import gruvi.infra.media.Deck
 import gruvi.track.Track
 import gruvi.ui.Key
@@ -54,8 +53,8 @@ import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
 import gruvi.ui.LocalShell
 import gruvi.ui.common.ListPick
-import gruvi.ui.common.TrackMenu
 import gruvi.ui.common.facts
+import gruvi.ui.common.menu
 import gruvi.ui.common.position
 import gruvi.ui.kit.Action
 import gruvi.ui.kit.Btn
@@ -169,7 +168,11 @@ private fun Stage(
     val artist = t.artists.firstOrNull { it.id != null }
     val face = face(t)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Space.l)) {
-        Poster(t.art, Modifier.tap(press = 0.99f, shape = RoundedCornerShape(Radius.xl)) { shell.full = true }, round = Radius.xl)
+        Poster(
+            t.art,
+            Modifier.tap(press = 0.99f, shape = RoundedCornerShape(Radius.xl), long = menu(t)) { shell.full = true },
+            round = Radius.xl,
+        )
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Glyph(Icons.Wave, size = 14.dp, tint = Kit.c.sub)
@@ -201,7 +204,7 @@ private fun Stage(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             Love(t, Kit.c.glass)
             Action(stringResource(R.string.add_list), { sheets.open { ListPick(t) } }, icon = Icons.ListAdd, bg = Kit.c.glass)
-            Btn(Icons.More, { sheets.open { TrackMenu(t, From.Other) } }, size = 40.dp, glyph = 18.dp, bg = Kit.c.glass)
+            Btn(Icons.More, menu(t), size = 40.dp, glyph = 18.dp, bg = Kit.c.glass)
         }
     }
 }
@@ -228,7 +231,7 @@ private fun Queue(
             item { Empty(Icons.Queue, stringResource(R.string.queue_empty), stringResource(R.string.home_empty_sub)) }
         }
         if (lone) {
-            now.track?.let { t -> item { Line(t.title, t.by, {}, art = t.art, active = true) } }
+            now.track?.let { t -> item { Line(t.title, t.by, {}, art = t.art, active = true, trail = { More(t) }, long = menu(t)) } }
         }
         if (next.isNotEmpty()) {
             item { Label(stringResource(R.string.up_next)) }
@@ -239,7 +242,7 @@ private fun Queue(
         if (at > 0) {
             item { Label(stringResource(R.string.queue_past)) }
             itemsIndexed(q.take(at), key = { i, t -> "p$i${t.id.v}" }) { i, t ->
-                Line(t.title, t.by, { g.deck.jump(i) }, Modifier.alpha(PAST), art = t.art)
+                Line(t.title, t.by, { g.deck.jump(i) }, Modifier.alpha(PAST), art = t.art, trail = { More(t) }, long = menu(t))
             }
         }
     }
@@ -324,7 +327,12 @@ private fun Next(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 t.ms?.let { T(clock(it), style = Kit.t.sub, color = Kit.c.sub) }
                 Ghost(Icons.Close, { g.deck.drop(i) }, Modifier.reveal(shown))
+                More(t)
             }
         },
+        long = menu(t),
     )
 }
+
+@Composable
+private fun More(t: Track) = Ghost(Icons.More, menu(t))

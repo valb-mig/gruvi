@@ -2,12 +2,15 @@ package gruvi.ui.kit
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.IndicationNodeFactory
+import androidx.compose.foundation.PointerMatcher
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.onClick
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -20,6 +23,7 @@ import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerButton
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.node.DelegatableNode
@@ -34,6 +38,10 @@ import kotlinx.coroutines.launch
 
 private val soft = RoundedCornerShape(Radius.m)
 
+@OptIn(ExperimentalFoundationApi::class)
+private val right = PointerMatcher.mouse(PointerButton.Secondary)
+
+@OptIn(ExperimentalFoundationApi::class)
 fun Modifier.tap(
     enabled: Boolean = true,
     press: Float = 0.96f,
@@ -52,6 +60,7 @@ fun Modifier.tap(
         onClick = onClick,
     ).then(if (enabled && press < 1f) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier)
         .then(if (enabled && press < 1f && lit) Modifier.spot(shape, bleed) else Modifier)
+        .then(long?.takeIf { enabled }?.let { Modifier.onClick(matcher = right, onClick = it) } ?: Modifier)
 
 private data class Press(
     val k: Float,

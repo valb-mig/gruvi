@@ -122,8 +122,7 @@ fun TrackLine(
     extra: (@Composable () -> Unit)? = null,
     by: String? = t.by,
 ) {
-    val sheets = LocalSheets.current
-    val menu = { sheets.open { TrackMenu(t, from, extra) } }
+    val menu = menu(t, from, extra)
     val num: (@Composable () -> Unit)? = n?.let { { Num(it, active) } }
     val side = n != null
     Line(
@@ -150,6 +149,16 @@ private fun Num(
     Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) {
         if (active) Glyph(Icons.Wave, size = 16.dp, tint = Kit.c.text) else T("$n", style = Kit.t.sub, color = Kit.c.sub)
     }
+}
+
+@Composable
+fun menu(
+    t: Track,
+    from: From = From.Other,
+    extra: (@Composable () -> Unit)? = null,
+): () -> Unit {
+    val sheets = LocalSheets.current
+    return { sheets.open { TrackMenu(t, from, extra) } }
 }
 
 @Composable
