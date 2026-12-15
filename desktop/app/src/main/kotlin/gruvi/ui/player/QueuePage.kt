@@ -1,9 +1,6 @@
 package gruvi.ui.player
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -25,15 +22,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,21 +34,21 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import gruvi.infra.media.Deck
 import gruvi.track.Track
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
 import gruvi.ui.LocalShell
+import gruvi.ui.common.Drag
 import gruvi.ui.common.ListPick
 import gruvi.ui.common.facts
+import gruvi.ui.common.grab
+import gruvi.ui.common.lift
 import gruvi.ui.common.menu
 import gruvi.ui.common.position
 import gruvi.ui.kit.Action
@@ -91,7 +83,6 @@ import gruvi.ui.res.queue_empty
 import gruvi.ui.res.queue_past
 import gruvi.ui.res.up_next
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.roundToInt
 
 private val STAGE = 340.dp
 private val MIST = 640.dp
@@ -100,38 +91,9 @@ private val MAX = 1180.dp
 private const val PAST = 0.45f
 private const val RECENT = 3
 private val GRIP = DpSize(20.dp, 32.dp)
-private val card = RoundedCornerShape(Radius.m)
 
 private val big
     @Composable get() = Kit.t.big.copy(fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
-
-@Stable
-private class Drag {
-    var from by mutableIntStateOf(-1)
-    var dy by mutableFloatStateOf(0f)
-    var step by mutableFloatStateOf(1f)
-    private var lo = 0
-    private var hi = 0
-    val to by derivedStateOf { if (from < 0) -1 else (from + (dy / step).roundToInt()).coerceIn(lo, hi) }
-
-    fun start(
-        i: Int,
-        first: Int,
-        last: Int,
-    ) {
-        lo = first
-        hi = last
-        dy = 0f
-        from = i
-    }
-
-    fun end(): Pair<Int, Int>? {
-        val r = (from to to).takeIf { from >= 0 && to != from }
-        from = -1
-        dy = 0f
-        return r
-    }
-}
 
 @Composable
 fun QueuePage() {
@@ -293,55 +255,18 @@ private fun Next(
     val src = remember { MutableInteractionSource() }
     val shown = src.shown()
     val lifted = drag.from == i
-    val to = drag.to
-    val shift =
-        when {
-            drag.from < 0 || lifted -> 0f
-            drag.from < to && i in (drag.from + 1)..to -> -drag.step
-            drag.from > to && i in to until drag.from -> drag.step
-            else -> 0f
-        }
-    val move by animateFloatAsState(shift, tween(160), label = "shift")
-    val span by rememberUpdatedState(first to last)
-    val grab =
-        remember(i) {
-            Modifier.pointerInput(i) {
-                detectDragGestures(
-                    onDragStart = { drag.start(i, span.first, span.second) },
-                    onDrag = { change, d ->
-                        change.consume()
-                        drag.dy += d.y
-                    },
-                    onDragEnd = { drag.end()?.let { (a, b) -> g.deck.move(a, b) } },
-                    onDragCancel = { drag.end() },
-                )
-            }
-        }
-    val raised = Kit.c.raised
     Line(
         t.title,
         t.by,
         { g.deck.jump(i) },
-        Modifier
-            .zIndex(if (lifted) 1f else 0f)
-            .onSizeChanged { drag.step = it.height.toFloat() }
-            .graphicsLayer {
-                translationY = if (lifted) drag.dy else move
-                if (lifted) {
-                    scaleX = 1.015f
-                    scaleY = 1.015f
-                    shadowElevation = 12.dp.toPx()
-                    shape = card
-                }
-            }.background(if (lifted) raised else Color.Transparent, card)
-            .hoverable(src),
+        Modifier.lift(drag, i).hoverable(src),
         art = t.art,
         lead = {
             Box(
                 Modifier
                     .size(GRIP)
                     .graphicsLayer { alpha = if (lifted) 1f else shown.value }
-                    .then(grab),
+                    .grab(drag, i, first, last) { a, b -> g.deck.move(a, b) },
                 contentAlignment = Alignment.Center,
             ) {
                 Glyph(Icons.Grip, size = 14.dp, tint = Kit.c.faint)

@@ -1,11 +1,14 @@
 package gruvi.ui.common
 
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -19,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -43,6 +47,7 @@ import gruvi.ui.kit.Rule
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
 import gruvi.ui.kit.clock
+import gruvi.ui.kit.shown
 import gruvi.ui.player.Sources
 import gruvi.ui.res.R
 import gruvi.ui.res.add_list
@@ -121,11 +126,33 @@ fun TrackLine(
     cover: Boolean = n == null,
     extra: (@Composable () -> Unit)? = null,
     by: String? = t.by,
+    modifier: Modifier = Modifier,
+    grip: Modifier? = null,
 ) {
     val menu = menu(t, from, extra)
-    val num: (@Composable () -> Unit)? = n?.let { { Num(it, active) } }
+    val src = remember { MutableInteractionSource() }
+    val shown = src.shown()
+    val num: (@Composable () -> Unit)? =
+        n?.let {
+            {
+                Box(contentAlignment = Alignment.Center) {
+                    Num(it, active, Modifier.graphicsLayer { alpha = if (grip == null) 1f else 1f - shown.value })
+                    grip?.let { g ->
+                        Box(
+                            Modifier.size(28.dp, 32.dp).graphicsLayer {
+                                alpha = shown.value
+                            }.then(g),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Glyph(Icons.Grip, size = 14.dp, tint = Kit.c.faint)
+                        }
+                    }
+                }
+            }
+        }
     val side = n != null
     Line(
+        modifier = if (grip == null) modifier else modifier.hoverable(src),
         title = t.title,
         sub = listOfNotNull(by?.ifBlank { null }, note ?: t.ms?.takeUnless { side }?.let(::clock)).joinToString(" · ").ifEmpty { null },
         onClick = onPlay,
@@ -145,8 +172,9 @@ fun TrackLine(
 private fun Num(
     n: Int,
     active: Boolean,
+    modifier: Modifier = Modifier,
 ) {
-    Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) {
+    Box(modifier.width(28.dp), contentAlignment = Alignment.Center) {
         if (active) Glyph(Icons.Wave, size = 16.dp, tint = Kit.c.text) else T("$n", style = Kit.t.sub, color = Kit.c.sub)
     }
 }

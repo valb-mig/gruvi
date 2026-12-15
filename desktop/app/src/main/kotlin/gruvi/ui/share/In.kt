@@ -43,11 +43,15 @@ suspend fun receive(
 
 private fun read(s: String): String = if (s.startsWith("file:")) File(URI(s)).readText() else s
 
-fun pick(title: String): String? {
+fun pick(
+    title: String,
+    ext: Set<String> = setOf("gruvi"),
+    from: File = Dirs.user("DOWNLOAD", "Downloads"),
+): String? {
     val d =
         FileDialog(null as Frame?, title, FileDialog.LOAD).apply {
-            directory = Dirs.user("DOWNLOAD", "Downloads").path
-            setFilenameFilter { _, n -> n.endsWith(".gruvi") }
+            directory = from.path
+            setFilenameFilter { _, n -> n.substringAfterLast('.').lowercase() in ext }
             isVisible = true
         }
     return d.file?.let { File(d.directory, it).toPath().toUri().toString() }
