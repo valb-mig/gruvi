@@ -1,8 +1,13 @@
 package gruvi.ui.kit
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -21,14 +26,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -87,11 +97,17 @@ fun Seek(
 ) {
     var drag by remember { mutableStateOf<Float?>(null) }
     val f = drag ?: if (len > 0) (pos.toFloat() / len).coerceIn(0f, 1f) else 0f
-    val h = if (drag != null) 6.dp else 3.dp
+    val hover = remember { MutableInteractionSource() }
+    val on by hover.collectIsHoveredAsState()
+    val k = animateFloatAsState(if (on || drag != null) 1f else 0f, tween(150), label = "seek")
+    val rest = Kit.c.line
+    val fill = Kit.c.text
     Box(
         modifier
             .fillMaxWidth()
             .height(24.dp)
+            .hoverable(hover)
+            .pointerHoverIcon(PointerIcon.Hand)
             .pointerInput(len) {
                 detectHorizontalDragGestures(
                     onDragStart = { drag = (it.x / size.width).coerceIn(0f, 1f) },
@@ -103,24 +119,15 @@ fun Seek(
                 ) { c, _ -> drag = (c.position.x / size.width).coerceIn(0f, 1f) }
             }.pointerInput(len) {
                 detectTapGestures { onSeek((it.x / size.width * len).toLong()) }
+            }.drawBehind {
+                val h = (3 + k.value).dp.toPx()
+                val y = size.height / 2
+                val x = size.width * f
+                drawLine(rest, Offset(0f, y), Offset(size.width, y), h, StrokeCap.Round)
+                drawLine(fill, Offset(0f, y), Offset(x, y), h, StrokeCap.Round)
+                drawCircle(fill, (5 + 2 * k.value).dp.toPx(), Offset(x, y))
             },
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(h)
-                .clip(RoundedCornerShape(50))
-                .background(Kit.c.line),
-        )
-        Box(
-            Modifier
-                .fillMaxWidth(f)
-                .height(h)
-                .clip(RoundedCornerShape(50))
-                .background(Kit.c.text),
-        )
-    }
+    )
 }
 
 fun clock(ms: Long?): String {
