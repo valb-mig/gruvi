@@ -21,7 +21,10 @@ class Mpris(
 
     init {
         Bus.conn?.let { c ->
-            runCatching { c.exportObject(Bus.PATH, this) }
+            runCatching {
+                c.requestBusName(Bus.NAME)
+                c.exportObject(Bus.PATH, this)
+            }
             scope.launch {
                 deck.now.collect { n ->
                     val old = last

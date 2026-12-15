@@ -187,6 +187,7 @@ class Shell {
     var finder by mutableStateOf(false)
     var note by mutableStateOf<String?>(null)
     var focused by mutableStateOf(false)
+    var front by mutableIntStateOf(0)
     var intro by mutableStateOf(false)
     val stack = mutableStateListOf<Key>(Key.Home)
     val nav = Nav(stack)
@@ -208,6 +209,11 @@ class Shell {
             }
             else -> nav.back()
         }
+
+    fun raise() {
+        shown = true
+        front++
+    }
 
     fun search() {
         full = false

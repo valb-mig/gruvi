@@ -29,6 +29,9 @@ import dev.nucleusframework.composenativetray.tray.api.Tray
 import gruvi.infra.dbus.Bus
 import gruvi.infra.dbus.Mpris
 import gruvi.infra.os.Dirs
+import gruvi.infra.os.Os
+import gruvi.infra.os.Solo
+import gruvi.infra.win.Scheme
 import gruvi.ui.LocalGraph
 import gruvi.ui.Root
 import gruvi.ui.Shell
@@ -56,10 +59,8 @@ import org.jetbrains.compose.resources.stringResource
 fun main(args: Array<String>) {
     name()
     val link = args.filterNot { it.startsWith("--") }.firstNotNullOfOrNull(::uri)
-    if (!Bus.claim()) {
-        if (link != null) Bus.open(link) else Bus.raise()
-        return
-    }
+    if (!solo.claim(link.orEmpty())) return
+    if (Os.windows) System.getProperty("jpackage.app-path")?.let(Scheme::bind)
     val g = Graph()
     val shell =
         Shell().apply {
@@ -68,7 +69,9 @@ fun main(args: Array<String>) {
         }
     val ui = CoroutineScope(SupervisorJob() + Dispatchers.Swing)
     val open: (String) -> Unit = { t -> uri(t)?.let { ui.launch { receive(g, shell, it) } } }
-    Mpris(g.deck, { ui.launch { shell.shown = true } }, { ui.launch { quit(g) } }, open, g.bg)
+    val raise = { ui.launch { shell.raise() } }
+    solo.serve { t -> if (t.isBlank()) raise() else open(t) }
+    Mpris(g.deck, { raise() }, { ui.launch { quit(g) } }, open, g.bg)
     link?.let(open)
     Ping(g, shell, g.bg).start()
     application(exitProcessOnExit = true) {
@@ -93,12 +96,14 @@ fun main(args: Array<String>) {
     }
 }
 
+private val solo = Solo(Dirs.run.resolve("gruvi.sock"))
 private var quitting = false
 
 private fun quit(g: Graph) {
     if (quitting) return
     quitting = true
     g.close()
+    solo.close()
     Bus.close()
     kotlin.system.exitProcess(0)
 }
@@ -153,6 +158,7 @@ private fun ApplicationScope.Main(
     ) {
         val focused = LocalWindowInfo.current.isWindowFocused
         LaunchedEffect(focused) { shell.focused = focused }
+        LaunchedEffect(shell.front) { if (shell.front > 0) window.toFront() }
         DisposableEffect(Unit) { onDispose { shell.focused = false } }
         if (shell.shown) Theme { Root(shell) }
     }

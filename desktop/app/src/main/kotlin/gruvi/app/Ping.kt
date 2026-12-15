@@ -1,6 +1,9 @@
 package gruvi.app
 
-import gruvi.infra.dbus.Toast
+import gruvi.infra.dbus.Notify
+import gruvi.infra.os.Os
+import gruvi.infra.os.Toast
+import gruvi.infra.win.Balloon
 import gruvi.jvm.yt.Thumb
 import gruvi.track.Track
 import gruvi.ui.Shell
@@ -12,13 +15,14 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import okhttp3.Request
 import java.io.File
+import javax.imageio.ImageIO
 
 class Ping(
     private val g: Graph,
     private val shell: Shell,
     private val scope: CoroutineScope,
 ) {
-    private val toast = Toast()
+    private val toast: Toast = if (Os.windows) Balloon(ImageIO.read(Ping::class.java.getResource("/tray.png"))) else Notify()
 
     fun start() {
         scope.launch {

@@ -30,7 +30,7 @@ suspend fun receive(
     shell: Shell,
     text: String,
 ) {
-    shell.shown = true
+    shell.raise()
     shell.note = getString(R.string.intake_wait)
     val p = withContext(Dispatchers.IO) { soft { g.open(read(text.trim())) } }
     shell.note =
