@@ -4,7 +4,7 @@ on:
   push:
     branches: [release]
   pull_request:
-    paths: ["desktop/**", "core/**", "install.sh", ".github/workflows/desktop.yml"]
+    paths: ["desktop/**", "core/**", "install.sh", "install.ps1", ".github/workflows/desktop.yml"]
   workflow_dispatch:
 
 permissions:
@@ -44,8 +44,6 @@ jobs:
     needs: version
     if: needs.version.outputs.build == 'true'
     runs-on: ubuntu-latest
-    env:
-      PUBLISH: ${{ github.event_name == 'push' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -91,26 +89,100 @@ jobs:
           ARCH=x86_64 ./appimagetool --appimage-extract-and-run gruvi.AppDir dist/gruvi-x86_64.AppImage
           ls -la dist
 
-      - name: guardar os pacotes
-        if: env.PUBLISH != 'true'
-        uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7
         with:
-          name: gruvi-desktop
+          name: gruvi-linux
           path: dist/
 
-      - name: publicar
-        if: env.PUBLISH == 'true'
+  windows:
+    name: windows
+    needs: version
+    if: needs.version.outputs.build == 'true'
+    runs-on: windows-latest
+    outputs:
+      mpv: ${{ steps.mpv.outputs.name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            17
+          cache: gradle
+
+      - name: libmpv
+        id: mpv
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo shinchiro/mpv-winbuild-cmake --pattern 'mpv-dev-x86_64-2*.7z' --dir mpv
+          7z e mpv/*.7z -odesktop/app/build/native/windows-x64 libmpv-2.dll
+          echo "name=$(basename mpv/*.7z .7z)" >> "$GITHUB_OUTPUT"
+
+      - name: testar e compilar
+        env:
+          LASTFM_KEY: ${{ secrets.LASTFM_KEY }}
+          GRUVI_JDK: ${{ env.JAVA_HOME_21_X64 }}
+        run: |
+          .\gradlew.bat --no-daemon -p desktop -Ptestjdk=21 -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64 `
+            :infra:test --tests "gruvi.infra.db.*" :app:createReleaseDistributable :app:packageReleaseMsi
+
+      - name: empacotar
+        run: |
+          $out = "desktop/app/build/compose/binaries/main-release"
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item (Get-ChildItem "$out/msi/*.msi").FullName dist/gruvi.msi
+          7z a -tzip dist/gruvi-windows.zip "./$out/app/gruvi"
+          $bad = $null
+          [Management.Automation.Language.Parser]::ParseFile("$PWD/install.ps1", [ref]$null, [ref]$bad) | Out-Null
+          if ($bad) { $bad; exit 1 }
+          Copy-Item install.ps1 dist/install.ps1
+          Get-ChildItem dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gruvi-windows
+          path: dist/
+
+  publish:
+    name: publicar
+    needs: [version, linux, windows]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.version.outputs.tag }}
+          MPV: ${{ needs.windows.outputs.mpv }}
         run: |
           cat > notes.md <<'NOTES'
+          ### Linux
+
           Instale com uma linha (sem sudo, na sua pasta de usuário):
 
               curl -fsSL https://raw.githubusercontent.com/valb-mig/gruvi/main/install.sh | sh
 
           Ou baixe um pacote: `gruvi-x86_64.AppImage` (qualquer distro), `gruvi.deb` (Debian, Ubuntu, Mint), `gruvi.rpm` (Fedora, openSUSE) ou `gruvi-desktop.tar.gz`. Todos usam a libmpv do sistema: `mpv` no Arch, `libmpv2` no Debian e no Ubuntu, `mpv-libs` no Fedora.
+
+          ### Windows
+
+          Instale com uma linha no PowerShell (sem administrador, na sua pasta de usuário):
+
+              irm https://raw.githubusercontent.com/valb-mig/gruvi/main/install.ps1 | iex
+
+          Ou baixe `gruvi.msi` (instalador, com atalho no menu Iniciar) ou `gruvi-windows.zip` (extraia e abra `gruvi\gruvi.exe`, sem instalar).
           NOTES
+          printf 'A libmpv do Windows já vem dentro, do build `%s` de [shinchiro/mpv-winbuild-cmake](https://github.com/shinchiro/mpv-winbuild-cmake).\n' "$MPV" >> notes.md
           echo "made=1" >> "$GITHUB_ENV"
           gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "gruvi desktop $TAG" --notes-file notes.md --generate-notes --latest=false
 
@@ -118,5 +190,6 @@ jobs:
         if: failure() && env.made == '1'
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.version.outputs.tag }}
         run: gh release delete "$TAG" --cleanup-tag --yes || true
