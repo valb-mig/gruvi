@@ -23,6 +23,7 @@ class Watch(
     private val scope: CoroutineScope,
 ) : Deck.Ear {
     private var fired = 0L
+    private var gave = 0
     private var ticker: Job? = null
     private val line get() = feed.line
 
@@ -48,6 +49,7 @@ class Watch(
                 watch()
             }
             Deck.Phase.Ready -> {
+                gave = 0
                 ticker?.cancel()
                 health.on(if (deck.live()) Signal.Play else Signal.Pause)
             }
@@ -129,10 +131,16 @@ class Watch(
                 }
             Step.Alt ->
                 scope.launch {
-                    if (soft { line.alt(id) } == true) deck.retry() else deck.skip()
+                    if (soft { line.alt(id) } == true) deck.retry() else give()
                 }
-            Step.Give -> deck.skip()
+            Step.Give -> give()
         }
+    }
+
+    private fun give() {
+        if (++gave < TRIES) return deck.skip()
+        gave = 0
+        deck.pause()
     }
 
     private fun client(id: String) =
@@ -144,5 +152,6 @@ class Watch(
 
     private companion object {
         const val GIVE = 20_000L
+        const val TRIES = 3
     }
 }
