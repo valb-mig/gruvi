@@ -5,10 +5,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -24,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import gruvi.infra.media.Deck
 import gruvi.ui.LocalGraph
 import gruvi.ui.kit.Btn
+import gruvi.ui.kit.Ease
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.Seek
@@ -74,9 +77,17 @@ fun Volume() {
     val g = LocalGraph.current
     val hover = remember { MutableInteractionSource() }
     val on by hover.collectIsHoveredAsState()
-    val k by animateFloatAsState(if (on) 1f else 0f, tween(200), label = "volume")
-    Row(Modifier.hoverable(hover).wheel(g.deck), verticalAlignment = Alignment.CenterVertically) {
-        Level(Modifier.width(88.dp).graphicsLayer { alpha = k })
-        Mute()
+    val k = animateFloatAsState(if (on) 1f else 0f, tween(220, easing = Ease), label = "volume")
+    val bare by remember { derivedStateOf { k.value > 0f } }
+    Box(Modifier.width(132.dp).hoverable(hover).wheel(g.deck), contentAlignment = Alignment.CenterStart) {
+        if (bare) {
+            Level(
+                Modifier.padding(start = 44.dp).width(88.dp).graphicsLayer {
+                    alpha = k.value
+                    translationX = -(1 - k.value) * 16.dp.toPx()
+                },
+            )
+        }
+        Mute(Modifier.graphicsLayer { translationX = (1 - k.value) * 92.dp.toPx() })
     }
 }
