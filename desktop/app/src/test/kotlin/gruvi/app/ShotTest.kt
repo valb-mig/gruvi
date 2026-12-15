@@ -5,6 +5,7 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
+import gruvi.ui.Flash
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.Root
@@ -84,6 +85,14 @@ class ShotTest {
                 scene.render(t)
                 Thread.sleep(200)
                 t += 200_000_000L
+            }
+            System.getProperty("flash")?.ifBlank { null }?.let { k ->
+                shell.flash =
+                    k.toIntOrNull()?.let { Flash(Flash.Kind.Level, it) } ?: Flash(Flash.Kind.valueOf(k.replaceFirstChar { it.uppercase() }))
+                repeat(8) {
+                    t += 16_000_000L
+                    scene.render(t)
+                }
             }
             val img = scene.render(t)
             File(out, "$p.png").writeBytes(img.encodeToData(EncodedImageFormat.PNG)!!.bytes)
