@@ -16,6 +16,7 @@ import gruvi.graph.Links
 import gruvi.infra.db.Db
 import gruvi.infra.db.Raw
 import gruvi.infra.kv.Disk
+import gruvi.infra.lib.Covers
 import gruvi.infra.media.Bin
 import gruvi.infra.media.Net
 import gruvi.infra.mpv.Mpv
@@ -63,7 +64,7 @@ class Infra(
             Db.open(file)
         }
     private val dao = db.dao()
-    val lib: Lib = Store(dao, clock, ids)
+    val lib: Lib = Store(dao, clock, ids, Covers(Dirs.sub(Dirs.data, "art")))
     val catalog: Catalog = tube.music
     val streams: Streams = tube.audio
     val pins: Pins = Pinned(dao)
