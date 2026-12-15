@@ -1,13 +1,12 @@
 package gruvi.ui.lib
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -54,6 +53,7 @@ import gruvi.ui.kit.LocalSheets
 import gruvi.ui.kit.Option
 import gruvi.ui.kit.Pad
 import gruvi.ui.kit.Space
+import gruvi.ui.kit.Split
 import gruvi.ui.res.R
 import gruvi.ui.res.delete_list
 import gruvi.ui.res.extend_sub
@@ -102,7 +102,7 @@ private fun Tracks(
     actions: (@Composable RowScope.(List<Track>) -> Unit)? = null,
     extra: (@Composable (Int, Track) -> Unit)? = null,
     move: ((Int, Int) -> Unit)? = null,
-    tail: (LazyListScope.(List<Track>) -> Unit)? = null,
+    side: (@Composable (Modifier) -> Unit)? = null,
 ) {
     val g = LocalGraph.current
     val list by remember(flow) { flow }.collectAsState(null)
@@ -111,7 +111,7 @@ private fun Tracks(
     val state = rememberLazyListState()
     val drag = remember { Drag() }
     val top: @Composable () -> Unit = { Top(back = back, trail = { more?.invoke() }) }
-    Box(Modifier.fillMaxSize().background(Kit.c.bg)) {
+    Split(Modifier.fillMaxSize().background(Kit.c.bg), side) { wide ->
         LazyColumn(Modifier.fillMaxSize(), state, contentPadding = Pad) {
             val l = list
             if (l == null) {
@@ -156,7 +156,7 @@ private fun Tracks(
                     grip = move?.let { Modifier.grab(drag, i, 0, l.lastIndex, it) },
                 )
             }
-            tail?.invoke(this, l)
+            if (!wide) side?.let { s -> item { s(Modifier.fillMaxWidth()) } }
         }
         list?.takeIf { it.isNotEmpty() }?.let { l -> Stuck(state, title, art?.let(::listOf) ?: l.covers()) { g.deck.play(l, 0, from) } }
     }
@@ -222,6 +222,8 @@ fun ListPage(k: Key.Playlist) {
         val base = songs?.takeIf { ready } ?: return@LaunchedEffect
         recs = withContext(Dispatchers.IO) { soft { g.chef.extend(base, RECS) } }.orEmpty()
     }
+    val have = songs.orEmpty().mapTo(HashSet()) { it.id }
+    val left = recs.filter { it.id !in have }
     val smart = { l: List<Track> ->
         g.bg.launch {
             val more = soft { g.chef.extend(l, (l.size / 3).coerceIn(3, 30)) }.orEmpty()
@@ -271,18 +273,7 @@ fun ListPage(k: Key.Playlist) {
             Save(l)
         },
         move = { a, b -> g.bg.launch { g.lib.move(id, a, b) } },
-        tail = { l ->
-            val have = l.mapTo(HashSet()) { it.id }
-            val left = recs.filter { it.id !in have }
-            if (left.isNotEmpty()) {
-                item { Header(stringResource(R.string.list_recs), stringResource(R.string.extend_sub)) }
-                items(left, key = { "rec${it.id.v}" }) { t ->
-                    Line(t.title, t.by, { g.deck.play(listOf(t), 0, From.Smart) }, art = t.art, trail = {
-                        Btn(Icons.AddCircle, { g.bg.launch { g.lib.add(id, t) } })
-                    })
-                }
-            }
-        },
+        side = left.takeIf { it.isNotEmpty() }?.let { r -> { m -> Recs(id, r, m) } },
         extra = { i, _ ->
             Option(Icons.Trash, stringResource(R.string.remove_from_list), {
                 g.bg.launch { g.lib.remove(id, i) }
@@ -296,4 +287,21 @@ fun ListPage(k: Key.Playlist) {
             }
         },
     )
+}
+
+@Composable
+private fun Recs(
+    id: Playlist.Id,
+    recs: List<Track>,
+    modifier: Modifier,
+) {
+    val g = LocalGraph.current
+    Column(modifier.padding(start = Space.s, top = Space.l, bottom = Space.l)) {
+        Header(stringResource(R.string.list_recs), stringResource(R.string.extend_sub))
+        recs.forEach { t ->
+            Line(t.title, t.by, { g.deck.play(listOf(t), 0, From.Smart) }, art = t.art, trail = {
+                Btn(Icons.AddCircle, { g.bg.launch { g.lib.add(id, t) } })
+            })
+        }
+    }
 }
