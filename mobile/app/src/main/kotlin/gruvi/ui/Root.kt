@@ -6,11 +6,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -23,14 +25,19 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import gruvi.app.Graph
+import gruvi.app.R
+import gruvi.jvm.update.Updater
 import gruvi.ui.album.AlbumPage
 import gruvi.ui.artist.ArtistPage
 import gruvi.ui.diag.Diag
@@ -39,9 +46,12 @@ import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.LocalSheets
+import gruvi.ui.kit.Radius
 import gruvi.ui.kit.SheetHost
 import gruvi.ui.kit.Sheets
 import gruvi.ui.kit.Space
+import gruvi.ui.kit.T
+import gruvi.ui.kit.tap
 import gruvi.ui.lib.Library
 import gruvi.ui.lib.Likes
 import gruvi.ui.lib.ListPage
@@ -58,6 +68,8 @@ import gruvi.ui.player.QueuePage
 import gruvi.ui.search.Search
 import gruvi.ui.settings.Eq
 import gruvi.ui.settings.Settings
+import gruvi.update.Release
+import kotlinx.coroutines.delay
 
 val LocalGraph = staticCompositionLocalOf<Graph> { error("graph") }
 
@@ -128,6 +140,13 @@ fun Root() {
     val activity = LocalActivity.current
     var full by remember { mutableStateOf(false) }
     val g = LocalGraph.current
+    var tip by remember { mutableStateOf<Release?>(null) }
+    LaunchedEffect(Unit) {
+        g.updater.state.collect { s ->
+            val r = (s as? Updater.State.Fresh)?.release ?: return@collect
+            if (g.updater.first(r)) tip = r
+        }
+    }
     LaunchedEffect(Unit) {
         g.full.collect {
             if (it) {
@@ -175,6 +194,16 @@ fun Root() {
                         ).navigationBarsPadding()
                         .padding(top = 20.dp),
                 ) {
+                    tip?.let { r ->
+                        Note(
+                            stringResource(R.string.update_note, g.updater.version(r).toString()),
+                            stringResource(R.string.update_go),
+                            {
+                                nav.go(Key.Settings)
+                                g.updater.pull()
+                            },
+                        ) { tip = null }
+                    }
                     Mini { full = true }
                     Tabs(nav)
                 }
@@ -183,6 +212,39 @@ fun Root() {
             Full(full) { full = false }
             SheetHost(sheets)
         }
+    }
+}
+
+@Composable
+private fun ColumnScope.Note(
+    text: String,
+    label: String,
+    go: () -> Unit,
+    done: () -> Unit,
+) {
+    Row(
+        Modifier
+            .align(Alignment.CenterHorizontally)
+            .padding(bottom = Space.s)
+            .clip(RoundedCornerShape(Radius.l))
+            .background(Kit.c.raised)
+            .tap(press = 1f, onClick = done)
+            .padding(horizontal = Space.l, vertical = Space.m),
+        horizontalArrangement = Arrangement.spacedBy(Space.m),
+    ) {
+        T(text, style = Kit.t.sub, color = Kit.c.sub)
+        T(
+            label,
+            Modifier.tap(press = 1f) {
+                go()
+                done()
+            },
+            style = Kit.t.sub.copy(fontWeight = FontWeight.SemiBold),
+        )
+    }
+    LaunchedEffect(text) {
+        delay(8_000)
+        done()
     }
 }
 

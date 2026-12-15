@@ -27,6 +27,7 @@ import gruvi.jvm.kv.Settings
 import gruvi.jvm.lyric.Lrclib
 import gruvi.jvm.net.Http
 import gruvi.jvm.tag.Lastfm
+import gruvi.jvm.update.Github
 import gruvi.jvm.yt.Tube
 import gruvi.lib.Lib
 import gruvi.lyric.Lyrics
@@ -38,6 +39,7 @@ import gruvi.tag.Labels
 import gruvi.tag.Tags
 import gruvi.taste.History
 import gruvi.time.Clock
+import gruvi.update.Releases
 import gruvi.util.soft
 import java.io.File
 
@@ -67,6 +69,7 @@ class Infra(
     val pins: Pins = Pinned(dao)
     val log: Log = Journal(dao, ids)
     val lyrics: Lyrics = Lrclib(http)
+    val releases: Releases = Github(http)
     val history: History = Past(db.mind())
     val links: Links = Ties(db.mind())
     val mixes: Mixes = Shelf(db.mind())

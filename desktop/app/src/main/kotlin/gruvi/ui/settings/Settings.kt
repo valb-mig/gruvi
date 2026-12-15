@@ -51,7 +51,7 @@ import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
 import gruvi.ui.LocalShell
-import gruvi.ui.common.br
+import gruvi.ui.common.bytes
 import gruvi.ui.kit.Action
 import gruvi.ui.kit.Field
 import gruvi.ui.kit.Flip
@@ -152,11 +152,14 @@ fun Settings() {
         }
         LazyColumn(Modifier.widthIn(max = 720.dp).fillMaxHeight(), state, contentPadding = Pad) {
             item {
-                Section(R.string.audio, stringResource(R.string.audio_sub)) {
-                    Quality()
-                    Even()
-                    Fader()
-                    Tuner()
+                Column {
+                    Update()
+                    Section(R.string.audio, stringResource(R.string.audio_sub)) {
+                        Quality()
+                        Even()
+                        Fader()
+                        Tuner()
+                    }
                 }
             }
             item { Section(R.string.picks, null) { Dial(Modifier.fillMaxWidth()) } }
@@ -422,11 +425,6 @@ private fun Meter(d: Usage) {
             }
         }
     }
-}
-
-private fun bytes(n: Long): String {
-    val mb = n / (1024.0 * 1024.0)
-    return if (mb >= 1024) String.format(br, "%.1f GB", mb / 1024) else String.format(br, "%.0f MB", mb)
 }
 
 @Composable

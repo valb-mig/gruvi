@@ -15,11 +15,14 @@ import gruvi.infra.media.Feed
 import gruvi.infra.media.Proxy
 import gruvi.infra.media.Saver
 import gruvi.infra.media.Watch
+import gruvi.infra.os.Dirs
+import gruvi.infra.os.Install
 import gruvi.jvm.backup.Crate
 import gruvi.jvm.codec.pack
 import gruvi.jvm.kv.Book
 import gruvi.jvm.kv.Shows
 import gruvi.jvm.media.Line
+import gruvi.jvm.update.Updater
 import gruvi.mix.Chef
 import gruvi.moods.Moods
 import gruvi.play.Health
@@ -36,6 +39,8 @@ import gruvi.time.Clock
 import gruvi.track.Track
 import gruvi.ui.res.R
 import gruvi.ui.res.listen_yt
+import gruvi.update.Channel
+import gruvi.update.Version
 import gruvi.util.soft
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -95,6 +100,17 @@ class Graph {
     private val diary = Diary(tracker, bg) { deck.now.value.len }
     private val keep = Keep(deck, kv, bg)
     val presence = Presence(deck, kv, Build.DISCORD, { getString(R.string.listen_yt) }, bg)
+    val updater =
+        Updater(
+            infra.releases,
+            Channel.Pc,
+            Version.of(Build.VERSION) ?: Version(0, 0, 0),
+            Install.asset(),
+            Dirs.sub(Dirs.cache, "update"),
+            ok,
+            kv,
+            bg,
+        )
 
     init {
         deck.listen(Watch(deck, feed, health, net, clock, bg))
@@ -105,6 +121,10 @@ class Graph {
         bg.launch { soft { infra.warm() } }
         jobs.start()
         presence.start()
+        updater.start()
+        bg.launch {
+            updater.state.collect { s -> if (s is Updater.State.Ready && Install.run(s.file)) again() }
+        }
         saves.pump()
         bg.launch {
             deck.now
@@ -154,6 +174,13 @@ class Graph {
             book.drop(name)
             jobs.soon()
         }
+    }
+
+    private fun again() {
+        close()
+        Again.spawn()
+        Bus.close()
+        exitProcess(0)
     }
 
     fun restore(r: Crate.Read) {

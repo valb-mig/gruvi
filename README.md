@@ -59,6 +59,7 @@ A tela **Seu gosto** mostra os grupos, o peso de cada artista e o ajuste entre c
 O gruvi também roda no Linux (feito para Arch com Hyprland e quickshell, mas funciona em qualquer distro) e no Windows, com o mesmo motor de gosto e as mesmas telas, num layout de desktop: abas e busca no topo, o player num cartão no canto e uma tela cheia com a capa, a letra e o que vem em seguida.
 
 - Fechar a janela deixa o gruvi tocando na bandeja. Sair pelo menu da bandeja ou `ctrl+Q`.
+- Quando sai versão nova, o gruvi avisa uma vez e Ajustes mostra o Atualizar, que baixa e instala (no Linux, se veio pelo `install.sh`).
 - No Linux, teclas de mídia, `playerctl` e o player do quickshell controlam o gruvi (MPRIS).
 - Notificação com capa a cada música quando a janela não está em foco, mini player flutuante e a fila de volta ao abrir.
 - Atalhos: espaço toca/pausa, ←/→ 10 s, `ctrl+←/→` faixa, `ctrl+↑/↓` volume, `ctrl+F` busca, `ctrl+L` curtir, `esc` volta, `ctrl+W` esconde.
@@ -80,6 +81,7 @@ Baixe o [`gruvi.apk`](https://github.com/valb-mig/gruvi/releases/latest/download
   ```
 
 - **Com atualização automática**: adicione `https://github.com/valb-mig/gruvi` no [Obtainium](https://obtainium.imranr.dev) e, nas opções, filtre o título da release por `^gruvi v` (as releases do PC não têm APK).
+- **Pelo próprio app**: quando sai versão nova, o gruvi avisa uma vez e Ajustes mostra o Atualizar, que baixa o APK e abre o instalador do Android.
 
 ### Linux
 
