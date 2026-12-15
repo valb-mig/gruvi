@@ -51,6 +51,9 @@
 
     <string name="close">Fechar</string>
     <string name="up_next">A seguir</string>
+    <string name="queue_past">Já tocou</string>
+    <string name="past_more">Mostrar mais %1$d</string>
+    <string name="past_less">Mostrar menos</string>
     <string name="source_wait">Buscando fonte</string>
     <string name="source_title">Fonte do áudio</string>
     <string name="source_sub">Escolha qual versão do YouTube toca esta música. A escolha fica salva.</string>
