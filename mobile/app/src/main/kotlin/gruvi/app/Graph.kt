@@ -12,11 +12,13 @@ import gruvi.infra.job.Jobs
 import gruvi.infra.media.Feed
 import gruvi.infra.media.Parts
 import gruvi.infra.media.Stash
+import gruvi.infra.update.Apk
 import gruvi.jvm.backup.Crate
 import gruvi.jvm.disk.Usage
 import gruvi.jvm.kv.Book
 import gruvi.jvm.kv.Shows
 import gruvi.jvm.media.Line
+import gruvi.jvm.update.Updater
 import gruvi.mix.Chef
 import gruvi.moods.Moods
 import gruvi.play.Health
@@ -29,6 +31,8 @@ import gruvi.source.Resolve
 import gruvi.taste.Faves
 import gruvi.time.Clock
 import gruvi.ui.widget.Wall
+import gruvi.update.Channel
+import gruvi.update.Version
 import gruvi.util.soft
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -43,6 +47,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.system.exitProcess
 
@@ -87,8 +92,28 @@ class Graph(private val ctx: Context) {
             settings.novelty.value
         }
 
+    val updater =
+        Updater(
+            infra.releases,
+            Channel.Phone,
+            Version.of(BuildConfig.VERSION_NAME) ?: Version(0, 0, 0),
+            "gruvi.apk",
+            File(ctx.cacheDir, "update"),
+            ok,
+            kv,
+            bg,
+        )
+    private val apk = Apk(ctx)
+
+    fun install() {
+        val s = updater.state.value as? Updater.State.Ready ?: return
+        soft { apk.install(s.file) }
+    }
+
     init {
         bg.launch { soft { infra.warm() } }
+        updater.start()
+        bg.launch { updater.state.collect { if (it is Updater.State.Ready) withContext(Dispatchers.Main) { install() } } }
         bg.launch {
             wall.conflate().collect {
                 delay(150)

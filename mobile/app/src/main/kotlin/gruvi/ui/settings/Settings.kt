@@ -37,6 +37,7 @@ import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
 import gruvi.ui.common.Top
+import gruvi.ui.common.bytes
 import gruvi.ui.kit.Flip
 import gruvi.ui.kit.Glyph
 import gruvi.ui.kit.Icons
@@ -51,16 +52,15 @@ import gruvi.ui.kit.T
 import gruvi.ui.kit.tap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.util.Locale
 
 private val round = RoundedCornerShape(Radius.l)
-private val br = Locale.forLanguageTag("pt-BR")
 
 @UnstableApi
 @Composable
 fun Settings() {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = Pad) {
         item { Top(stringResource(R.string.settings)) }
+        item { Update() }
         item {
             Section(R.string.audio) {
                 Quality()
@@ -259,11 +259,6 @@ private fun Meter(d: Usage) {
             }
         }
     }
-}
-
-private fun bytes(n: Long): String {
-    val mb = n / (1024.0 * 1024.0)
-    return if (mb >= 1024) String.format(br, "%.1f GB", mb / 1024) else String.format(br, "%.0f MB", mb)
 }
 
 @Composable

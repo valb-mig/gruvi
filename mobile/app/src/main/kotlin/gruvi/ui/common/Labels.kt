@@ -97,3 +97,8 @@ fun count(
     @PluralsRes id: Int,
     n: Int,
 ): String = pluralStringResource(id, n, n)
+
+fun bytes(n: Long): String {
+    val mb = n / (1024.0 * 1024.0)
+    return if (mb >= 1024) String.format(br, "%.1f GB", mb / 1024) else String.format(br, "%.0f MB", mb)
+}
