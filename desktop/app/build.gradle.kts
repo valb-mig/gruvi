@@ -18,6 +18,7 @@ val local =
 val lastfm = System.getenv("LASTFM_KEY") ?: local.getProperty("lastfm.key").orEmpty()
 val discord = providers.gradleProperty("discord").getOrElse("")
 val runtime = providers.environmentVariable("GRUVI_JDK").getOrElse("/usr/lib/jvm/java-27-openjdk")
+val windows = providers.systemProperty("os.name").get().startsWith("Windows")
 
 kotlin {
     jvmToolchain(17)
@@ -58,7 +59,7 @@ compose.resources {
 
 dependencies {
     implementation(project(":infra"))
-    implementation(libs.cmp.desktop)
+    implementation(compose.desktop.currentOs)
     implementation(libs.cmp.foundation)
     implementation(libs.cmp.ui)
     implementation(libs.cmp.resources)
@@ -101,15 +102,16 @@ compose.desktop {
                 "-XX:+UseSerialGC",
                 "-Dsun.java2d.uiScale.enabled=true",
                 "--enable-native-access=ALL-UNNAMED",
-                "--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED",
             )
+        if (!windows) jvmArgs += "--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED"
         nativeDistributions {
-            targetFormats(TargetFormat.AppImage, TargetFormat.Deb, TargetFormat.Rpm)
+            targetFormats(TargetFormat.AppImage, TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.Msi)
             packageName = "gruvi"
             packageVersion = version.toString()
             description = "Player de YouTube Music"
             vendor = "gruvi"
             licenseFile.set(rootProject.file("../LICENSE"))
+            appResourcesRootDir.set(layout.buildDirectory.dir("native"))
             modules(
                 "java.instrument",
                 "java.management",
@@ -129,6 +131,14 @@ compose.desktop {
                 appCategory = "sound"
                 debMaintainer = "valb-mig <valb-mig@users.noreply.github.com>"
                 rpmLicenseType = "GPL-3.0-or-later"
+            }
+            windows {
+                iconFile.set(project.file("icon.ico"))
+                installationPath = "Programs\\gruvi"
+                perUserInstall = true
+                menu = true
+                menuGroup = "gruvi"
+                upgradeUuid = "c1fbef6e-22f6-493c-b846-87dc1cd965cc"
             }
         }
         buildTypes.release.proguard {

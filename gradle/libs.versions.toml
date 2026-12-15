@@ -64,7 +64,6 @@ work = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
 junit4 = { module = "junit:junit", version.ref = "junit4" }
 profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
 coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "coroutines" }
-cmp-desktop = { module = "org.jetbrains.compose.desktop:desktop-jvm-linux-x64", version.ref = "cmp" }
 cmp-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "cmp" }
 cmp-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "cmp" }
 cmp-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "cmp" }
