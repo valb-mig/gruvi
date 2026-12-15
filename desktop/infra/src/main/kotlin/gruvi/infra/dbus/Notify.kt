@@ -4,7 +4,7 @@ import org.freedesktop.dbus.types.UInt32
 import org.freedesktop.dbus.types.Variant
 import java.io.File
 
-class Toast {
+class Notify {
     private val notes: Notes? by lazy {
         runCatching {
             Bus.conn?.getRemoteObject(

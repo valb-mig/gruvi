@@ -4,9 +4,9 @@
 
 <h1 align="center">gruvi</h1>
 
-<p align="center">Player pessoal e não oficial de YouTube Music para Android e Linux: você vê de onde vem o áudio, vê por que a música parou e recebe mixes montados só com o que você ouve, tudo calculado no próprio celular.</p>
+<p align="center">Player pessoal e não oficial de YouTube Music para Android, Linux e Windows: você vê de onde vem o áudio, vê por que a música parou e recebe mixes montados só com o que você ouve, tudo calculado no próprio celular.</p>
 
-<p align="center"><a href="https://github.com/valb-mig/gruvi/releases/latest/download/gruvi.apk">Baixar para Android</a> · <a href="#linux">Instalar no Linux</a> · <a href="https://github.com/valb-mig/gruvi/releases">Releases</a></p>
+<p align="center"><a href="https://github.com/valb-mig/gruvi/releases/latest/download/gruvi.apk">Baixar para Android</a> · <a href="#linux">Instalar no Linux</a> · <a href="#windows">Instalar no Windows</a> · <a href="https://github.com/valb-mig/gruvi/releases">Releases</a></p>
 
 <p align="center">
   <img src="docs/images/home.png" width="240" alt="Início do gruvi no celular com os mixes da manhã, da tarde e da noite e os vídeos pra você">
@@ -56,10 +56,10 @@ A tela **Seu gosto** mostra os grupos, o peso de cada artista e o ajuste entre c
 
 ## No PC
 
-O gruvi também roda no Linux (feito para Arch com Hyprland e quickshell, mas funciona em qualquer distro), com o mesmo motor de gosto e as mesmas telas, num layout de desktop: abas e busca no topo, o player num cartão no canto e uma tela cheia com a capa, a letra e o que vem em seguida.
+O gruvi também roda no Linux (feito para Arch com Hyprland e quickshell, mas funciona em qualquer distro) e no Windows, com o mesmo motor de gosto e as mesmas telas, num layout de desktop: abas e busca no topo, o player num cartão no canto e uma tela cheia com a capa, a letra e o que vem em seguida.
 
 - Fechar a janela deixa o gruvi tocando na bandeja. Sair pelo menu da bandeja ou `ctrl+Q`.
-- Teclas de mídia, `playerctl` e o player do quickshell controlam o gruvi (MPRIS).
+- No Linux, teclas de mídia, `playerctl` e o player do quickshell controlam o gruvi (MPRIS).
 - Notificação com capa a cada música quando a janela não está em foco, mini player flutuante e a fila de volta ao abrir.
 - Atalhos: espaço toca/pausa, ←/→ 10 s, `ctrl+←/→` faixa, `ctrl+↑/↓` volume, `ctrl+F` busca, `ctrl+L` curtir, `esc` volta, `ctrl+W` esconde.
 
@@ -123,6 +123,36 @@ windowrulev2 = pin, title:^(gruvi mini)$
 
 A partir do código, `desktop/dist/install.sh` compila e instala no mesmo lugar.
 
+### Windows
+
+Uma linha no PowerShell, sem administrador, instala na sua pasta de usuário (`%LOCALAPPDATA%\Programs\gruvi`), com atalho no menu Iniciar e na área de trabalho:
+
+```powershell
+irm https://raw.githubusercontent.com/valb-mig/gruvi/main/install.ps1 | iex
+```
+
+O mesmo por outros caminhos:
+
+| Onde | Comando |
+|---|---|
+| Windows PowerShell, com `wget` ou `curl` (apelidos do `Invoke-WebRequest`) | `wget -useb https://raw.githubusercontent.com/valb-mig/gruvi/main/install.ps1 \| iex` |
+| Prompt de Comando | `powershell -c "irm https://raw.githubusercontent.com/valb-mig/gruvi/main/install.ps1 \| iex"` |
+
+Rodar de novo atualiza. Para desinstalar, use Configurações › Aplicativos ou a linha abaixo (seus dados ficam em `%APPDATA%\gruvi` e o cache em `%LOCALAPPDATA%\gruvi`):
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/valb-mig/gruvi/main/install.ps1))) -Remove
+```
+
+Pelo [Scoop](https://scoop.sh), que atualiza com `scoop update gruvi`:
+
+```powershell
+scoop bucket add gruvi https://github.com/valb-mig/gruvi
+scoop install gruvi/gruvi
+```
+
+Ou baixe da [release do PC](https://github.com/valb-mig/gruvi/releases) o `gruvi-setup.exe` (instala no mesmo lugar, sem administrador, mostrando cada passo, e abre o gruvi no fim) ou o `gruvi-windows.zip` (extraia e abra `gruvi\gruvi.exe`, sem instalar). A libmpv já vem dentro. Como o app não é assinado, o Windows pode avisar na primeira vez: em "Mais informações", escolha "Executar assim mesmo". Pelo instalador, os links `gruvi://` já abrem no gruvi; pelo zip, depois da primeira vez que ele roda. Desinstalar por Configurações › Aplicativos pergunta antes se é para apagar também o histórico, os downloads e o cache.
+
 ## Como funciona
 
 ```
@@ -130,7 +160,7 @@ core/domain   Kotlin puro: domínio, regras, motor de gosto e portas
 core/jvm      adaptadores JVM: YouTube, letras, tags, rede
 core/db       entidades e DAOs do Room, o mesmo schema nos dois apps
 mobile/       app Android: Media3, jobs, PO token, interface em Compose
-desktop/      app Linux: libmpv, proxy com cache, MPRIS, bandeja, Compose Desktop
+desktop/      app Linux e Windows: libmpv, proxy com cache, MPRIS, bandeja, Compose Desktop
 ```
 
 Cada pasta é um build Gradle próprio. Os apps usam o core por `includeBuild`, e o build do desktop não precisa do Android SDK.
@@ -195,7 +225,7 @@ O do celular, [release](.github/workflows/release.yml), roda o ktlint e os teste
 
 Guarde o keystore fora do repositório: sem ele, um APK novo não instala por cima do antigo. Localmente, o `assembleRelease` assina com a mesma chave se existir um `mobile/keystore.properties` (fora do git) com `store`, `storePassword`, `alias` e `keyPassword`; sem ele, assina com a chave de debug.
 
-O do PC, [desktop](.github/workflows/desktop.yml), lê a versão de `version` no `desktop/gradle.properties` e publica, na tag `desktop-vX.Y.Z`, o AppImage, o `.deb`, o `.rpm`, o `gruvi-desktop.tar.gz` e o `install.sh`, sem tirar o APK da última release (o instalador acha a release do PC mais nova pela API do GitHub). Em pull requests que mexem no PC, o mesmo workflow monta os pacotes e guarda como artefato, sem publicar.
+O do PC, [desktop](.github/workflows/desktop.yml), lê a versão de `version` no `desktop/gradle.properties` e publica, na tag `desktop-vX.Y.Z`, o AppImage, o `.deb`, o `.rpm`, o `gruvi-desktop.tar.gz` e o `install.sh` (feitos no Ubuntu) e o `gruvi-setup.exe`, o `gruvi-windows.zip` e o `install.ps1` (feitos no Windows, com a libmpv do [shinchiro/mpv-winbuild-cmake](https://github.com/shinchiro/mpv-winbuild-cmake) e o instalador do [Inno Setup](https://jrsoftware.org/isinfo.php), desenhado em `desktop/dist/gruvi.iss`), sem tirar o APK da última release (os instaladores acham a release do PC mais nova pela API do GitHub). Depois da release, o workflow atualiza a versão e o SHA256 do `bucket/gruvi.json` (o bucket do Scoop) na `main` e, se existir o secret `WINGET_TOKEN` (um PAT clássico com `public_repo` e `workflow`, com um fork do `microsoft/winget-pkgs` na mesma conta), abre o PR da versão nova do `valb-mig.gruvi` no winget. Em pull requests que mexem no PC, o mesmo workflow monta os pacotes e guarda como artefato, sem publicar.
 
 ## Créditos
 

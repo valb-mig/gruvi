@@ -5,6 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -29,6 +32,11 @@ import dev.nucleusframework.composenativetray.tray.api.Tray
 import gruvi.infra.dbus.Bus
 import gruvi.infra.dbus.Mpris
 import gruvi.infra.os.Dirs
+import gruvi.infra.os.Os
+import gruvi.infra.os.Solo
+import gruvi.infra.win.Caption
+import gruvi.infra.win.Scheme
+import gruvi.infra.win.Taskbar
 import gruvi.ui.LocalGraph
 import gruvi.ui.Root
 import gruvi.ui.Shell
@@ -48,18 +56,21 @@ import gruvi.ui.share.uri
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.swing.Swing
 import okio.Path.Companion.toOkioPath
 import org.jetbrains.compose.resources.stringResource
+import java.awt.GraphicsEnvironment
+import java.awt.event.WindowAdapter
+import java.awt.event.WindowEvent
 
 fun main(args: Array<String>) {
+    if (Solo.QUIT in args) return solo.stop()
     name()
     val link = args.filterNot { it.startsWith("--") }.firstNotNullOfOrNull(::uri)
-    if (!Bus.claim()) {
-        if (link != null) Bus.open(link) else Bus.raise()
-        return
-    }
+    if (!solo.claim(link.orEmpty())) return
+    if (Os.windows) System.getProperty("jpackage.app-path")?.let(Scheme::bind)
     val g = Graph()
     val shell =
         Shell().apply {
@@ -68,9 +79,17 @@ fun main(args: Array<String>) {
         }
     val ui = CoroutineScope(SupervisorJob() + Dispatchers.Swing)
     val open: (String) -> Unit = { t -> uri(t)?.let { ui.launch { receive(g, shell, it) } } }
-    Mpris(g.deck, { ui.launch { shell.shown = true } }, { ui.launch { quit(g) } }, open, g.bg)
+    val raise = { ui.launch { shell.raise() } }
+    solo.serve { t ->
+        when {
+            t == Solo.QUIT -> ui.launch { quit(g) }
+            t.isBlank() -> raise()
+            else -> open(t)
+        }
+    }
+    Mpris(g.deck, { raise() }, { ui.launch { quit(g) } }, open, g.bg)
     link?.let(open)
-    Ping(g, shell, g.bg).start()
+    if (!Os.windows) Ping(g, shell, g.bg).start()
     application(exitProcessOnExit = true) {
         setSingletonImageLoaderFactory { ctx ->
             ImageLoader
@@ -93,17 +112,19 @@ fun main(args: Array<String>) {
     }
 }
 
+private val solo = Solo(Dirs.run.resolve("gruvi.sock"))
 private var quitting = false
 
 private fun quit(g: Graph) {
     if (quitting) return
     quitting = true
     g.close()
+    solo.close()
     Bus.close()
     kotlin.system.exitProcess(0)
 }
 
-private val glyph by lazy { bitmap("/tray.png") }
+fun glyph(light: Boolean) = if (light) "/tray-dark.png" else "/tray.png"
 
 @Composable
 private fun ApplicationScope.Shelltray(
@@ -119,8 +140,17 @@ private fun ApplicationScope.Shelltray(
             stringResource(R.string.mini),
             stringResource(R.string.quit),
         )
+    val light by produceState(false) {
+        if (Os.windows) {
+            while (true) {
+                value = Taskbar.light()
+                delay(5_000)
+            }
+        }
+    }
+    val icon = remember(light) { bitmap(glyph(light)) }
     Tray(
-        icon = glyph,
+        icon = icon,
         tooltip = "gruvi",
         primaryAction = { shell.shown = !shell.shown },
         menuContent = {
@@ -142,7 +172,7 @@ private fun ApplicationScope.Main(
     g: Graph,
     shell: Shell,
 ) {
-    val state = rememberWindowState(size = DpSize(1280.dp, 820.dp), position = WindowPosition(Alignment.Center))
+    val state = rememberWindowState(size = fit(), position = WindowPosition(Alignment.Center))
     Window(
         onCloseRequest = { shell.shown = false },
         state = state,
@@ -153,7 +183,19 @@ private fun ApplicationScope.Main(
     ) {
         val focused = LocalWindowInfo.current.isWindowFocused
         LaunchedEffect(focused) { shell.focused = focused }
+        LaunchedEffect(shell.front) { if (shell.front > 0) window.toFront() }
         DisposableEffect(Unit) { onDispose { shell.focused = false } }
+        if (Os.windows) {
+            DisposableEffect(window) {
+                val opened =
+                    object : WindowAdapter() {
+                        override fun windowOpened(e: WindowEvent) = Caption.paint(window)
+                    }
+                if (window.isDisplayable) Caption.paint(window)
+                window.addWindowListener(opened)
+                onDispose { window.removeWindowListener(opened) }
+            }
+        }
         if (shell.shown) Theme { Root(shell) }
     }
 }
@@ -213,6 +255,11 @@ private fun keys(
         else -> return false
     }
     return true
+}
+
+private fun fit(): DpSize {
+    val area = GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
+    return DpSize(minOf(1280f, area.width * 0.92f).dp, minOf(820f, area.height * 0.92f).dp)
 }
 
 private fun name() {

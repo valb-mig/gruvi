@@ -2,9 +2,11 @@ package gruvi.infra.mpv
 
 import com.sun.jna.Library
 import com.sun.jna.Native
+import com.sun.jna.NativeLibrary
 import com.sun.jna.Pointer
 import com.sun.jna.Structure
 import com.sun.jna.ptr.DoubleByReference
+import gruvi.infra.os.Os
 
 @Suppress("FunctionName")
 internal interface Lib : Library {
@@ -68,8 +70,12 @@ internal interface Lib : Library {
     fun mpv_error_string(error: Int): String
 
     companion object {
-        val it: Lib by lazy { Native.load("mpv", Lib::class.java, mapOf(Library.OPTION_OPEN_FLAGS to LAZY)) }
+        val it: Lib by lazy {
+            System.getProperty("compose.application.resources.dir")?.let { NativeLibrary.addSearchPath(name, it) }
+            Native.load(name, Lib::class.java, if (Os.windows) emptyMap() else mapOf(Library.OPTION_OPEN_FLAGS to LAZY))
+        }
 
+        private val name = if (Os.windows) "libmpv-2" else "mpv"
         private const val LAZY = 1
     }
 }
@@ -81,7 +87,7 @@ internal interface C : Library {
     ): String?
 
     companion object {
-        val it: C by lazy { Native.load("c", C::class.java) }
+        val it: C by lazy { Native.load(if (Os.windows) "ucrtbase" else "c", C::class.java) }
     }
 }
 

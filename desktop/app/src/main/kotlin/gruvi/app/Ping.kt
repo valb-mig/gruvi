@@ -1,6 +1,6 @@
 package gruvi.app
 
-import gruvi.infra.dbus.Toast
+import gruvi.infra.dbus.Notify
 import gruvi.jvm.yt.Thumb
 import gruvi.track.Track
 import gruvi.ui.Shell
@@ -18,7 +18,7 @@ class Ping(
     private val shell: Shell,
     private val scope: CoroutineScope,
 ) {
-    private val toast = Toast()
+    private val toast = Notify()
 
     fun start() {
         scope.launch {

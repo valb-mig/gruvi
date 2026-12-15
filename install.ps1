@@ -1,0 +1,37 @@
+param([switch]$Remove)
+
+$repo = 'valb-mig/gruvi'
+$dst = Join-Path $env:LOCALAPPDATA 'Programs\gruvi'
+
+function Remove-Gruvi {
+    $ErrorActionPreference = 'Stop'
+    $uninstall = Join-Path $dst 'unins000.exe'
+    if (-not (Test-Path $uninstall)) { throw 'gruvi: não achei o gruvi instalado.' }
+    Start-Process $uninstall -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
+    Write-Host "gruvi removido. Seus dados continuam em $env:APPDATA\gruvi e $env:LOCALAPPDATA\gruvi."
+}
+
+function Install-Gruvi {
+    $ErrorActionPreference = 'Stop'
+    $ProgressPreference = 'SilentlyContinue'
+    if (-not [Environment]::Is64BitOperatingSystem) { throw 'gruvi: só existe build para Windows 64 bits.' }
+
+    $tag = $env:GRUVI_VERSION
+    if (-not $tag) {
+        $all = Invoke-RestMethod "https://api.github.com/repos/$repo/releases?per_page=50"
+        $tag = ($all | Where-Object { $_.tag_name -like 'desktop-v*' -and $_.assets.name -contains 'gruvi-setup.exe' } | Select-Object -First 1).tag_name
+    }
+    if (-not $tag) { throw "gruvi: não achei nenhuma release do PC para Windows em github.com/$repo/releases" }
+
+    $setup = Join-Path ([IO.Path]::GetTempPath()) "gruvi-setup-$([guid]::NewGuid()).exe"
+    try {
+        Write-Host "Baixando gruvi $tag..."
+        Invoke-WebRequest "https://github.com/$repo/releases/download/$tag/gruvi-setup.exe" -OutFile $setup -UseBasicParsing
+        Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+    } finally {
+        Remove-Item $setup -Force -ErrorAction SilentlyContinue
+    }
+    Write-Host "gruvi $tag instalado. Abra pelo menu Iniciar."
+}
+
+if ($Remove) { Remove-Gruvi } else { Install-Gruvi }

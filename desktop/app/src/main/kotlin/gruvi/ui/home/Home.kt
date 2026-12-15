@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import gruvi.event.Ctx.From
@@ -99,13 +100,15 @@ fun Home() {
                 ) {
                     if (bare) {
                         item {
-                            Empty(Icons.Search, stringResource(R.string.home_empty), stringResource(R.string.home_empty_sub)) {
-                                Action(
-                                    stringResource(R.string.search_cta),
-                                    { shell.search() },
-                                    icon = Icons.Search,
-                                    main = true,
-                                )
+                            Box(Modifier.fillParentMaxWidth().fillParentMaxHeight(0.8f), contentAlignment = Alignment.Center) {
+                                Empty(Icons.Search, stringResource(R.string.home_empty), stringResource(R.string.home_empty_sub)) {
+                                    Action(
+                                        stringResource(R.string.search_cta),
+                                        { shell.search() },
+                                        icon = Icons.Search,
+                                        main = true,
+                                    )
+                                }
                             }
                         }
                     }
@@ -232,7 +235,7 @@ fun Home() {
                     }
                 }
             }
-            if (wide) Side(hints, recent.orEmpty(), Modifier.width(SIDE).fillMaxHeight())
+            if (wide && !bare) Side(hints, recent.orEmpty(), Modifier.width(SIDE).fillMaxHeight())
         }
     }
 }

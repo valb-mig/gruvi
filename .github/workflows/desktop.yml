@@ -4,7 +4,7 @@ on:
   push:
     branches: [release]
   pull_request:
-    paths: ["desktop/**", "core/**", "install.sh", ".github/workflows/desktop.yml"]
+    paths: ["desktop/**", "core/**", "install.sh", "install.ps1", ".github/workflows/desktop.yml"]
   workflow_dispatch:
 
 permissions:
@@ -19,6 +19,7 @@ jobs:
     name: versão
     runs-on: ubuntu-latest
     outputs:
+      version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
       build: ${{ steps.version.outputs.build }}
     steps:
@@ -31,6 +32,7 @@ jobs:
         run: |
           v=$(sed -n 's/^version=//p' desktop/gradle.properties)
           [ -n "$v" ] || { echo "::error::versão não encontrada em desktop/gradle.properties"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "tag=desktop-v$v" >> "$GITHUB_OUTPUT"
           if [ "$GITHUB_EVENT_NAME" = push ] && gh release view "desktop-v$v" >/dev/null 2>&1; then
             echo "::notice::desktop-v$v já foi publicada, então não sai pacote novo do PC. Suba a versão em desktop/gradle.properties para soltar outro."
@@ -44,8 +46,6 @@ jobs:
     needs: version
     if: needs.version.outputs.build == 'true'
     runs-on: ubuntu-latest
-    env:
-      PUBLISH: ${{ github.event_name == 'push' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -91,26 +91,115 @@ jobs:
           ARCH=x86_64 ./appimagetool --appimage-extract-and-run gruvi.AppDir dist/gruvi-x86_64.AppImage
           ls -la dist
 
-      - name: guardar os pacotes
-        if: env.PUBLISH != 'true'
-        uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7
         with:
-          name: gruvi-desktop
+          name: gruvi-linux
           path: dist/
 
-      - name: publicar
-        if: env.PUBLISH == 'true'
+  windows:
+    name: windows
+    needs: version
+    if: needs.version.outputs.build == 'true'
+    runs-on: windows-latest
+    outputs:
+      mpv: ${{ steps.mpv.outputs.name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            17
+          cache: gradle
+
+      - name: libmpv
+        id: mpv
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo shinchiro/mpv-winbuild-cmake --pattern 'mpv-dev-x86_64-2*.7z' --dir mpv
+          7z e mpv/*.7z -odesktop/app/build/native/windows-x64 libmpv-2.dll
+          echo "name=$(basename mpv/*.7z .7z)" >> "$GITHUB_OUTPUT"
+
+      - name: testar e compilar
+        env:
+          LASTFM_KEY: ${{ secrets.LASTFM_KEY }}
+          GRUVI_JDK: ${{ env.JAVA_HOME_21_X64 }}
+        run: |
+          .\gradlew.bat --no-daemon -p desktop "-Ptestjdk=21" "-Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64" `
+            :infra:test --tests "gruvi.infra.db.*" :app:createReleaseDistributable
+
+      - name: instalador
+        env:
+          V: ${{ needs.version.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download is-7_1_1 --repo jrsoftware/issrc --pattern 'innosetup-7.1.1-x64.exe' --dir inno
+          Start-Process inno/innosetup-7.1.1-x64.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/CURRENTUSER', '/DIR=C:\inno' -Wait
+          C:\inno\ISCC.exe /Q "/DVersion=$env:V" "/DApp=$PWD\desktop\app\build\compose\binaries\main-release\app\gruvi" "/DOut=$PWD\setup" desktop\dist\gruvi.iss
+
+      - name: empacotar
+        run: |
+          $out = "desktop/app/build/compose/binaries/main-release"
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item setup/gruvi-setup.exe dist/gruvi-setup.exe
+          7z a -tzip dist/gruvi-windows.zip "./$out/app/gruvi"
+          $bad = $null
+          [Management.Automation.Language.Parser]::ParseFile("$PWD/install.ps1", [ref]$null, [ref]$bad) | Out-Null
+          if ($bad) { $bad; exit 1 }
+          Copy-Item install.ps1 dist/install.ps1
+          Get-ChildItem dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gruvi-windows
+          path: dist/
+
+  publish:
+    name: publicar
+    needs: [version, linux, windows]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.version.outputs.tag }}
+          MPV: ${{ needs.windows.outputs.mpv }}
         run: |
           cat > notes.md <<'NOTES'
+          ### Linux
+
           Instale com uma linha (sem sudo, na sua pasta de usuário):
 
               curl -fsSL https://raw.githubusercontent.com/valb-mig/gruvi/main/install.sh | sh
 
           Ou baixe um pacote: `gruvi-x86_64.AppImage` (qualquer distro), `gruvi.deb` (Debian, Ubuntu, Mint), `gruvi.rpm` (Fedora, openSUSE) ou `gruvi-desktop.tar.gz`. Todos usam a libmpv do sistema: `mpv` no Arch, `libmpv2` no Debian e no Ubuntu, `mpv-libs` no Fedora.
+
+          ### Windows
+
+          Instale com uma linha no PowerShell (sem administrador, na sua pasta de usuário):
+
+              irm https://raw.githubusercontent.com/valb-mig/gruvi/main/install.ps1 | iex
+
+          Ou baixe `gruvi-setup.exe` (instala com um clique e abre o gruvi) ou `gruvi-windows.zip` (extraia e abra `gruvi\gruvi.exe`, sem instalar).
           NOTES
+          printf 'A libmpv do Windows já vem dentro, do build `%s` de [shinchiro/mpv-winbuild-cmake](https://github.com/shinchiro/mpv-winbuild-cmake).\n' "$MPV" >> notes.md
           echo "made=1" >> "$GITHUB_ENV"
           gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "gruvi desktop $TAG" --notes-file notes.md --generate-notes --latest=false
 
@@ -118,5 +207,32 @@ jobs:
         if: failure() && env.made == '1'
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.version.outputs.tag }}
         run: gh release delete "$TAG" --cleanup-tag --yes || true
+
+      - name: scoop
+        env:
+          V: ${{ needs.version.outputs.version }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/gruvi-windows.zip"
+          sha=$(sha256sum dist/gruvi-windows.zip | cut -d' ' -f1)
+          jq --arg v "$V" --arg u "$url" --arg h "$sha" \
+            '.version = $v | .architecture."64bit".url = $u | .architecture."64bit".hash = $h' bucket/gruvi.json > gruvi.json
+          mv gruvi.json bucket/gruvi.json
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "chore(desktop): scoop com o gruvi $V" bucket/gruvi.json
+          git push -q origin HEAD:main
+
+      - name: winget
+        if: env.WINGET_TOKEN != ''
+        uses: vedantmgoyal9/winget-releaser@v2
+        with:
+          identifier: valb-mig.gruvi
+          version: ${{ needs.version.outputs.version }}
+          release-tag: ${{ needs.version.outputs.tag }}
+          installers-regex: 'gruvi-setup\.exe$'
+          token: ${{ secrets.WINGET_TOKEN }}
