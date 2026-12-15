@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -51,7 +52,8 @@ class Keep(
             deck.now
                 .map { it.at }
                 .distinctUntilChanged()
-                .collect { kv.set(AT, it.toString()) }
+                .drop(1)
+                .collect { save() }
         }
         scope.launch {
             while (isActive) {
@@ -62,7 +64,10 @@ class Keep(
     }
 
     fun save() {
-        val all = deck.cues().takeLast(MAX)
+        val cues = deck.cues()
+        val at = deck.now.value.at
+        val from = window(cues.size, at, MAX)
+        val all = cues.drop(from).take(MAX)
         val arr =
             JsonArray(
                 all.map { c ->
@@ -76,11 +81,7 @@ class Keep(
                 },
             )
         kv.set(QUEUE, arr.toString())
-        kv.set(
-            AT,
-            deck.now.value.at
-                .toString(),
-        )
+        kv.set(AT, (at - from).coerceAtLeast(0).toString())
         kv.set(POS, deck.pos().toString())
     }
 
@@ -91,3 +92,9 @@ class Keep(
         const val MAX = 500
     }
 }
+
+internal fun window(
+    size: Int,
+    at: Int,
+    max: Int,
+): Int = minOf((size - max).coerceAtLeast(0), at.coerceAtLeast(0))
