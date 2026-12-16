@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 private val round = RoundedCornerShape(Radius.xl)
@@ -57,6 +58,13 @@ fun BoxScope.Clear() =
             .background(glass)
             .border(1.dp, frame, round),
     )
+
+@Composable
+fun BoxScope.Edge(
+    tone: Color,
+    shape: Shape,
+    width: Dp = 1.dp,
+) = Box(Modifier.matchParentSize().border(width, tone, shape))
 
 @Composable
 fun BoxScope.Solid(shape: Shape) =

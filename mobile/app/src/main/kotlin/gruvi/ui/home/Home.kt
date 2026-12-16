@@ -124,11 +124,7 @@ fun Home() {
                 }
             }
             if (based.isNotEmpty()) {
-                item(key = "based") {
-                    Shelf(stringResource(R.string.based), null, Icons.Library) {
-                        items(based, key = { it.id }) { m -> MixCard(m) }
-                    }
-                }
+                item(key = "based") { Based(based, lists) }
             }
             if (months.isNotEmpty()) {
                 item(key = "moods") {

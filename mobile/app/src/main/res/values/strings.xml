@@ -165,6 +165,7 @@
     <string name="based_title">Baseado em %1$s</string>
     <string name="based_sub">Parecidas com a sua playlist</string>
     <string name="based">Baseado nas suas playlists</string>
+    <string name="based_more">%1$s e mais</string>
     <string name="smart">Shuffle esperto</string>
     <string name="extend">Estender playlist</string>
     <string name="extend_sub">Sugestões que combinam com o que já está aqui</string>
