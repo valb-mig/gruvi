@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -57,7 +56,6 @@ import gruvi.ui.kit.Card
 import gruvi.ui.kit.Dash
 import gruvi.ui.kit.Edge
 import gruvi.ui.kit.Faces
-import gruvi.ui.kit.Field
 import gruvi.ui.kit.Halo
 import gruvi.ui.kit.Header
 import gruvi.ui.kit.Hollow
@@ -72,7 +70,6 @@ import gruvi.ui.kit.T
 import gruvi.ui.kit.glass
 import gruvi.ui.kit.span
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.launch
 
 private val TILE = 150.dp
 private val shape = RoundedCornerShape(Radius.xl)
@@ -250,45 +247,6 @@ private fun <T> Grid(
             list.chunked(cols).forEach { line ->
                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) { line.forEach { cell(it, size) } }
             }
-        }
-    }
-}
-
-@UnstableApi
-@Composable
-fun Make(seed: String = "", done: (String) -> Unit = {}) {
-    val g = LocalGraph.current
-    val sheets = LocalSheets.current
-    var name by remember { mutableStateOf(seed) }
-    val go = {
-        val n = name.trim()
-        if (n.isNotEmpty()) {
-            if (seed.isEmpty()) g.bg.launch { g.lib.make(n) } else done(n)
-            sheets.close()
-        }
-    }
-    Column(Modifier.padding(bottom = Space.l)) {
-        T(
-            stringResource(if (seed.isEmpty()) R.string.new_list else R.string.rename),
-            Modifier.padding(horizontal = Space.xl, vertical = Space.m),
-            style = Kit.t.head,
-        )
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Space.l),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Space.s),
-        ) {
-            Field(
-                name,
-                { name = it },
-                stringResource(R.string.list_name),
-                Modifier.weight(1f),
-                icon = false,
-                onDone = go,
-            )
-            Btn(Icons.Check, go, bg = Kit.c.raised)
         }
     }
 }

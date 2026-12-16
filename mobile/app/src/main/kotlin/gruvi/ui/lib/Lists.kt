@@ -266,7 +266,7 @@ fun ListPage(k: Key.Playlist) {
             Ghost(Icons.More, {
                 sheets.open {
                     Option(Icons.Edit, stringResource(R.string.rename), {
-                        sheets.open { Make(title) { n -> g.bg.launch { g.lib.rename(id, n) } } }
+                        sheets.open { Make(title, p?.art, rename = { n -> g.bg.launch { g.lib.rename(id, n) } }) }
                     })
                     Option(Icons.Image, stringResource(R.string.photo_set), {
                         sheets.close()
