@@ -368,7 +368,8 @@ class Chef(
             val base = lib.list(pl.id).first()
             val items = Discover.around(base, pool(base, s, pages), s.p, Discover.BASED, seed(s.p.at, pl.id.v.toInt()))
             items.takeIf { it.size >= MIN }?.let {
-                Mix("based${pl.id.v}", Mix.Kind.Based, emptyList(), it, s.p.at, ref = pl.id.v.toString(), name = pl.name)
+                val seeds = Discover.newcomers(base, it, SEEDS)
+                Mix("based${pl.id.v}", Mix.Kind.Based, seeds, it, s.p.at, ref = pl.id.v.toString(), name = pl.name)
             }
         }
 
