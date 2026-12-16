@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -86,6 +87,7 @@ fun BoxScope.SheetHost(s: Sheets) {
                 .border(1.dp, frame, RoundedCornerShape(topStart = Radius.xl, topEnd = Radius.xl))
                 .tap(press = 1f) {}
                 .navigationBarsPadding()
+                .imePadding()
                 .padding(bottom = Space.s),
         ) {
             Box(
