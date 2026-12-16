@@ -38,6 +38,7 @@
     <string name="add_list">Adicionar à playlist</string>
     <string name="like">Curtir</string>
     <string name="unlike">Remover das curtidas</string>
+    <string name="liked_short">Curtida</string>
     <string name="radio">Rádio da música</string>
     <string name="go_artist">Ir para o artista</string>
     <string name="go_album">Ir para o álbum</string>
@@ -48,6 +49,12 @@
     <string name="yours">Suas playlists</string>
     <string name="followed">Artistas que você segue</string>
     <string name="list_name">Nome da playlist</string>
+    <string name="make_sub">Sem foto, a capa vira a das primeiras músicas que entrarem.</string>
+    <string name="make_keys">Enter cria · Esc cancela</string>
+    <string name="rename_keys">Enter salva · Esc cancela</string>
+    <string name="create">Criar</string>
+    <string name="save">Salvar</string>
+    <string name="cancel">Cancelar</string>
     <string name="rename">Renomear</string>
     <string name="delete_list">Apagar playlist</string>
     <string name="remove_from_list">Remover da playlist</string>

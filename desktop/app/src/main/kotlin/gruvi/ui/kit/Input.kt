@@ -41,6 +41,7 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
@@ -56,11 +57,12 @@ fun Field(
     focus: FocusRequester = remember { FocusRequester() },
     icon: Boolean = true,
     big: Boolean = false,
+    style: TextStyle? = null,
     onDone: () -> Unit = {},
 ) {
     var edit by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
     val shown = if (edit.text == value) edit else TextFieldValue(value, TextRange(value.length))
-    val text = if (big) Kit.t.body.copy(fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium) else Kit.t.body
+    val text = style ?: if (big) Kit.t.body.copy(fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium) else Kit.t.body
     Row(
         if (big) {
             modifier.height(56.dp)

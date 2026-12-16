@@ -11,7 +11,12 @@ import gruvi.ui.LocalGraph
 import gruvi.ui.Root
 import gruvi.ui.Shell
 import gruvi.ui.Side
+import gruvi.ui.common.ListPick
+import gruvi.ui.common.TrackMenu
 import gruvi.ui.kit.Theme
+import gruvi.ui.lib.Make
+import gruvi.ui.player.Sources
+import kotlinx.coroutines.flow.first
 import org.jetbrains.skia.EncodedImageFormat
 import org.junit.Assume
 import org.junit.Test
@@ -62,6 +67,15 @@ class ShotTest {
                 else ->
                     when {
                         p.startsWith("search:") -> shell.search(p.removePrefix("search:"))
+                        p.startsWith("sheet:") -> {
+                            val t = kotlinx.coroutines.runBlocking { g.lib.recent(1).first().first() }
+                            when (p.removePrefix("sheet:")) {
+                                "menu" -> shell.sheets.open { TrackMenu(t, gruvi.event.Ctx.From.Other) }
+                                "list" -> shell.sheets.open { ListPick(t) }
+                                "make" -> shell.sheets.open { Make() }
+                                "source" -> shell.sheets.open { Sources(t) }
+                            }
+                        }
                         p.startsWith("mix:") -> shell.nav.go(Key.Mix(p.removePrefix("mix:")))
                         p.startsWith("album:") -> shell.nav.go(Key.Album(p.removePrefix("album:"), ""))
                         p.startsWith("list:") -> shell.nav.go(Key.Playlist(p.removePrefix("list:").toLong(), ""))

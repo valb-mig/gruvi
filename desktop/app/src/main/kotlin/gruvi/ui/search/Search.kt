@@ -56,8 +56,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import gruvi.app.Graph
+import gruvi.catalog.Found
 import gruvi.catalog.Link
+import gruvi.catalog.Scope
 import gruvi.event.Ctx.From
 import gruvi.track.Album
 import gruvi.track.Artist
@@ -80,6 +81,8 @@ import gruvi.ui.kit.Radius
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
 import gruvi.ui.kit.clock
+import gruvi.ui.kit.frame
+import gruvi.ui.kit.shine
 import gruvi.ui.kit.tap
 import gruvi.ui.res.R
 import gruvi.ui.res.again
@@ -100,22 +103,15 @@ import gruvi.ui.res.see_more
 import gruvi.ui.res.songs
 import gruvi.ui.res.videos
 import gruvi.ui.res.your_artists
-import gruvi.util.soft
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.input.key.Key as Keys
 
-private enum class Tab { All, Songs, Artists, Albums, Videos }
-
 private const val WAIT = 350L
 private val round = RoundedCornerShape(Radius.xl)
 private val row = RoundedCornerShape(Radius.m)
-private val edge = Color(0x24FFFCF5)
-private val lit = Color(0x17FFFCF5)
 
 private sealed interface Hit {
     class Song(val t: Track) : Hit
@@ -131,25 +127,17 @@ private class Part(
     val title: StringResource,
     val hits: List<Hit>,
     val big: Boolean = false,
-    val more: Tab? = null,
-)
-
-private class Pack(
-    val songs: List<Track> = emptyList(),
-    val artists: List<Artist> = emptyList(),
-    val albums: List<Album> = emptyList(),
-    val videos: List<Track> = emptyList(),
-    val hints: List<String> = emptyList(),
+    val more: Scope? = null,
 )
 
 @Stable
 private class Query {
     var q by mutableStateOf("")
-    var tab by mutableStateOf(Tab.All)
+    var tab by mutableStateOf(Scope.All)
     var at by mutableIntStateOf(0)
-    var last by mutableStateOf<Pack?>(null)
+    var last by mutableStateOf<Found?>(null)
     var logged = ""
-    val cache = HashMap<Pair<String, Tab>, Pack>()
+    val cache = HashMap<Pair<String, Scope>, Found>()
 }
 
 private val label
@@ -188,7 +176,7 @@ fun BoxScope.Finder(shell: Shell) {
                     .shadow(24.dp, round)
                     .clip(round)
                     .background(Kit.c.bg)
-                    .border(1.dp, edge, round)
+                    .border(1.dp, frame, round)
                     .tap(press = 1f) {},
             ) {
                 Search(s, shell, close)
@@ -208,51 +196,28 @@ private fun mark(
         if (i >= 0) addStyle(SpanStyle(fontWeight = FontWeight.ExtraBold), i, i + k.length)
     }
 
-private suspend fun fetch(
-    g: Graph,
-    q: String,
-    tab: Tab,
-): Pack =
-    coroutineScope {
-        val link = Link.id(q)
-        if (link != null) return@coroutineScope Pack(songs = listOfNotNull(soft { g.catalog.track(link) }))
-        when (tab) {
-            Tab.All -> {
-                val songs = async { soft { g.chef.rank(g.catalog.songs(q)) }.orEmpty() }
-                val artists = async { soft { g.chef.rankArtists(g.catalog.artists(q)) }.orEmpty() }
-                val albums = async { soft { g.catalog.albums(q) }.orEmpty() }
-                val hints = async { soft { g.catalog.hints(q) }.orEmpty() }
-                Pack(songs.await(), artists.await(), albums.await(), hints = hints.await())
-            }
-            Tab.Songs -> Pack(songs = soft { g.chef.rank(g.catalog.songs(q)) }.orEmpty())
-            Tab.Artists -> Pack(artists = soft { g.chef.rankArtists(g.catalog.artists(q)) }.orEmpty())
-            Tab.Albums -> Pack(albums = soft { g.catalog.albums(q) }.orEmpty())
-            Tab.Videos -> Pack(videos = soft { g.catalog.videos(q) }.orEmpty())
-        }
-    }
-
 private fun parts(
-    p: Pack,
+    p: Found,
     q: String,
-    tab: Tab,
+    tab: Scope,
 ): List<Part> =
     when (tab) {
-        Tab.All -> {
-            val who = p.artists.firstOrNull()?.takeIf { it.name.contains(q, ignoreCase = true) }
+        Scope.All -> {
+            val who = p.lead(q)
             val top = p.songs.firstOrNull().takeIf { who == null }
             val best: Hit? = who?.let { Hit.Face(it) } ?: top?.let { Hit.Song(it) }
             listOf(
                 Part(R.string.best, listOfNotNull(best), big = true),
-                Part(R.string.songs, p.songs.filter { it != top }.take(4).map { Hit.Song(it) }, more = Tab.Songs),
-                Part(R.string.artists, p.artists.filter { it != who }.take(2).map { Hit.Face(it) }, more = Tab.Artists),
-                Part(R.string.albums, p.albums.take(3).map { Hit.Disc(it) }, more = Tab.Albums),
+                Part(R.string.songs, p.songs.filter { it != top }.take(4).map { Hit.Song(it) }, more = Scope.Songs),
+                Part(R.string.artists, p.artists.filter { it != who }.take(2).map { Hit.Face(it) }, more = Scope.Artists),
+                Part(R.string.albums, p.albums.take(3).map { Hit.Disc(it) }, more = Scope.Albums),
                 Part(R.string.search_for, p.hints.filterNot { it.equals(q, ignoreCase = true) }.take(3).map { Hit.Word(it) }),
             )
         }
-        Tab.Songs -> listOf(Part(R.string.songs, p.songs.map { Hit.Song(it) }))
-        Tab.Artists -> listOf(Part(R.string.artists, p.artists.map { Hit.Face(it) }))
-        Tab.Albums -> listOf(Part(R.string.albums, p.albums.map { Hit.Disc(it) }))
-        Tab.Videos -> listOf(Part(R.string.videos, p.videos.map { Hit.Song(it) }))
+        Scope.Songs -> listOf(Part(R.string.songs, p.songs.map { Hit.Song(it) }))
+        Scope.Artists -> listOf(Part(R.string.artists, p.artists.map { Hit.Face(it) }))
+        Scope.Albums -> listOf(Part(R.string.albums, p.albums.map { Hit.Disc(it) }))
+        Scope.Videos -> listOf(Part(R.string.videos, p.videos.map { Hit.Song(it) }))
     }.filter { it.hits.isNotEmpty() }
 
 @Composable
@@ -268,14 +233,14 @@ private fun ColumnScope.Search(
     val played by remember { g.lib.recent(4) }.collectAsState(emptyList())
     val people by remember { g.lib.artists() }.collectAsState(emptyList())
     val q = s.q.trim()
-    val fresh by produceState<Pack?>(null, q, s.tab) {
+    val fresh by produceState<Found?>(null, q, s.tab) {
         if (q.isEmpty()) return@produceState
         s.cache[q to s.tab]?.let {
             value = it
             return@produceState
         }
         if (Link.id(q) == null) delay(WAIT)
-        val p = fetch(g, q, s.tab)
+        val p = g.chef.find(q, s.tab)
         s.cache[q to s.tab] = p
         value = p
     }
@@ -330,8 +295,8 @@ private fun ColumnScope.Search(
                 Keys.Enter, Keys.NumPadEnter -> hits.getOrNull(s.at)?.let(go)
                 Keys.Tab -> {
                     if (q.isEmpty()) return@onPreviewKeyEvent false
-                    val n = Tab.entries.size
-                    s.tab = Tab.entries[(s.tab.ordinal + if (e.isShiftPressed) n - 1 else 1) % n]
+                    val n = Scope.entries.size
+                    s.tab = Scope.entries[(s.tab.ordinal + if (e.isShiftPressed) n - 1 else 1) % n]
                     s.at = 0
                 }
                 else -> return@onPreviewKeyEvent false
@@ -474,7 +439,7 @@ private fun Pick(
         Modifier
             .fillMaxWidth()
             .bringIntoViewRequester(bring)
-            .then(if (on) Modifier.background(lit, row).border(1.dp, edge, row) else Modifier)
+            .then(if (on) Modifier.background(shine, row).border(1.dp, frame, row) else Modifier)
             .tap(press = 0.99f, shape = row, long = long, onClick = go)
             .padding(horizontal = Space.m, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

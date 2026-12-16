@@ -7,9 +7,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -134,8 +138,10 @@ class Nav(private val stack: SnapshotStateList<Key>) {
 val LocalNav = staticCompositionLocalOf<Nav> { error("nav") }
 
 @UnstableApi
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Root() {
+    val typing = WindowInsets.isImeVisible
     val sheets = remember { Sheets() }
     val stack = remember { mutableStateListOf<Key>(Key.Home) }
     val nav = remember { Nav(stack) }
@@ -185,8 +191,10 @@ fun Root() {
                 .background(Kit.c.bg),
         ) {
             BackHandler(stack.size == 1) { if (nav.tab != Key.Home) nav.tab(Key.Home) else activity?.moveTaskToBack(true) }
-            NavDisplay(backStack = stack, onBack = { nav.back() }, entryProvider = routes)
-            if (nav.top !is Key.Recap) {
+            Box(Modifier.fillMaxSize().imePadding()) {
+                NavDisplay(backStack = stack, onBack = { nav.back() }, entryProvider = routes)
+            }
+            if (nav.top !is Key.Recap && !typing) {
                 Column(
                     Modifier
                         .align(Alignment.BottomCenter)

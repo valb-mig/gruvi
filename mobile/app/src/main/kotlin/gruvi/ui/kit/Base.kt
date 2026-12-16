@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -82,6 +83,23 @@ fun T(
         text = text,
         modifier = modifier,
         style = style.copy(color = color, textAlign = align ?: TextAlign.Unspecified),
+        maxLines = lines,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+@Composable
+fun T(
+    text: AnnotatedString,
+    modifier: Modifier = Modifier,
+    style: TextStyle = Kit.t.body,
+    color: Color = Kit.c.text,
+    lines: Int = 1,
+) {
+    BasicText(
+        text = text,
+        modifier = modifier,
+        style = style.copy(color = color),
         maxLines = lines,
         overflow = TextOverflow.Ellipsis,
     )
