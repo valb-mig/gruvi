@@ -20,6 +20,8 @@ class Gone(
     val fault: Fault,
 ) : IOException(fault.toString())
 
+private const val CHUNK = 10L shl 20
+
 class Feed(
     private val ok: OkHttpClient,
     val line: Line,
@@ -32,9 +34,9 @@ class Feed(
         val total: Long?,
         val type: String?,
         val key: String,
-        private val r: Response,
+        private val end: () -> Unit,
     ) {
-        fun close() = r.close()
+        fun close() = end()
     }
 
     private val faults = ConcurrentHashMap<String, Fault>()
@@ -49,9 +51,27 @@ class Feed(
     fun open(
         id: String,
         from: Long,
+        save: Boolean = false,
+    ): Up {
+        val first = grab(id, from, from + CHUNK - 1, save)
+        val total = first.total
+        if (total == null) {
+            first.close()
+            return grab(id, from, null, save)
+        }
+        if (from + CHUNK >= total) return first
+        val chain = Chain(first, total) { at -> grab(id, at, at + CHUNK - 1, save) }
+        return Up(chain, from, total, first.type, first.key, chain::close)
+    }
+
+    private fun grab(
+        id: String,
+        from: Long,
+        to: Long?,
+        save: Boolean,
     ): Up =
         try {
-            fetch(id, from, true)
+            fetch(id, from, to, save, true)
         } catch (e: Gone) {
             faults[id] = e.fault
             throw e
@@ -64,11 +84,13 @@ class Feed(
     private fun fetch(
         id: String,
         from: Long,
+        to: Long?,
+        save: Boolean,
         again: Boolean,
     ): Up {
         val live =
             try {
-                runBlocking { line.open(id) }
+                runBlocking { line.open(id, save) }
             } catch (e: Broke) {
                 throw Gone(e.fault)
             }
@@ -77,20 +99,20 @@ class Feed(
                 .Builder()
                 .url(live.stream.url)
                 .apply { live.stream.headers.forEach { (k, v) -> header(k, v) } }
-                .header("Range", "bytes=$from-")
+                .header("Range", "bytes=$from-${to ?: ""}")
                 .build()
         val r = ok.newCall(req).execute()
         if (r.isSuccessful) {
             val body = r.body.byteStream()
-            val total = total(r, from) ?: live.stream.len
-            return Up(body, from, total, r.header("Content-Type"), live.key, r)
+            val total = total(r, from, to) ?: live.stream.len
+            return Up(body, from, total, r.header("Content-Type"), live.key, r::close)
         }
         val code = r.code
         r.close()
         val f = fault(code, live.stream.fmt.client)
         if (again && f.kind in setOf(Kind.Forbidden, Kind.Expired)) {
             line.drop(id)
-            return fetch(id, from, false)
+            return fetch(id, from, to, save, false)
         }
         throw Gone(f)
     }
@@ -98,11 +120,22 @@ class Feed(
     fun save(
         id: String,
         bin: Bin,
+        go: (Long, Long?) -> Boolean = { _, _ -> true },
     ): Long {
-        val up = open(id, 0)
+        val up = open(id, 0, save = true)
         val tmp = bin.temp()
         try {
-            tmp.outputStream().use { out -> up.body.copyTo(out, 64 * 1024) }
+            tmp.outputStream().use { out ->
+                val buf = ByteArray(64 * 1024)
+                var got = 0L
+                while (true) {
+                    val n = up.body.read(buf)
+                    if (n < 0) break
+                    out.write(buf, 0, n)
+                    got += n
+                    if (!go(got, up.total)) throw IOException("stop")
+                }
+            }
         } catch (e: IOException) {
             tmp.delete()
             throw e
@@ -121,9 +154,10 @@ class Feed(
     private fun total(
         r: Response,
         from: Long,
+        to: Long?,
     ): Long? =
         r.header("Content-Range")?.substringAfterLast('/')?.toLongOrNull()
-            ?: r.header("Content-Length")?.toLongOrNull()?.let { it + from }
+            ?: r.header("Content-Length")?.toLongOrNull()?.takeIf { to == null }?.let { it + from }
 
     private fun fault(
         code: Int,

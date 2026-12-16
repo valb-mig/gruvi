@@ -72,7 +72,7 @@ class Graph {
 
     fun usage() = infra.usage()
     val resolve = Resolve(infra.pins, catalog)
-    val line = Line(resolve, infra.streams, catalog, infra.kv) { settings.tier.value.on(net.metered()) }
+    val line = Line(resolve, infra.streams, catalog, infra.kv) { save -> settings.tier.value.on(net.metered() && !save) }
     val health = Health(clock)
     val tracker = Tracker(infra.log, clock, Session(clock), net)
     val bg = CoroutineScope(SupervisorJob() + Dispatchers.IO)
