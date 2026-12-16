@@ -20,12 +20,15 @@ import gruvi.tint.Tint
 import gruvi.ui.kit.Frost
 import gruvi.ui.kit.Glow
 import gruvi.ui.kit.Scene
+import gruvi.ui.kit.heart
 import gruvi.ui.kit.orb
 import gruvi.ui.kit.slab
+import gruvi.ui.kit.sparkle
+import gruvi.ui.kit.stadium
 import gruvi.ui.kit.tint
+import gruvi.ui.kit.union
 import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.hypot
 import kotlin.math.sin
 
 private val white = Color(0xFFFFFCF5)
@@ -62,23 +65,6 @@ private fun hue(t: Tint?): Hue {
     return Hue(lerp(c, Color.White, 0.45f), c, lerp(c, Color.White, 0.15f), 0.75f, null)
 }
 
-private fun union(vararg p: Path) = p.reduce { a, b -> Path.combine(PathOperation.Union, a, b) }
-
-private fun sparkle(
-    x: Float,
-    y: Float,
-    r: Float,
-) = Path().apply {
-    val k = r * 0.22f
-    val n = k * 0.4f
-    moveTo(x, y - r)
-    cubicTo(x + n, y - k, x + k, y - n, x + r, y)
-    cubicTo(x + k, y + n, x + n, y + k, x, y + r)
-    cubicTo(x - n, y + k, x - k, y + n, x - r, y)
-    cubicTo(x - k, y - n, x - n, y - k, x, y - r)
-    close()
-}
-
 private fun burst(
     x: Float,
     y: Float,
@@ -94,43 +80,6 @@ private fun burst(
         if (i == 0) moveTo(px, py) else lineTo(px, py)
     }
     close()
-}
-
-private fun heart(
-    x: Float,
-    y: Float,
-    s: Float,
-) = Path().apply {
-    fun px(v: Float) = x + v * s
-
-    fun py(v: Float) = y + v * s
-    moveTo(px(0f), py(-0.55f))
-    cubicTo(px(0f), py(-0.9f), px(-0.35f), py(-1.05f), px(-0.6f), py(-1f))
-    cubicTo(px(-0.95f), py(-0.92f), px(-1.1f), py(-0.55f), px(-1f), py(-0.2f))
-    cubicTo(px(-0.85f), py(0.3f), px(-0.2f), py(0.7f), px(0f), py(0.95f))
-    cubicTo(px(0.2f), py(0.7f), px(0.85f), py(0.3f), px(1f), py(-0.2f))
-    cubicTo(px(1.1f), py(-0.55f), px(0.95f), py(-0.92f), px(0.6f), py(-1f))
-    cubicTo(px(0.35f), py(-1.05f), px(0f), py(-0.9f), px(0f), py(-0.55f))
-    close()
-}
-
-private fun stadium(
-    a: Offset,
-    b: Offset,
-    r: Float,
-): Path {
-    val d = b - a
-    val len = hypot(d.x, d.y)
-    val n = Offset(-d.y / len * r, d.x / len * r)
-    val body =
-        Path().apply {
-            moveTo((a + n).x, (a + n).y)
-            lineTo((b + n).x, (b + n).y)
-            lineTo((b - n).x, (b - n).y)
-            lineTo((a - n).x, (a - n).y)
-            close()
-        }
-    return union(orb(a.x, a.y, r), orb(b.x, b.y, r), body)
 }
 
 private fun arrow(vararg p: Float) =

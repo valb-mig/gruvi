@@ -43,6 +43,7 @@ import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
 import gruvi.ui.LocalShell
+import gruvi.ui.common.Find
 import gruvi.ui.common.Hero
 import gruvi.ui.common.Oops
 import gruvi.ui.common.Res
@@ -56,17 +57,19 @@ import gruvi.ui.common.photos
 import gruvi.ui.home.huge
 import gruvi.ui.kit.Action
 import gruvi.ui.kit.Backdrop
+import gruvi.ui.kit.Bare
 import gruvi.ui.kit.Block
+import gruvi.ui.kit.Bones
 import gruvi.ui.kit.Busy
 import gruvi.ui.kit.Clear
 import gruvi.ui.kit.Discs
 import gruvi.ui.kit.Dot
 import gruvi.ui.kit.Edge
-import gruvi.ui.kit.Empty
 import gruvi.ui.kit.Fab
 import gruvi.ui.kit.Faces
 import gruvi.ui.kit.Halo
 import gruvi.ui.kit.Header
+import gruvi.ui.kit.Hollow
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.Pad
@@ -132,7 +135,11 @@ fun Moods() {
                 is Res.Ok -> {
                     val (months, phases) = r.v
                     if (months.isEmpty() && phases.isEmpty()) {
-                        item { Empty(Icons.Hourglass, stringResource(R.string.moods_empty), stringResource(R.string.moods_empty_sub)) }
+                        item {
+                            Hollow(Bare.Moods, Bones.Year, stringResource(R.string.moods_empty), stringResource(R.string.moods_empty_sub)) {
+                                Find(main = false)
+                            }
+                        }
                     } else {
                         item { Ruler(months, phases) }
                     }

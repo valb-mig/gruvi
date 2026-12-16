@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import gruvi.event.Ctx.From
 import gruvi.lib.Playlist
+import gruvi.track.Album
 import gruvi.track.Art
 import gruvi.track.Artist
 import gruvi.track.Track
@@ -38,14 +39,18 @@ import gruvi.track.covers
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
+import gruvi.ui.common.Find
 import gruvi.ui.common.Hero
 import gruvi.ui.common.Plays
 import gruvi.ui.common.count
 import gruvi.ui.common.photos
 import gruvi.ui.home.huge
+import gruvi.ui.kit.Action
 import gruvi.ui.kit.Backdrop
+import gruvi.ui.kit.Bare
 import gruvi.ui.kit.Bleed
 import gruvi.ui.kit.Block
+import gruvi.ui.kit.Bones
 import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Card
 import gruvi.ui.kit.Cover
@@ -56,6 +61,7 @@ import gruvi.ui.kit.Faces
 import gruvi.ui.kit.Field
 import gruvi.ui.kit.Halo
 import gruvi.ui.kit.Header
+import gruvi.ui.kit.Hollow
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.LocalSheets
@@ -74,6 +80,8 @@ import gruvi.ui.res.artists
 import gruvi.ui.res.based_more
 import gruvi.ui.res.followed
 import gruvi.ui.res.heard
+import gruvi.ui.res.lib_empty
+import gruvi.ui.res.lib_empty_sub
 import gruvi.ui.res.library
 import gruvi.ui.res.likes
 import gruvi.ui.res.likes_empty
@@ -84,6 +92,7 @@ import gruvi.ui.res.new_list_sub
 import gruvi.ui.res.rename
 import gruvi.ui.res.songs
 import gruvi.ui.res.yours
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -103,11 +112,14 @@ private val small
 fun Library() {
     val g = LocalGraph.current
     val nav = LocalNav.current
-    val lists by remember { g.lib.lists() }.collectAsState(emptyList())
-    val albums by remember { g.lib.albums() }.collectAsState(emptyList())
-    val artists by remember { g.lib.artists() }.collectAsState(emptyList())
-    val likes by remember { g.lib.likes() }.collectAsState(emptyList())
+    val sheets = LocalSheets.current
+    val all by remember { combine(g.lib.lists(), g.lib.albums(), g.lib.artists(), g.lib.likes(), ::Stock) }.collectAsState(null)
     val last by remember { g.lib.last() }.collectAsState(null)
+    val lists = all?.lists.orEmpty()
+    val albums = all?.albums.orEmpty()
+    val artists = all?.artists.orEmpty()
+    val likes = all?.likes.orEmpty()
+    val bare = all?.let { it.lists.isEmpty() && it.albums.isEmpty() && it.artists.isEmpty() && it.likes.isEmpty() } == true
     val top = lists.firstOrNull { it.id == last } ?: lists.firstOrNull()
     val rest = lists.filter { it.id != top?.id }
     val sum =
@@ -122,6 +134,16 @@ fun Library() {
             verticalArrangement = Arrangement.spacedBy(Space.xl),
         ) {
             item { Hero(stringResource(R.string.library), sum.joinToString(" · ").ifEmpty { null }, style = huge) }
+            if (bare) {
+                item {
+                    Hollow(Bare.Library, Bones.Library, stringResource(R.string.lib_empty), stringResource(R.string.lib_empty_sub)) {
+                        Find()
+                        Action(stringResource(R.string.new_list), { sheets.open { Make() } }, icon = Icons.Plus)
+                    }
+                }
+                return@LazyColumn
+            }
+            if (all == null) return@LazyColumn
             item { Stage(top, likes) }
             if (rest.isNotEmpty()) {
                 item {
@@ -140,6 +162,13 @@ fun Library() {
         }
     }
 }
+
+private class Stock(
+    val lists: List<Playlist>,
+    val albums: List<Album>,
+    val artists: List<Artist>,
+    val likes: List<Track>,
+)
 
 @Composable
 private fun people(list: List<Track>): List<Pair<Artist, Art?>> {

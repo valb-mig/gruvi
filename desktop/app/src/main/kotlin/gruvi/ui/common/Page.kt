@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import gruvi.ui.LocalNav
+import gruvi.ui.LocalShell
 import gruvi.ui.kit.Action
 import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Empty
@@ -23,6 +24,7 @@ import gruvi.ui.res.R
 import gruvi.ui.res.oops
 import gruvi.ui.res.play
 import gruvi.ui.res.retry
+import gruvi.ui.res.search_cta
 import gruvi.ui.res.shuffle
 import org.jetbrains.compose.resources.stringResource
 
@@ -88,4 +90,10 @@ fun Oops(
     Empty(Icons.Offline, stringResource(R.string.oops), e.message ?: e::class.simpleName.orEmpty()) {
         retry?.let { Action(stringResource(R.string.retry), it) }
     }
+}
+
+@Composable
+fun Find(main: Boolean = true) {
+    val shell = LocalShell.current
+    Action(stringResource(R.string.search_cta), { shell.search() }, icon = Icons.Search, main = main)
 }

@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import gruvi.event.Ctx.From
@@ -26,15 +25,16 @@ import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
 import gruvi.ui.LocalShell
+import gruvi.ui.common.Find
 import gruvi.ui.common.TrackMenu
 import gruvi.ui.common.count
 import gruvi.ui.common.cover
 import gruvi.ui.common.playing
-import gruvi.ui.kit.Action
 import gruvi.ui.kit.Backdrop
+import gruvi.ui.kit.Bare
+import gruvi.ui.kit.Bones
 import gruvi.ui.kit.Card
-import gruvi.ui.kit.Empty
-import gruvi.ui.kit.Icons
+import gruvi.ui.kit.Hollow
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.Lit
 import gruvi.ui.kit.LocalSheets
@@ -59,7 +59,6 @@ import gruvi.ui.res.home_empty
 import gruvi.ui.res.home_empty_sub
 import gruvi.ui.res.lists
 import gruvi.ui.res.recent
-import gruvi.ui.res.search_cta
 import gruvi.ui.res.shows_title
 import gruvi.ui.res.songs
 import gruvi.ui.res.styles
@@ -92,15 +91,8 @@ fun Home() {
             ) {
                 if (bare) {
                     item {
-                        Box(Modifier.fillParentMaxWidth().fillParentMaxHeight(0.8f), contentAlignment = Alignment.Center) {
-                            Empty(Icons.Search, stringResource(R.string.home_empty), stringResource(R.string.home_empty_sub)) {
-                                Action(
-                                    stringResource(R.string.search_cta),
-                                    { shell.search() },
-                                    icon = Icons.Search,
-                                    main = true,
-                                )
-                            }
+                        Hollow(Bare.Search, Bones.Home, stringResource(R.string.home_empty), stringResource(R.string.home_empty_sub)) {
+                            Find()
                         }
                     }
                 }
