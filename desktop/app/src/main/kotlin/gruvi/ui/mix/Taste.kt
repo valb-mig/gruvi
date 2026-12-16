@@ -2,10 +2,13 @@ package gruvi.ui.mix
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -13,10 +16,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -28,9 +31,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import gruvi.event.Ctx.From
 import gruvi.mix.Blend
 import gruvi.mix.Chef
@@ -42,17 +47,16 @@ import gruvi.ui.LocalNav
 import gruvi.ui.common.Hero
 import gruvi.ui.common.Oops
 import gruvi.ui.common.Res
-import gruvi.ui.common.Top
 import gruvi.ui.common.count
 import gruvi.ui.common.load
 import gruvi.ui.home.huge
 import gruvi.ui.kit.Action
+import gruvi.ui.kit.Backdrop
 import gruvi.ui.kit.Block
 import gruvi.ui.kit.Busy
-import gruvi.ui.kit.Card
 import gruvi.ui.kit.Chip
 import gruvi.ui.kit.Clear
-import gruvi.ui.kit.Dot
+import gruvi.ui.kit.Discs
 import gruvi.ui.kit.Empty
 import gruvi.ui.kit.Fab
 import gruvi.ui.kit.Faces
@@ -61,27 +65,33 @@ import gruvi.ui.kit.Halo
 import gruvi.ui.kit.Header
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
+import gruvi.ui.kit.Line
 import gruvi.ui.kit.LocalSheets
 import gruvi.ui.kit.Pad
 import gruvi.ui.kit.Radius
 import gruvi.ui.kit.Seek
 import gruvi.ui.kit.Space
+import gruvi.ui.kit.Split
 import gruvi.ui.kit.T
+import gruvi.ui.kit.reveal
+import gruvi.ui.kit.shown
+import gruvi.ui.kit.tap
 import gruvi.ui.res.R
-import gruvi.ui.res.artists_sub
 import gruvi.ui.res.becomes_daily
 import gruvi.ui.res.discover
 import gruvi.ui.res.familiar
+import gruvi.ui.res.fewer
 import gruvi.ui.res.fresh
 import gruvi.ui.res.groups
 import gruvi.ui.res.groups_sub
 import gruvi.ui.res.in_library
-import gruvi.ui.res.moods
-import gruvi.ui.res.my_taste
 import gruvi.ui.res.near
 import gruvi.ui.res.novelty
+import gruvi.ui.res.of_all
 import gruvi.ui.res.remake
 import gruvi.ui.res.remaking
+import gruvi.ui.res.see_all_n
+import gruvi.ui.res.sharing
 import gruvi.ui.res.split
 import gruvi.ui.res.split_own
 import gruvi.ui.res.taste
@@ -94,8 +104,11 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 private const val SPLIT = 10
-private val TILE = 150.dp
-private val GAP = Space.m
+private const val SHOWN = 12
+private val GAP = Space.l
+
+private val title
+    @Composable get() = Kit.t.strong.copy(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold)
 
 private val Chef.Look.Cluster.title get() = genre?.replaceFirstChar { it.uppercase() } ?: artists.firstOrNull()?.name.orEmpty()
 
@@ -108,27 +121,30 @@ fun Taste() {
     val g = LocalGraph.current
     var tick by remember { mutableIntStateOf(0) }
     val res by load(tick) { g.chef.look() }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val room = maxWidth - Space.l * 2
-        val cols = ((room + GAP) / (TILE + GAP)).toInt().coerceIn(3, 8)
-        val size = (room - GAP * (cols - 1)) / cols
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = Pad) {
-            item { Top() }
+    val v = (res as? Res.Ok)?.v
+    val again: () -> Unit = { tick++ }
+    val side: (@Composable (Modifier) -> Unit)? =
+        v?.artists?.takeIf { it.isNotEmpty() }?.let { rows -> { m -> Side(rows, m, again) } }
+    Split(Modifier.fillMaxSize().background(Kit.c.bg), side) { wide ->
+        Backdrop(v?.groups?.firstOrNull()?.arts?.firstOrNull(), Kit.c.bg, Modifier.fillMaxWidth().height(460.dp))
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = Space.xl, bottom = Pad.calculateBottomPadding()),
+            verticalArrangement = Arrangement.spacedBy(Space.xl),
+        ) {
             item { Head() }
             when (val r = res) {
                 Res.Wait -> item { Busy() }
                 is Res.Err -> item { Oops(r.e) { tick++ } }
-                is Res.Ok -> look(r.v, cols, size) { tick++ }
+                is Res.Ok -> look(r.v, wide, again)
             }
-            item { Dial() }
         }
     }
 }
 
 private fun LazyListScope.look(
     v: Chef.Look,
-    cols: Int,
-    size: Dp,
+    wide: Boolean,
     again: () -> Unit,
 ) {
     if (v.artists.isEmpty()) {
@@ -136,51 +152,35 @@ private fun LazyListScope.look(
         return
     }
     if (v.groups.isNotEmpty()) {
-        item { Header(stringResource(R.string.groups), stringResource(R.string.groups_sub)) }
-        item { Groups(v.groups) }
-    }
-    item { Header(stringResource(R.string.your_artists), stringResource(R.string.artists_sub)) }
-    items(v.artists.chunked(cols)) { line ->
-        Row(Modifier.padding(horizontal = Space.l, vertical = Space.s), horizontalArrangement = Arrangement.spacedBy(GAP)) {
-            line.forEach { Who(it, size, again) }
+        item {
+            Column {
+                Header(stringResource(R.string.groups), stringResource(R.string.groups_sub))
+                Groups(v.groups)
+            }
         }
+    }
+    if (!wide) {
+        item { Dial(Modifier.padding(horizontal = Space.l)) }
+        item { People(v.artists, again, Modifier.padding(horizontal = Space.l)) }
     }
 }
 
 @Composable
 private fun Head() {
-    val nav = LocalNav.current
-    val share = mine()
-    Column(Modifier.padding(bottom = Space.m)) {
-        Hero(stringResource(R.string.taste), stringResource(R.string.taste_sub))
-        Row(Modifier.padding(horizontal = Space.l, vertical = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-            Action(stringResource(R.string.moods), { nav.go(Key.Moods) }, icon = Icons.Hourglass)
-            Action(stringResource(R.string.my_taste), share, icon = Icons.Share)
-        }
+    Row(Modifier.fillMaxWidth().padding(end = Space.l), verticalAlignment = Alignment.Bottom) {
+        Hero(stringResource(R.string.taste), stringResource(R.string.taste_sub), Modifier.weight(1f), style = huge)
+        Action(stringResource(R.string.sharing), mine(), Modifier.padding(bottom = Space.s), icon = Icons.Share)
     }
 }
 
 @Composable
 private fun Groups(list: List<Chef.Look.Cluster>) {
-    val top = list.take(4)
     Column(Modifier.padding(horizontal = Space.l), verticalArrangement = Arrangement.spacedBy(GAP)) {
-        Row(Modifier.fillMaxWidth().height(356.dp), horizontalArrangement = Arrangement.spacedBy(GAP)) {
-            Crowd(top.first(), Modifier.weight(1f).fillMaxHeight(), big = true)
-            if (top.size > 1) {
-                Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(GAP)) {
-                    Crowd(top[1], Modifier.weight(1f).fillMaxWidth())
-                    if (top.size > 2) {
-                        Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GAP)) {
-                            top.drop(2).forEach { Crowd(it, Modifier.weight(1f).fillMaxHeight()) }
-                        }
-                    }
-                }
-            }
-        }
-        list.drop(4).chunked(3).forEach { line ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GAP)) {
-                line.forEach { Pill(it, Modifier.weight(1f)) }
-                repeat(3 - line.size) { Spacer(Modifier.weight(1f)) }
+        Crowd(list.first(), Modifier.fillMaxWidth().height(340.dp), big = true)
+        list.drop(1).chunked(2).forEach { line ->
+            Row(Modifier.fillMaxWidth().height(264.dp), horizontalArrangement = Arrangement.spacedBy(GAP)) {
+                line.forEach { Crowd(it, Modifier.weight(1f).fillMaxHeight()) }
+                if (line.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
@@ -202,47 +202,106 @@ private fun Crowd(
     big: Boolean = false,
 ) {
     val g = LocalGraph.current
-    Block(open(c), modifier, back = { Halo(c.arts, false, Modifier.matchParentSize()) }) {
-        Column(Modifier.fillMaxSize().padding(if (big) Space.xl else Space.l), verticalArrangement = Arrangement.SpaceBetween) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    T(c.title, style = if (big) Kit.t.big else Kit.t.head)
-                    if (big) T(names(c.artists.take(4).map { it.name }), style = Kit.t.body, color = Kit.c.sub, lines = 2)
-                    if (c.daily) Chip(stringResource(R.string.becomes_daily), Modifier.padding(top = Space.xs), tone = Kit.c.text)
+    val src = remember { MutableInteractionSource() }
+    val shown = src.shown()
+    val sub = listOfNotNull(
+        stringResource(R.string.of_all, c.pct),
+        stringResource(R.string.becomes_daily).takeIf {
+            c.daily
+        },
+    ).joinToString(" · ")
+    val pad = if (big) Space.xl else Space.l
+    Block(
+        open(c),
+        modifier.hoverable(src),
+        RoundedCornerShape(if (big) 32.dp else Radius.xl),
+        back = { Halo(c.arts, big, Modifier.matchParentSize()) },
+    ) {
+        Column(
+            Modifier.fillMaxSize().padding(start = Space.xl, top = pad, end = pad, bottom = pad),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(if (big) Space.s else 2.dp)) {
+                T(c.title, style = if (big) huge else Kit.t.head.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold))
+                T(sub, style = if (big) Kit.t.body else Kit.t.sub, color = Kit.c.sub)
+                if (big) {
+                    Row(
+                        Modifier.padding(top = Space.xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Space.m),
+                    ) {
+                        Faces(c.artists.take(4).map { it.art }, 32.dp, Kit.c.bg)
+                        T(names(c.artists.take(4).map { it.name }), style = Kit.t.body, color = Kit.c.sub)
+                    }
                 }
-                T(c.pct, style = if (big) huge else Kit.t.big)
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
-                Faces(c.artists.take(if (big) 4 else 3).map { it.art }, if (big) 44.dp else 32.dp, Kit.c.bg)
-                c.mix?.let { m -> Fab(Icons.PlayFill, { g.deck.play(m.tracks, 0, From.Mix) }, size = if (big) 48.dp else 36.dp) }
+                Discs(c.arts, if (big) 108.dp else 84.dp, stack = true)
+                c.mix?.let { m ->
+                    Fab(
+                        Icons.PlayFill,
+                        { g.deck.play(m.tracks, 0, From.Mix) },
+                        if (big) Modifier else Modifier.reveal(shown),
+                        size = if (big) 48.dp else 36.dp,
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun Pill(
-    c: Chef.Look.Cluster,
+private fun Side(
+    rows: List<Chef.Look.Row>,
     modifier: Modifier,
+    again: () -> Unit,
 ) {
-    Block(open(c), modifier, back = { Clear() }) {
-        Row(
-            Modifier.padding(start = Space.s, end = Space.l, top = Space.s, bottom = Space.s),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Space.m),
-        ) {
-            Faces(c.artists.take(3).map { it.art }, 32.dp, Kit.c.bg)
-            T(c.title, Modifier.weight(1f), style = Kit.t.strong.copy(fontWeight = FontWeight.Bold))
-            if (c.daily) Dot(Kit.c.text, 6)
-            T(c.pct, style = Kit.t.strong, color = Kit.c.sub)
+    Column(
+        modifier.padding(start = Space.s, end = Space.l, top = Space.xl, bottom = Pad.calculateBottomPadding()),
+        verticalArrangement = Arrangement.spacedBy(Space.l),
+    ) {
+        Dial(Modifier.fillMaxWidth(), compact = true)
+        People(rows, again)
+    }
+}
+
+@Composable
+private fun People(
+    rows: List<Chef.Look.Row>,
+    again: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var all by remember { mutableStateOf(false) }
+    Box(modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.xl))) {
+        Clear()
+        Column(Modifier.padding(vertical = Space.m)) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = Space.xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                T(stringResource(R.string.your_artists), Modifier.weight(1f), style = title)
+                T("${rows.size}", style = Kit.t.sub, color = Kit.c.sub)
+            }
+            (if (all) rows else rows.take(SHOWN)).forEachIndexed { i, r -> Who(i, r, again) }
+            if (rows.size > SHOWN) {
+                Row(
+                    Modifier.padding(horizontal = Space.s).tap(press = 0.98f) { all = !all }.padding(Space.s),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Space.xs),
+                ) {
+                    val label = if (all) stringResource(R.string.fewer) else stringResource(R.string.see_all_n, rows.size)
+                    T(label, style = Kit.t.sub.copy(fontWeight = FontWeight.SemiBold), color = Kit.c.sub)
+                    Glyph(Icons.Down, Modifier.graphicsLayer { rotationZ = if (all) 180f else 0f }, size = 14.dp, tint = Kit.c.sub)
+                }
+            }
         }
     }
 }
 
 @Composable
 private fun Who(
+    i: Int,
     r: Chef.Look.Row,
-    size: Dp,
     again: () -> Unit,
 ) {
     val nav = LocalNav.current
@@ -250,15 +309,15 @@ private fun Who(
     val a = r.artist
     val lib = stringResource(R.string.in_library)
     val sub = listOfNotNull(r.genre?.replaceFirstChar { it.uppercase() }, lib.takeIf { r.anchored }).joinToString(" · ")
-    Card(
-        a.art,
+    Line(
         a.name,
         sub.ifEmpty { null },
         { a.id?.let { nav.go(Key.Artist(it.v, a.name)) } },
-        size = size,
+        art = a.art,
         circle = true,
+        lead = { T("${i + 1}", Modifier.width(18.dp), style = Kit.t.tiny, color = Kit.c.faint, align = TextAlign.End) },
+        trail = r.trend.takeIf { it != Trend.Flat }?.let { t -> @Composable { Arrow(t) } },
         long = { sheets.open { Less(a, again) } },
-        mark = r.trend.takeIf { it != Trend.Flat }?.let { t -> @Composable { Arrow(t) } },
     )
 }
 
@@ -280,7 +339,10 @@ private fun Novelty(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun Dial(modifier: Modifier = Modifier.padding(horizontal = Space.l, vertical = Space.xl).widthIn(max = 560.dp)) {
+fun Dial(
+    modifier: Modifier = Modifier.padding(horizontal = Space.l, vertical = Space.xl).widthIn(max = 560.dp),
+    compact: Boolean = false,
+) {
     val g = LocalGraph.current
     val nov by g.settings.novelty.collectAsState()
     val start = remember { nov }
@@ -288,12 +350,18 @@ fun Dial(modifier: Modifier = Modifier.padding(horizontal = Space.l, vertical = 
     val (own, near, fresh) = Blend.quotas(SPLIT, nov)
     Box(modifier.clip(RoundedCornerShape(Radius.xl))) {
         Clear()
-        Column(Modifier.padding(Space.xl), verticalArrangement = Arrangement.spacedBy(Space.l)) {
+        Column(
+            Modifier.padding(if (compact) Space.l else Space.xl),
+            verticalArrangement = Arrangement.spacedBy(if (compact) Space.m else Space.l),
+        ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                T(stringResource(R.string.novelty), style = Kit.t.head)
+                T(
+                    stringResource(R.string.novelty),
+                    style = if (compact) title else Kit.t.head,
+                )
                 T(stringResource(R.string.split, SPLIT), style = Kit.t.sub, color = Kit.c.sub)
             }
-            Row(Modifier.fillMaxWidth().height(24.dp), horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
+            Row(Modifier.fillMaxWidth().height(if (compact) 20.dp else 24.dp), horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
                 val shape = RoundedCornerShape(Radius.s)
                 repeat(SPLIT) { i ->
                     val cell = Modifier.weight(1f).fillMaxHeight()
@@ -306,7 +374,7 @@ fun Dial(modifier: Modifier = Modifier.padding(horizontal = Space.l, vertical = 
                     )
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(Space.l)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.l), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
                 T(stringResource(R.string.split_own, own), style = Kit.t.sub, color = Kit.c.sub)
                 T(count(R.plurals.near, near), style = Kit.t.sub, color = Kit.c.sub)
                 T(count(R.plurals.fresh, fresh), style = Kit.t.sub, color = Kit.c.sub)
