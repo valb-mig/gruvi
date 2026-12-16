@@ -55,4 +55,29 @@
         <item quantity="many">%1$d novas</item>
         <item quantity="other">%1$d novas</item>
     </plurals>
+    <plurals name="day_word">
+        <item quantity="one">dia</item>
+        <item quantity="many">dias</item>
+        <item quantity="other">dias</item>
+    </plurals>
+    <plurals name="play_word">
+        <item quantity="one">vez</item>
+        <item quantity="many">vezes</item>
+        <item quantity="other">vezes</item>
+    </plurals>
+    <plurals name="fresh_word">
+        <item quantity="one">artista novo</item>
+        <item quantity="many">artistas novos</item>
+        <item quantity="other">artistas novos</item>
+    </plurals>
+    <plurals name="heard">
+        <item quantity="one">%1$d mês ouvido</item>
+        <item quantity="many">%1$d meses ouvidos</item>
+        <item quantity="other">%1$d meses ouvidos</item>
+    </plurals>
+    <plurals name="phases">
+        <item quantity="one">%1$d fase</item>
+        <item quantity="many">%1$d fases</item>
+        <item quantity="other">%1$d fases</item>
+    </plurals>
 </resources>

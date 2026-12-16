@@ -205,6 +205,12 @@
     <string name="saved_empty_sub">Baixe playlists, álbuns ou curtidas para ouvir sem internet. Os downloads rodam só no wifi.</string>
     <string name="moods">Seus Moods</string>
     <string name="moods_sub">Sua máquina do tempo</string>
+    <string name="your_year">Seu ano</string>
+    <string name="live">ao vivo</string>
+    <string name="heard_word">ouvidos</string>
+    <string name="than_month">que %1$s</string>
+    <string name="most_part">mais ouvido</string>
+    <string name="see_month">Ver o mês</string>
     <string name="your_month">Seu mês</string>
     <string name="your_phases">Suas fases</string>
     <string name="moods_empty">Sua máquina do tempo começa agora</string>
