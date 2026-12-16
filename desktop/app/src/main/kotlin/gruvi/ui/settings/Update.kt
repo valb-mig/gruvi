@@ -2,12 +2,9 @@ package gruvi.ui.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -25,6 +22,7 @@ import gruvi.ui.LocalGraph
 import gruvi.ui.common.br
 import gruvi.ui.common.bytes
 import gruvi.ui.kit.Action
+import gruvi.ui.kit.Bar
 import gruvi.ui.kit.Glyph
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
@@ -98,20 +96,6 @@ fun Update() {
                 else -> Action(stringResource(R.string.update_go), { g.updater.pull() }, icon = Icons.Download, main = true)
             }
         }
-    }
-}
-
-@Composable
-private fun Bar(p: Float) {
-    Box(
-        Modifier
-            .padding(vertical = Space.xs)
-            .fillMaxWidth()
-            .height(3.dp)
-            .clip(RoundedCornerShape(50))
-            .background(Kit.c.line),
-    ) {
-        Box(Modifier.fillMaxWidth(p.coerceIn(0f, 1f)).fillMaxHeight().background(Kit.c.text))
     }
 }
 

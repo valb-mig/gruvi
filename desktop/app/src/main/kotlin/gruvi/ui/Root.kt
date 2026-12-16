@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -64,6 +65,7 @@ import gruvi.ui.kit.Sheets
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
 import gruvi.ui.kit.logo
+import gruvi.ui.kit.ring
 import gruvi.ui.kit.tap
 import gruvi.ui.lib.Library
 import gruvi.ui.lib.Likes
@@ -342,6 +344,8 @@ private fun Head(
         nav.tab(k)
         shell.full = false
     }
+    val g = LocalGraph.current
+    val run = remember { g.saves.run() }.collectAsState(null)
     val on = playing()
     val beat = pulse(on)
     val lit = animateFloatAsState(if (on) 1f else 0f, tween(700, easing = Ease), label = "wave")
@@ -369,7 +373,18 @@ private fun Head(
         ) {
             Volume()
             Spacer(Modifier.width(Space.s))
-            tabs.forEach { (k, icon, label) -> Tab(icon, stringResource(label), nav.tab == k) { open(k) } }
+            tabs.forEach { (k, icon, label) ->
+                Tab(
+                    icon, stringResource(label), nav.tab == k,
+                    if (k ==
+                        Key.Saved
+                    ) {
+                        ({ run.value?.let { it.part ?: 0f } })
+                    } else {
+                        null
+                    },
+                ) { open(k) }
+            }
             Spacer(Modifier.width(Space.s))
             Tab(Icons.Settings, stringResource(R.string.settings), nav.tab == Key.Settings) { open(Key.Settings) }
         }
@@ -382,6 +397,7 @@ private fun Tab(
     icon: ImageVector,
     label: String,
     on: Boolean,
+    ring: (() -> Float?)? = null,
     onClick: () -> Unit,
 ) {
     TooltipArea(
@@ -395,7 +411,15 @@ private fun Tab(
         delayMillis = 400,
     ) {
         val tint = if (on) Kit.c.text else Kit.c.sub
-        Btn(icon, onClick, size = 40.dp, glyph = 20.dp, tint = tint, bg = if (on) Kit.c.raised else Color.Transparent)
+        Btn(
+            icon,
+            onClick,
+            ring?.let { Modifier.ring(it, Kit.c.text, Kit.c.line) } ?: Modifier,
+            size = 40.dp,
+            glyph = 20.dp,
+            tint = tint,
+            bg = if (on) Kit.c.raised else Color.Transparent,
+        )
     }
 }
 

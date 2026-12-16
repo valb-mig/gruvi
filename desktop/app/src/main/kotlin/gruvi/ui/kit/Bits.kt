@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -143,5 +144,22 @@ fun Busy(modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Glyph(Icons.Wave, Modifier.alpha(a), size = 28.dp, tint = Kit.c.sub)
+    }
+}
+
+@Composable
+fun Bar(
+    p: Float,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier
+            .padding(vertical = Space.xs)
+            .fillMaxWidth()
+            .height(3.dp)
+            .clip(RoundedCornerShape(50))
+            .background(Kit.c.line),
+    ) {
+        Box(Modifier.fillMaxWidth(p.coerceIn(0f, 1f)).fillMaxHeight().background(Kit.c.text))
     }
 }
