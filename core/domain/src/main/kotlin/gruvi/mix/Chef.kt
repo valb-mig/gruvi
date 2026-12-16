@@ -1,8 +1,11 @@
 package gruvi.mix
 
 import gruvi.catalog.Catalog
+import gruvi.catalog.Found
+import gruvi.catalog.Link
 import gruvi.catalog.Photos
 import gruvi.catalog.Rank
+import gruvi.catalog.Scope
 import gruvi.event.Event
 import gruvi.graph.Graph
 import gruvi.graph.Group
@@ -29,6 +32,8 @@ import gruvi.track.Art
 import gruvi.track.Artist
 import gruvi.track.Track
 import gruvi.util.soft
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import java.time.DayOfWeek
@@ -141,6 +146,28 @@ class Chef(
     suspend fun rank(list: List<Track>): List<Track> = Rank.songs(list, affinity())
 
     suspend fun rankArtists(list: List<Artist>): List<Artist> = Rank.artists(list, affinity())
+
+    suspend fun find(
+        q: String,
+        scope: Scope,
+    ): Found =
+        coroutineScope {
+            val link = Link.id(q)
+            if (link != null) return@coroutineScope Found(songs = listOfNotNull(soft { catalog.track(link) }))
+            when (scope) {
+                Scope.All -> {
+                    val songs = async { soft { rank(catalog.songs(q)) }.orEmpty() }
+                    val artists = async { soft { rankArtists(catalog.artists(q)) }.orEmpty() }
+                    val albums = async { soft { catalog.albums(q) }.orEmpty() }
+                    val hints = async { soft { catalog.hints(q) }.orEmpty() }
+                    Found(songs.await(), artists.await(), albums.await(), hints = hints.await())
+                }
+                Scope.Songs -> Found(songs = soft { rank(catalog.songs(q)) }.orEmpty())
+                Scope.Artists -> Found(artists = soft { rankArtists(catalog.artists(q)) }.orEmpty())
+                Scope.Albums -> Found(albums = soft { catalog.albums(q) }.orEmpty())
+                Scope.Videos -> Found(videos = soft { catalog.videos(q) }.orEmpty())
+            }
+        }
 
     suspend fun look(): Look {
         val s = state()
