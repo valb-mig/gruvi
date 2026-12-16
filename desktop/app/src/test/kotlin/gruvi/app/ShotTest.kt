@@ -54,6 +54,7 @@ class ShotTest {
                 "diag" -> shell.nav.tab(Key.Diag)
                 "settings" -> shell.nav.tab(Key.Settings)
                 "saved" -> shell.nav.tab(Key.Saved)
+                "recent" -> shell.nav.tab(Key.Recent)
                 "queue" -> shell.nav.go(Key.Queue)
                 "words" -> shell.side = Side.Words
                 "full" -> shell.full = true
