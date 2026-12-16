@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 private val round = RoundedCornerShape(Radius.xl)
 internal val glass = Color.White.copy(alpha = 0.05f)
 internal val veil = Color.White.copy(alpha = 0.1f)
-private val frame = Color.White.copy(alpha = 0.14f)
+internal val frame = Color.White.copy(alpha = 0.14f)
 
 @Composable
 fun Block(
@@ -73,7 +73,7 @@ fun BoxScope.Edge(
 ) = Box(Modifier.matchParentSize().border(width, tone, shape))
 
 @Composable
-fun BoxScope.Dash() {
+fun BoxScope.Dash(round: Dp = Radius.xl) {
     val tone = Kit.c.line
     Box(
         Modifier.matchParentSize().drawBehind {
@@ -83,7 +83,7 @@ fun BoxScope.Dash() {
                 tone,
                 Offset(w / 2, w / 2),
                 Size(size.width - w, size.height - w),
-                CornerRadius(Radius.xl.toPx()),
+                CornerRadius(round.toPx()),
                 style = Stroke(w, pathEffect = dash),
             )
         },

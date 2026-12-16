@@ -49,7 +49,6 @@ private val ink = Color(0xFFFFFCF5)
 private val hand = ink.copy(alpha = 0.55f)
 private val bone = Color(0x0DFFFCF5)
 private val seam = Color(0x17FFFCF5)
-private val frame = Color(0x24FFFCF5)
 private val card = RoundedCornerShape(32.dp)
 private val head
     @Composable get() = Kit.t.head.copy(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold)
