@@ -153,17 +153,35 @@ interface Dao {
     @Query("SELECT t.* FROM track t JOIN save s ON s.track = t.id WHERE s.state = 'Done' ORDER BY s.at DESC")
     fun offline(): Flow<List<TrackRow>>
 
+    @Query("SELECT t.*, s.state FROM track t JOIN save s ON s.track = t.id WHERE s.state != 'Done' ORDER BY s.at")
+    fun queue(): Flow<List<SaveInfo>>
+
+    @Query("SELECT * FROM save WHERE state != 'Done' ORDER BY at")
+    suspend fun pending(): List<SaveRow>
+
+    @Query("SELECT state FROM save WHERE track = :id")
+    suspend fun state(id: String): String?
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun want(s: List<SaveRow>)
 
-    @Query("UPDATE save SET state = 'Want' WHERE state = 'Fail' AND track IN (:ids)")
-    suspend fun retry(ids: List<String>)
+    @Query("UPDATE save SET state = 'Want' WHERE state IN ('Pause', 'Fail') AND track IN (:ids)")
+    suspend fun resume(ids: List<String>)
+
+    @Query("UPDATE save SET state = 'Pause' WHERE state = 'Want' AND track IN (:ids)")
+    suspend fun pause(ids: List<String>)
 
     @Query("SELECT * FROM save WHERE state = 'Want' ORDER BY at LIMIT 1")
     suspend fun next(): SaveRow?
 
-    @Query("UPDATE save SET state = :state, bytes = :bytes WHERE track = :id")
-    suspend fun mark(id: String, state: String, bytes: Long)
+    @Query("UPDATE save SET state = 'Done', bytes = :bytes WHERE track = :id")
+    suspend fun done(id: String, bytes: Long)
+
+    @Query("UPDATE save SET state = 'Fail', bytes = 0 WHERE track = :id AND state = 'Want'")
+    suspend fun fail(id: String)
+
+    @Query("UPDATE save SET at = :at WHERE track = :id")
+    suspend fun stamp(id: String, at: Long)
 
     @Query("DELETE FROM save WHERE track IN (:ids)")
     suspend fun unsave(ids: List<String>)
@@ -172,6 +190,17 @@ interface Dao {
     suspend fun want(tracks: List<TrackRow>, at: Long) {
         putAll(tracks)
         want(tracks.mapIndexed { i, t -> SaveRow(t.id, "Want", at + i) })
-        retry(tracks.map { it.id })
+        resume(tracks.map { it.id })
+    }
+
+    @Transaction
+    suspend fun move(id: String, to: Int) {
+        val rows = pending()
+        val from = rows.indexOfFirst { it.track == id }
+        if (from < 0) return
+        val order = rows.toMutableList()
+        val row = order.removeAt(from)
+        order.add(to.coerceIn(0, order.size), row)
+        order.forEachIndexed { i, r -> if (r.at != rows[i].at) stamp(r.track, rows[i].at) }
     }
 }

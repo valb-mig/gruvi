@@ -1,6 +1,7 @@
 package gruvi.db
 
 import androidx.room.ColumnInfo
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -144,6 +145,11 @@ data class SaveRow(
     val state: String,
     val at: Long,
     val bytes: Long = 0,
+)
+
+data class SaveInfo(
+    @Embedded val track: TrackRow,
+    val state: String,
 )
 
 @Entity(tableName = "tag", primaryKeys = ["artist", "name"])
