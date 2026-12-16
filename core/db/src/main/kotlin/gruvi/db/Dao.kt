@@ -47,6 +47,15 @@ interface Dao {
     @Query("SELECT t.* FROM entry e JOIN track t ON t.id = e.track WHERE e.list = :id ORDER BY e.pos")
     fun list(id: Long): Flow<List<TrackRow>>
 
+    @Query(
+        """
+        SELECT list FROM entry WHERE track = (
+            SELECT track FROM event WHERE kind = 'Start' AND origin = 'Playlist' ORDER BY at DESC LIMIT 1
+        ) LIMIT 1
+        """,
+    )
+    fun last(): Flow<Long?>
+
     @Query("SELECT * FROM entry WHERE list = :id ORDER BY pos")
     suspend fun entries(id: Long): List<EntryRow>
 

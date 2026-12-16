@@ -43,6 +43,8 @@ class Store(
 
     override fun list(id: Playlist.Id) = dao.list(id.v).map { r -> r.map { it.track() } }
 
+    override fun last() = dao.last().map { v -> v?.let { Playlist.Id(it) } }
+
     override suspend fun make(name: String) = Playlist.Id(dao.make(ListRow(name = name, at = clock.now(), uid = ids.next(), dev = ids.dev)))
 
     override suspend fun rename(id: Playlist.Id, name: String) = dao.rename(id.v, name, clock.now())
