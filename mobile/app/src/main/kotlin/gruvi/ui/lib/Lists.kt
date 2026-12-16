@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -83,6 +84,7 @@ private fun Tracks(
     art: Art? = null,
     move: ((Int, Int) -> Unit)? = null,
     below: (@Composable () -> Unit)? = null,
+    head: (LazyListScope.() -> Unit)? = null,
 ) {
     val g = LocalGraph.current
     val list by remember(flow) { flow }.collectAsState(null)
@@ -118,6 +120,7 @@ private fun Tracks(
                     },
                 )
             }
+            head?.invoke(this)
             if (l.isEmpty()) {
                 item { empty() }
                 return@LazyColumn
@@ -170,6 +173,10 @@ fun Recent() {
 fun Saved() {
     val g = LocalGraph.current
     val sheets = LocalSheets.current
+    val queue by remember { g.saves.queue() }.collectAsState(emptyList())
+    val run = remember { g.saves.run() }.collectAsState(null)
+    val all = remember { mutableStateOf(false) }
+    val drag = remember { Drag() }
     Tracks(
         stringResource(R.string.saved),
         remember { g.saves.done() },
@@ -182,6 +189,7 @@ fun Saved() {
                 sheets.close()
             }, tone = Kit.c.bad)
         },
+        head = { saving(queue, run, all, drag) },
     )
 }
 

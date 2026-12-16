@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +52,7 @@ import gruvi.ui.kit.SheetHost
 import gruvi.ui.kit.Sheets
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
+import gruvi.ui.kit.ring
 import gruvi.ui.kit.tap
 import gruvi.ui.lib.Library
 import gruvi.ui.lib.Likes
@@ -250,6 +252,8 @@ private fun ColumnScope.Note(
 
 @Composable
 private fun Tabs(nav: Nav) {
+    val g = LocalGraph.current
+    val run = remember { g.saves.run() }.collectAsState(null)
     val tabs: List<Pair<Key, ImageVector>> =
         listOf(
             Key.Home to Icons.Home,
@@ -266,7 +270,8 @@ private fun Tabs(nav: Nav) {
     ) {
         tabs.forEach { (k, icon) ->
             val on = nav.tab == k
-            Btn(icon, { nav.tab(k) }, size = 48.dp, glyph = 24.dp, tint = if (on) Kit.c.text else Kit.c.faint)
+            val ring = if (k == Key.Saved) Modifier.ring({ run.value?.let { it.part ?: 0f } }, Kit.c.text, Kit.c.line) else Modifier
+            Btn(icon, { nav.tab(k) }, ring, size = 48.dp, glyph = 24.dp, tint = if (on) Kit.c.text else Kit.c.faint)
         }
     }
 }

@@ -2,6 +2,7 @@ package gruvi.ui.common
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -65,10 +66,10 @@ fun Plays(
     modifier: Modifier = Modifier.padding(horizontal = Space.l, vertical = Space.m),
     extra: (@Composable RowScope.() -> Unit)? = null,
 ) {
-    Row(
+    FlowRow(
         modifier,
         horizontalArrangement = Arrangement.spacedBy(Space.s),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(Space.s),
     ) {
         Action(stringResource(R.string.play), onPlay, icon = Icons.PlayFill, main = true)
         Action(stringResource(R.string.shuffle), onShuffle, icon = Icons.Shuffle)

@@ -266,6 +266,7 @@ fun Line(
     lead: (@Composable () -> Unit)? = null,
     trail: (@Composable () -> Unit)? = null,
     long: (() -> Unit)? = null,
+    below: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier
@@ -284,6 +285,7 @@ fun Line(
                 T(title, style = Kit.t.strong)
             }
             sub?.let { T(it, style = Kit.t.sub, color = Kit.c.sub) }
+            below?.invoke()
         }
         trail?.invoke()
     }
