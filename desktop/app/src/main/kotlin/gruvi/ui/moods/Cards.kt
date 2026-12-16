@@ -136,7 +136,7 @@ fun you(p: Moment.Part): String =
     )
 
 @Composable
-private fun part(p: Moment.Part): String =
+internal fun part(p: Moment.Part): String =
     stringResource(
         when (p) {
             Moment.Part.Dawn -> R.string.part_dawn
