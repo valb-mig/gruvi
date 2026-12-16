@@ -58,7 +58,6 @@ import gruvi.ui.kit.Dash
 import gruvi.ui.kit.Edge
 import gruvi.ui.kit.Fab
 import gruvi.ui.kit.Faces
-import gruvi.ui.kit.Field
 import gruvi.ui.kit.Halo
 import gruvi.ui.kit.Header
 import gruvi.ui.kit.Hollow
@@ -85,11 +84,9 @@ import gruvi.ui.res.lib_empty_sub
 import gruvi.ui.res.library
 import gruvi.ui.res.likes
 import gruvi.ui.res.likes_empty
-import gruvi.ui.res.list_name
 import gruvi.ui.res.lists
 import gruvi.ui.res.new_list
 import gruvi.ui.res.new_list_sub
-import gruvi.ui.res.rename
 import gruvi.ui.res.songs
 import gruvi.ui.res.yours
 import kotlinx.coroutines.flow.combine
@@ -335,47 +332,6 @@ private fun <T> Grid(
                     Row(horizontalArrangement = Arrangement.spacedBy(gap)) { line.forEach { cell(it, size) } }
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun Make(
-    seed: String = "",
-    done: (String) -> Unit = {},
-) {
-    val g = LocalGraph.current
-    val sheets = LocalSheets.current
-    var name by remember { mutableStateOf(seed) }
-    val go = {
-        val n = name.trim()
-        if (n.isNotEmpty()) {
-            if (seed.isEmpty()) g.bg.launch { g.lib.make(n) } else done(n)
-            sheets.close()
-        }
-    }
-    Column(Modifier.padding(bottom = Space.l)) {
-        T(
-            stringResource(if (seed.isEmpty()) R.string.new_list else R.string.rename),
-            Modifier.padding(horizontal = Space.xl, vertical = Space.m),
-            style = Kit.t.head,
-        )
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Space.l),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Space.s),
-        ) {
-            Field(
-                name,
-                { name = it },
-                stringResource(R.string.list_name),
-                Modifier.weight(1f),
-                icon = false,
-                onDone = go,
-            )
-            Btn(Icons.Check, go, bg = Kit.c.raised)
         }
     }
 }
