@@ -80,6 +80,8 @@ import gruvi.ui.kit.Radius
 import gruvi.ui.kit.Space
 import gruvi.ui.kit.T
 import gruvi.ui.kit.clock
+import gruvi.ui.kit.frame
+import gruvi.ui.kit.shine
 import gruvi.ui.kit.tap
 import gruvi.ui.res.R
 import gruvi.ui.res.again
@@ -114,8 +116,6 @@ private enum class Tab { All, Songs, Artists, Albums, Videos }
 private const val WAIT = 350L
 private val round = RoundedCornerShape(Radius.xl)
 private val row = RoundedCornerShape(Radius.m)
-private val edge = Color(0x24FFFCF5)
-private val lit = Color(0x17FFFCF5)
 
 private sealed interface Hit {
     class Song(val t: Track) : Hit
@@ -188,7 +188,7 @@ fun BoxScope.Finder(shell: Shell) {
                     .shadow(24.dp, round)
                     .clip(round)
                     .background(Kit.c.bg)
-                    .border(1.dp, edge, round)
+                    .border(1.dp, frame, round)
                     .tap(press = 1f) {},
             ) {
                 Search(s, shell, close)
@@ -474,7 +474,7 @@ private fun Pick(
         Modifier
             .fillMaxWidth()
             .bringIntoViewRequester(bring)
-            .then(if (on) Modifier.background(lit, row).border(1.dp, edge, row) else Modifier)
+            .then(if (on) Modifier.background(shine, row).border(1.dp, frame, row) else Modifier)
             .tap(press = 0.99f, shape = row, long = long, onClick = go)
             .padding(horizontal = Space.m, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

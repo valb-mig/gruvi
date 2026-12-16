@@ -38,6 +38,7 @@
     <string name="add_list">Adicionar à playlist</string>
     <string name="like">Curtir</string>
     <string name="unlike">Remover das curtidas</string>
+    <string name="liked_short">Curtida</string>
     <string name="radio">Rádio da música</string>
     <string name="go_artist">Ir para o artista</string>
     <string name="go_album">Ir para o álbum</string>
