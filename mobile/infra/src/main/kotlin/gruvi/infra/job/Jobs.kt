@@ -56,10 +56,15 @@ object Jobs {
         WorkManager.getInstance(ctx).enqueueUniqueWork(WARM, ExistingWorkPolicy.REPLACE, req)
     }
 
-    fun fetch(ctx: Context) {
-        val rules = Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build()
+    fun fetch(
+        ctx: Context,
+        cell: Boolean,
+        fresh: Boolean = false,
+    ) {
+        val rules = Constraints.Builder().setRequiredNetworkType(if (cell) NetworkType.CONNECTED else NetworkType.UNMETERED).build()
         val req = OneTimeWorkRequestBuilder<Fetch>().setConstraints(rules).build()
-        WorkManager.getInstance(ctx).enqueueUniqueWork(FETCH, ExistingWorkPolicy.APPEND_OR_REPLACE, req)
+        val how = if (fresh) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.APPEND_OR_REPLACE
+        WorkManager.getInstance(ctx).enqueueUniqueWork(FETCH, how, req)
     }
 
     private fun wait(): Long {

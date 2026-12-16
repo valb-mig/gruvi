@@ -25,6 +25,10 @@ class Settings(private val kv: Kv) {
 
     val level: StateFlow<Boolean> = l.asStateFlow()
 
+    private val c = MutableStateFlow(kv.get("cell") == "on")
+
+    val cell: StateFlow<Boolean> = c.asStateFlow()
+
     private val f = MutableStateFlow(kv.get("fade")?.toIntOrNull()?.takeIf { it in Fade.steps } ?: 0)
 
     val fade: StateFlow<Int> = f.asStateFlow()
@@ -58,6 +62,11 @@ class Settings(private val kv: Kv) {
     fun level(on: Boolean) {
         l.value = on
         kv.set("level", if (on) null else "off")
+    }
+
+    fun cell(on: Boolean) {
+        c.value = on
+        kv.set("cell", if (on) "on" else null)
     }
 
     fun novelty(v: Double) {

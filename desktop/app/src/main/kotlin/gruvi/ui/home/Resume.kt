@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import gruvi.event.Ctx.From
 import gruvi.mix.Mix
 import gruvi.track.Track
+import gruvi.track.faces
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
@@ -28,7 +29,7 @@ fun Resume(
     val g = LocalGraph.current
     val nav = LocalNav.current
     val seen = recent + m.tracks
-    val faces = m.seeds.mapNotNull { a -> a.art ?: seen.firstOrNull { t -> t.artists.any { it.id == a.id } }?.art }.distinct().take(3)
+    val faces = m.seeds.faces(seen).take(3)
     val name = m.seeds.firstOrNull()?.let { stringResource(R.string.resume, it.name) } ?: stringResource(R.string.now_title)
     Box(Modifier.fillMaxWidth().padding(top = Space.m), contentAlignment = Alignment.TopCenter) {
         Pill({ nav.go(Key.Mix(m.id)) }, { g.deck.play(m.tracks, 0, From.Mix) }, name) {

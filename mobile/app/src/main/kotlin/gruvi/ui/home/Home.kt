@@ -31,17 +31,19 @@ import gruvi.track.covers
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
+import gruvi.ui.common.Find
 import gruvi.ui.common.TrackMenu
 import gruvi.ui.common.count
 import gruvi.ui.common.cover
 import gruvi.ui.common.playing
-import gruvi.ui.kit.Action
 import gruvi.ui.kit.Backdrop
+import gruvi.ui.kit.Bare
+import gruvi.ui.kit.Bones
 import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Card
-import gruvi.ui.kit.Empty
 import gruvi.ui.kit.Glyph
 import gruvi.ui.kit.Header
+import gruvi.ui.kit.Hollow
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.Lit
@@ -82,14 +84,7 @@ fun Home() {
             item { Bar() }
             if (bare) {
                 item {
-                    Empty(Icons.Search, stringResource(R.string.home_empty), stringResource(R.string.home_empty_sub)) {
-                        Action(
-                            stringResource(R.string.search_cta),
-                            { nav.go(Key.Search) },
-                            icon = Icons.Search,
-                            main = true,
-                        )
-                    }
+                    Hollow(Bare.Search, Bones.Home, stringResource(R.string.home_empty), stringResource(R.string.home_empty_sub)) { Find() }
                 }
             }
             val (based, all) = mixes.partition { it.kind == Mix.Kind.Based }
@@ -124,11 +119,7 @@ fun Home() {
                 }
             }
             if (based.isNotEmpty()) {
-                item(key = "based") {
-                    Shelf(stringResource(R.string.based), null, Icons.Library) {
-                        items(based, key = { it.id }) { m -> MixCard(m) }
-                    }
-                }
+                item(key = "based") { Based(based, lists) }
             }
             if (months.isNotEmpty()) {
                 item(key = "moods") {

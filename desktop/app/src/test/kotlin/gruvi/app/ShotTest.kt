@@ -54,14 +54,17 @@ class ShotTest {
                 "diag" -> shell.nav.tab(Key.Diag)
                 "settings" -> shell.nav.tab(Key.Settings)
                 "saved" -> shell.nav.tab(Key.Saved)
+                "recent" -> shell.nav.tab(Key.Recent)
                 "queue" -> shell.nav.go(Key.Queue)
                 "words" -> shell.side = Side.Words
                 "full" -> shell.full = true
                 "artist" -> who?.let { shell.nav.go(Key.Artist(it.id!!.v, it.name)) }
                 else ->
                     when {
+                        p.startsWith("search:") -> shell.search(p.removePrefix("search:"))
                         p.startsWith("mix:") -> shell.nav.go(Key.Mix(p.removePrefix("mix:")))
                         p.startsWith("album:") -> shell.nav.go(Key.Album(p.removePrefix("album:"), ""))
+                        p.startsWith("list:") -> shell.nav.go(Key.Playlist(p.removePrefix("list:").toLong(), ""))
                     }
             }
             val scene =

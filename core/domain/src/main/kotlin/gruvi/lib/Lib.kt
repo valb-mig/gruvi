@@ -18,6 +18,8 @@ interface Lib {
 
     fun list(id: Playlist.Id): Flow<List<Track>>
 
+    fun last(): Flow<Playlist.Id?>
+
     suspend fun make(name: String): Playlist.Id
 
     suspend fun rename(id: Playlist.Id, name: String)
@@ -29,6 +31,8 @@ interface Lib {
     suspend fun remove(id: Playlist.Id, at: Int)
 
     suspend fun move(id: Playlist.Id, from: Int, to: Int)
+
+    suspend fun cover(id: Playlist.Id, image: ByteArray?)
 
     fun artists(): Flow<List<Artist>>
 

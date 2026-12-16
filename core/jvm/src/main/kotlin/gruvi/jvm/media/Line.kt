@@ -20,9 +20,9 @@ class Line(
     private val streams: Streams,
     private val catalog: Catalog,
     private val kv: Kv,
-    private val tier: () -> Tier,
+    private val tier: (Boolean) -> Tier,
 ) {
-    data class Live(val track: Track, val src: Track, val stream: Stream) {
+    data class Live(val track: Track, val src: Track, val stream: Stream, val tier: Tier) {
         val key get() = "${src.id.v}/${stream.fmt.itag}"
     }
 
@@ -51,14 +51,15 @@ class Line(
     suspend fun track(id: String): Track =
         tracks[id] ?: soft { catalog.track(Track.Id(id)) }?.also(::know) ?: throw Broke(Fault(Fault.Kind.Unplayable))
 
-    suspend fun open(id: String): Live {
-        val old = live[id]
+    suspend fun open(id: String, save: Boolean = false): Live {
+        val want = tier(save)
+        val old = live[id]?.takeIf { it.tier == want }
         if (old != null && fresh(old)) return old
         val t = track(id)
         val src = resolve.of(t)
         tried.getOrPut(id) { ConcurrentHashMap.newKeySet() }.add(src.id.v)
-        val s = real(streams.open(src.id, tier(), avoid[id].orEmpty(), id in hard), src.ms ?: t.ms)
-        val l = Live(t, src, s)
+        val s = real(streams.open(src.id, want, avoid[id].orEmpty(), id in hard), src.ms ?: t.ms)
+        val l = Live(t, src, s, want)
         live[id] = l
         kv.set("key.$id", l.key)
         kv.set("loud.$id", s.loud?.toString())

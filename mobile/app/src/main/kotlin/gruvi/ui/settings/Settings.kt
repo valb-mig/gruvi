@@ -69,7 +69,12 @@ fun Settings() {
                 Tuner()
             }
         }
-        item { Section(R.string.storage) { Store() } }
+        item {
+            Section(R.string.storage) {
+                Cell()
+                Store()
+            }
+        }
         item { Section(R.string.backup) { Safe() } }
         item { Section(R.string.about) { About() } }
     }
@@ -109,19 +114,36 @@ private fun Quality() {
 private fun Even() {
     val g = LocalGraph.current
     val on by g.settings.level.collectAsState()
+    Toggle(R.string.level, R.string.level_sub, on) { g.settings.level(!on) }
+}
+
+@Composable
+private fun Cell() {
+    val g = LocalGraph.current
+    val on by g.settings.cell.collectAsState()
+    Toggle(R.string.cell, R.string.cell_sub, on) { g.settings.cell(!on) }
+}
+
+@Composable
+private fun Toggle(
+    title: Int,
+    sub: Int,
+    on: Boolean,
+    onClick: () -> Unit,
+) {
     Row(
         Modifier
             .fillMaxWidth()
             .clip(round)
             .background(Kit.c.raised)
-            .tap(press = 0.98f) { g.settings.level(!on) }
+            .tap(press = 0.98f, onClick = onClick)
             .padding(Space.l),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.l),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-            T(stringResource(R.string.level), style = Kit.t.strong)
-            T(stringResource(R.string.level_sub), style = Kit.t.sub, color = Kit.c.sub)
+            T(stringResource(title), style = Kit.t.strong)
+            T(stringResource(sub), style = Kit.t.sub, color = Kit.c.sub)
         }
         Flip(on)
     }

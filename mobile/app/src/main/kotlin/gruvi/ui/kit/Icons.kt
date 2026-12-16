@@ -146,6 +146,12 @@ object Icons {
 
     val Close = icon("Close", "M18 6 6 18", "m6 6 12 12")
 
+    val Arrow = icon("Arrow", "M12 5v14", "m19 12-7 7-7-7")
+
+    val Retry = icon("Retry", "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8", "M21 3v5h-5")
+
+    val Wifi = icon("Wifi", "M12 20h.01", "M8.5 16.43a5 5 0 0 1 7 0", "M5 12.86a10 10 0 0 1 14 0", "M2 8.82a15 15 0 0 1 20 0")
+
     val Mic =
         icon(
             "Mic",
@@ -202,6 +208,14 @@ object Icons {
             "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6",
             "M3 6h18",
             "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",
+        )
+
+    val Image =
+        icon(
+            "Image",
+            "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z",
+            "M9 7a2 2 0 1 0 0 4a2 2 0 1 0 0-4z",
+            "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21",
         )
 
     val Edit =

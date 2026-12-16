@@ -25,7 +25,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -38,6 +40,8 @@ fun Field(
     icon: Boolean = true,
     onDone: () -> Unit = {},
 ) {
+    var edit by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    val shown = if (edit.text == value) edit else TextFieldValue(value, TextRange(value.length))
     Row(
         modifier
             .height(44.dp)
@@ -51,8 +55,11 @@ fun Field(
         Box(Modifier.weight(1f)) {
             if (value.isEmpty()) T(hint, color = Kit.c.sub)
             BasicTextField(
-                value = value,
-                onValueChange = onChange,
+                value = shown,
+                onValueChange = {
+                    edit = it
+                    if (it.text != value) onChange(it.text)
+                },
                 singleLine = true,
                 textStyle = Kit.t.body.copy(color = Kit.c.text),
                 cursorBrush = SolidColor(Kit.c.text),

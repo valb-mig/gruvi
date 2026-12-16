@@ -8,6 +8,7 @@ data class Playlist(
     val size: Int = 0,
     val ms: Long = 0,
     val art: Art? = null,
+    val own: Boolean = false,
 ) {
     @JvmInline
     value class Id(val v: Long)

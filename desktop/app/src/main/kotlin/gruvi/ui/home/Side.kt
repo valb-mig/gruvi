@@ -9,9 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -57,9 +55,7 @@ fun Side(
 ) {
     val nav = LocalNav.current
     Column(
-        modifier
-            .verticalScroll(rememberScrollState())
-            .padding(start = Space.s, top = Space.l, bottom = Space.l),
+        modifier.padding(start = Space.s, top = Space.l, bottom = Space.l),
     ) {
         if (hints.isNotEmpty()) {
             Header(stringResource(R.string.hints), onMore = { nav.go(Key.Taste) })

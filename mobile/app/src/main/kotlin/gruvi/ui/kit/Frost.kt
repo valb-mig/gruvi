@@ -18,12 +18,13 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
+import kotlin.math.hypot
 import kotlin.math.min
 
 private const val W = 160f
 private const val H = 120f
 
-private val rim = Color(0x52FFFCF5)
+internal val rim = Color(0x52FFFCF5)
 private val fill = Brush.verticalGradient(listOf(Color(0xFF2C2C2B), Color(0xFF121211)), 32f, 102f)
 private val top = Brush.verticalGradient(listOf(Color(0x1AFFFCF5), Color.Transparent), 32f, 67f)
 
@@ -83,4 +84,58 @@ fun Frost(
             }
         },
     )
+}
+
+fun union(vararg p: Path) = p.reduce { a, b -> Path.combine(PathOperation.Union, a, b) }
+
+fun sparkle(
+    x: Float,
+    y: Float,
+    r: Float,
+) = Path().apply {
+    val k = r * 0.22f
+    val n = k * 0.4f
+    moveTo(x, y - r)
+    cubicTo(x + n, y - k, x + k, y - n, x + r, y)
+    cubicTo(x + k, y + n, x + n, y + k, x, y + r)
+    cubicTo(x - n, y + k, x - k, y + n, x - r, y)
+    cubicTo(x - k, y - n, x - n, y - k, x, y - r)
+    close()
+}
+
+fun heart(
+    x: Float,
+    y: Float,
+    s: Float,
+) = Path().apply {
+    fun px(v: Float) = x + v * s
+
+    fun py(v: Float) = y + v * s
+    moveTo(px(0f), py(-0.55f))
+    cubicTo(px(0f), py(-0.9f), px(-0.35f), py(-1.05f), px(-0.6f), py(-1f))
+    cubicTo(px(-0.95f), py(-0.92f), px(-1.1f), py(-0.55f), px(-1f), py(-0.2f))
+    cubicTo(px(-0.85f), py(0.3f), px(-0.2f), py(0.7f), px(0f), py(0.95f))
+    cubicTo(px(0.2f), py(0.7f), px(0.85f), py(0.3f), px(1f), py(-0.2f))
+    cubicTo(px(1.1f), py(-0.55f), px(0.95f), py(-0.92f), px(0.6f), py(-1f))
+    cubicTo(px(0.35f), py(-1.05f), px(0f), py(-0.9f), px(0f), py(-0.55f))
+    close()
+}
+
+fun stadium(
+    a: Offset,
+    b: Offset,
+    r: Float,
+): Path {
+    val d = b - a
+    val len = hypot(d.x, d.y)
+    val n = Offset(-d.y / len * r, d.x / len * r)
+    val body =
+        Path().apply {
+            moveTo((a + n).x, (a + n).y)
+            lineTo((b + n).x, (b + n).y)
+            lineTo((b - n).x, (b - n).y)
+            lineTo((a - n).x, (a - n).y)
+            close()
+        }
+    return union(orb(a.x, a.y, r), orb(b.x, b.y, r), body)
 }

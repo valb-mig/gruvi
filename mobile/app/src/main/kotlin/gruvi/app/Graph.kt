@@ -63,7 +63,7 @@ class Graph(private val ctx: Context) {
     val settings = infra.settings
     val net = infra.net
     val resolve = Resolve(infra.pins, catalog)
-    val line = Line(resolve, infra.streams, catalog, infra.kv) { settings.tier.value.on(net.metered()) }
+    val line = Line(resolve, infra.streams, catalog, infra.kv) { save -> settings.tier.value.on(net.metered() && !save) }
     val health = Health(clock)
     val tracker = Tracker(infra.log, clock, Session(clock), net)
     val bg = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -71,7 +71,7 @@ class Graph(private val ctx: Context) {
         Parts(catalog, resolve, line, health, tracker, lib, net, settings, ok, clock, bg, infra.hold, infra.kv, {
             Feed.cache(ctx)
         }, { Feed.vault(ctx) })
-    val saves = Stash(ctx, infra.hold, line) { parts.vault }
+    val saves = Stash(ctx, infra.hold, line, parts.pull, { settings.cell.value }) { parts.vault }
     val img = File(ctx.cacheDir, "img")
     val deck = Deck(ctx)
     val mixes = infra.mixes
@@ -105,6 +105,8 @@ class Graph(private val ctx: Context) {
         )
     private val apk = Apk(ctx)
 
+    fun waits() = net.metered() && !settings.cell.value
+
     fun install() {
         val s = updater.state.value as? Updater.State.Ready ?: return
         soft { apk.install(s.file) }
@@ -122,6 +124,7 @@ class Graph(private val ctx: Context) {
             }
         }
         bg.launch { lib.likes().drop(1).collect { wall.tryEmit(Unit) } }
+        bg.launch { settings.cell.drop(1).collect { Jobs.fetch(ctx, it, fresh = true) } }
         Jobs.plan(ctx)
         bg.launch {
             if (chef.stale()) {

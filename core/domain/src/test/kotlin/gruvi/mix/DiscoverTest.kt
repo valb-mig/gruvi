@@ -49,6 +49,13 @@ class DiscoverTest {
     }
 
     @Test
+    fun newcomersAreArtistsMissingFromThePlaylist() {
+        val base = listOf(track("x", "Korn"), track("y", "Deftones"))
+        val items = listOf("Korn", "Chevelle", "Chevelle", "Deftones", "Tool", "Mudvayne").mapIndexed { i, a -> Item(track("n$i", a)) }
+        assertEquals(listOf("Chevelle", "Tool"), Discover.newcomers(base, items, 2).map { it.name })
+    }
+
+    @Test
     fun freshTakesFirstTracksPerRelease() {
         val drop = Album.Page(Album(Album.Id("MPRE1"), "New", listOf(artist("Korn"))), (0 until 6).map { track("t$it", "Korn") })
         val items = Discover.fresh(listOf(drop), p)

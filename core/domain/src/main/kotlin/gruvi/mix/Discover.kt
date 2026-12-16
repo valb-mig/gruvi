@@ -4,6 +4,7 @@ import gruvi.taste.Profile
 import gruvi.track.Album
 import gruvi.track.Artist
 import gruvi.track.Track
+import gruvi.track.acts
 import kotlin.random.Random
 
 object Discover {
@@ -50,6 +51,17 @@ object Discover {
             .take(n)
             .map(::Item)
     }
+
+    fun newcomers(
+        base: List<Track>,
+        items: List<Item>,
+        n: Int,
+    ): List<Artist> {
+        val own = base.flatMap { it.artists }.map(::key).toSet()
+        return items.map { it.track }.acts(items.size).map { it.first }.filter { key(it) !in own }.take(n)
+    }
+
+    private fun key(a: Artist) = a.id?.v ?: a.name
 
     fun <T> weave(base: List<T>, extra: List<T>, every: Int): List<T> {
         val out = mutableListOf<T>()

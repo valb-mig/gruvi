@@ -66,6 +66,11 @@ private const val CARD = 360f
 fun month(m: Int, short: Boolean = false): String =
     Month.of(m).getDisplayName(if (short) TextStyle.SHORT else TextStyle.FULL, br).trimEnd('.').replaceFirstChar { it.uppercase() }
 
+fun brief(ms: Long): String {
+    val m = ms / 60_000
+    return if (m >= 60) "${m / 60} h" else "$m min"
+}
+
 fun minutes(ms: Long): String = "%,d".format(br, ms / 60_000)
 
 @Composable
@@ -92,7 +97,7 @@ fun you(p: Moment.Part): String =
     )
 
 @Composable
-private fun part(p: Moment.Part): String =
+internal fun part(p: Moment.Part): String =
     stringResource(
         when (p) {
             Moment.Part.Dawn -> R.string.part_dawn

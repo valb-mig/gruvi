@@ -16,8 +16,20 @@
     <string name="home_empty">Tudo começa numa busca</string>
     <string name="home_empty_sub">Procure uma música. A partir da primeira, o gruvi começa a te conhecer.</string>
     <string name="search_cta">Buscar música</string>
-    <string name="search_hint">Músicas, artistas, álbuns</string>
+    <string name="lib_empty">Sua biblioteca está vazia</string>
+    <string name="lib_empty_sub">Curta músicas, siga artistas e salve álbuns: tudo aparece aqui.</string>
+    <string name="open_library">Abrir Biblioteca</string>
+    <string name="search_hint">Músicas, artistas, álbuns ou um link</string>
     <string name="no_results">Nada encontrado</string>
+    <string name="best">Melhor resultado</string>
+    <string name="search_for">Buscar por</string>
+    <string name="see_more">Ver tudo</string>
+    <string name="recents">Recentes</string>
+    <string name="again">Voltar a tocar</string>
+    <string name="key_move">navegar</string>
+    <string name="key_go">tocar ou abrir</string>
+    <string name="key_tab">só músicas, artistas ou álbuns</string>
+    <string name="key_close">fechar</string>
 
     <string name="play">Tocar</string>
     <string name="shuffle">Aleatório</string>
@@ -32,6 +44,9 @@
 
     <string name="new_list">Nova playlist</string>
     <string name="new_list_sub">Dê um nome e vá juntando</string>
+    <string name="heard">Ouvida por último</string>
+    <string name="yours">Suas playlists</string>
+    <string name="followed">Artistas que você segue</string>
     <string name="list_name">Nome da playlist</string>
     <string name="rename">Renomear</string>
     <string name="delete_list">Apagar playlist</string>
@@ -44,6 +59,10 @@
     <string name="recent_empty">Nada tocado ainda</string>
     <string name="queue_empty">Fila vazia</string>
     <string name="queue_past">Já tocou</string>
+    <string name="photo_set">Trocar foto</string>
+    <string name="photo_drop">Remover foto</string>
+    <string name="photo_pick">Escolher a foto da playlist</string>
+    <string name="list_recs">Recomendadas</string>
     <string name="past_more">Mostrar mais %1$d</string>
     <string name="past_less">Mostrar menos</string>
 
@@ -128,6 +147,9 @@
     <string name="remaking">Refazendo, aparece no Início em instantes</string>
     <string name="groups">Seus grupos</string>
     <string name="groups_sub">Artistas que andam juntos no que você ouve</string>
+    <string name="of_all">%1$s do que você ouve</string>
+    <string name="see_all_n">Ver os %1$d</string>
+    <string name="fewer">Ver menos</string>
     <string name="becomes_daily">vira Daily</string>
     <string name="your_artists">Seus artistas</string>
     <string name="artists_sub">A seta mostra quem subiu ou esfriou nesta semana</string>
@@ -170,6 +192,7 @@
     <string name="based_title">Baseado em %1$s</string>
     <string name="based_sub">Parecidas com a sua playlist</string>
     <string name="based">Baseado nas suas playlists</string>
+    <string name="based_more">%1$s e mais</string>
     <string name="smart">Shuffle esperto</string>
     <string name="extend">Estender playlist</string>
     <string name="extend_sub">Sugestões que combinam com o que já está aqui</string>
@@ -178,13 +201,31 @@
     <string name="added">Adicionada</string>
     <string name="download">Baixar</string>
     <string name="downloaded">Baixada</string>
-    <string name="downloading">Baixando %1$d de %2$d</string>
+    <string name="save_on">Baixando</string>
+    <string name="save_held">Pausado</string>
+    <string name="save_of">%1$d de %2$d</string>
+    <string name="saving_left">%1$d na fila</string>
+    <string name="saving_none">Nada na fila</string>
+    <string name="saving_pause">Pausar tudo</string>
+    <string name="saving_go">Continuar tudo</string>
+    <string name="saving_stop">Cancelar tudo</string>
+    <string name="saving_more">Mais %1$d na fila</string>
+    <string name="saving_less">Mostrar menos</string>
+    <string name="saving_bad">Não deu</string>
+    <string name="saving_wait">Na fila</string>
+    <string name="saving_paused">Pausada</string>
+    <string name="saving_fail">Não deu para baixar</string>
+    <string name="saving_hint">Arraste para mudar a ordem. O que já baixou fica aqui embaixo.</string>
     <string name="undownload">Remover downloads</string>
     <string name="saved">Baixadas</string>
     <string name="saved_empty">Nada baixado ainda</string>
     <string name="saved_empty_sub">Baixe playlists, álbuns ou curtidas para ouvir sem internet.</string>
     <string name="moods">Seus Moods</string>
     <string name="moods_sub">Sua máquina do tempo</string>
+    <string name="heard_word">ouvidos</string>
+    <string name="than_month">que %1$s</string>
+    <string name="most_part">mais ouvido</string>
+    <string name="see_month">Ver o mês</string>
     <string name="your_month">Seu mês</string>
     <string name="your_year">Seu ano</string>
     <string name="moods_empty">Sua máquina do tempo começa agora</string>
