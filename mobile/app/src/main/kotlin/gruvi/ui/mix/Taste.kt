@@ -45,6 +45,7 @@ import gruvi.track.covers
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
+import gruvi.ui.common.Find
 import gruvi.ui.common.Hero
 import gruvi.ui.common.Oops
 import gruvi.ui.common.Res
@@ -54,18 +55,20 @@ import gruvi.ui.common.load
 import gruvi.ui.home.huge
 import gruvi.ui.kit.Action
 import gruvi.ui.kit.Backdrop
+import gruvi.ui.kit.Bare
 import gruvi.ui.kit.Block
+import gruvi.ui.kit.Bones
 import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Busy
 import gruvi.ui.kit.Chip
 import gruvi.ui.kit.Clear
 import gruvi.ui.kit.Discs
-import gruvi.ui.kit.Empty
 import gruvi.ui.kit.Fab
 import gruvi.ui.kit.Faces
 import gruvi.ui.kit.Glyph
 import gruvi.ui.kit.Halo
 import gruvi.ui.kit.Header
+import gruvi.ui.kit.Hollow
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.Line
@@ -121,7 +124,11 @@ private fun LazyListScope.look(
     again: () -> Unit,
 ) {
     if (v.artists.isEmpty()) {
-        item { Empty(Icons.Pulse, stringResource(R.string.taste_empty), stringResource(R.string.taste_empty_sub)) }
+        item {
+            Hollow(Bare.Taste, Bones.Groups, stringResource(R.string.taste_empty), stringResource(R.string.taste_empty_sub)) {
+                Find(main = false)
+            }
+        }
         item { Dial() }
         return
     }

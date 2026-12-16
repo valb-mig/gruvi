@@ -29,13 +29,16 @@ import gruvi.app.R
 import gruvi.track.Track
 import gruvi.ui.LocalGraph
 import gruvi.ui.common.Drag
+import gruvi.ui.common.Find
 import gruvi.ui.common.Top
 import gruvi.ui.common.grab
 import gruvi.ui.common.lift
 import gruvi.ui.common.menu
-import gruvi.ui.kit.Empty
+import gruvi.ui.kit.Bare
+import gruvi.ui.kit.Bones
 import gruvi.ui.kit.Ghost
 import gruvi.ui.kit.Glyph
+import gruvi.ui.kit.Hollow
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.Line
@@ -63,7 +66,7 @@ fun QueuePage() {
         item { Top(stringResource(R.string.queue)) }
         if (q.isEmpty()) {
             item {
-                Empty(Icons.Queue, stringResource(R.string.queue_empty), stringResource(R.string.home_empty_sub))
+                Hollow(Bare.Queue, Bones.Rows, stringResource(R.string.queue_empty), stringResource(R.string.home_empty_sub)) { Find() }
             }
         }
         if (at > 0) {

@@ -38,6 +38,8 @@ import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
 import gruvi.ui.common.Drag
+import gruvi.ui.common.Find
+import gruvi.ui.common.Hero
 import gruvi.ui.common.Plays
 import gruvi.ui.common.Poster
 import gruvi.ui.common.Save
@@ -49,10 +51,14 @@ import gruvi.ui.common.faces
 import gruvi.ui.common.facts
 import gruvi.ui.common.grab
 import gruvi.ui.common.lift
+import gruvi.ui.home.huge
+import gruvi.ui.kit.Action
+import gruvi.ui.kit.Bare
+import gruvi.ui.kit.Bones
 import gruvi.ui.kit.Btn
-import gruvi.ui.kit.Empty
 import gruvi.ui.kit.Ghost
 import gruvi.ui.kit.Header
+import gruvi.ui.kit.Hollow
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.Line
@@ -98,6 +104,17 @@ private fun Tracks(
             val l = list
             if (l == null) {
                 item { top() }
+                return@LazyColumn
+            }
+            if (l.isEmpty()) {
+                item {
+                    Column {
+                        top()
+                        Hero(title, null, style = huge)
+                    }
+                }
+                head?.invoke(this)
+                item { empty() }
                 return@LazyColumn
             }
             item {
@@ -154,7 +171,9 @@ fun Likes() {
         remember { g.lib.likes() },
         From.Likes,
         back = false,
-        empty = { Empty(Icons.Heart, stringResource(R.string.likes_empty), stringResource(R.string.likes_empty_sub)) },
+        empty = {
+            Hollow(Bare.Likes, Bones.Rows, stringResource(R.string.likes_empty), stringResource(R.string.likes_empty_sub)) { Find() }
+        },
         actions = { Save(it) },
     )
 }
@@ -164,7 +183,7 @@ fun Likes() {
 fun Recent() {
     val g = LocalGraph.current
     Tracks(stringResource(R.string.recent), remember { g.lib.recent(200) }, From.Recent, back = false, empty = {
-        Empty(Icons.History, stringResource(R.string.recent_empty), stringResource(R.string.home_empty_sub))
+        Hollow(Bare.History, Bones.Rows, stringResource(R.string.recent_empty), stringResource(R.string.home_empty_sub)) { Find() }
     })
 }
 
@@ -173,6 +192,7 @@ fun Recent() {
 fun Saved() {
     val g = LocalGraph.current
     val sheets = LocalSheets.current
+    val nav = LocalNav.current
     val queue by remember { g.saves.queue() }.collectAsState(emptyList())
     val run = remember { g.saves.run() }.collectAsState(null)
     val all = remember { mutableStateOf(false) }
@@ -182,7 +202,11 @@ fun Saved() {
         remember { g.saves.done() },
         From.Saved,
         back = false,
-        empty = { Empty(Icons.Download, stringResource(R.string.saved_empty), stringResource(R.string.saved_empty_sub)) },
+        empty = {
+            Hollow(Bare.Saved, Bones.Rows, stringResource(R.string.saved_empty), stringResource(R.string.saved_empty_sub)) {
+                Action(stringResource(R.string.open_library), { nav.tab(Key.Library) }, icon = Icons.Library, main = true)
+            }
+        },
         extra = { _, t ->
             Option(Icons.Trash, stringResource(R.string.undownload), {
                 g.bg.launch { g.saves.drop(listOf(t)) }
@@ -231,7 +255,9 @@ fun ListPage(k: Key.Playlist) {
         remember(k.id) { g.lib.list(id) },
         From.Playlist,
         back = true,
-        empty = { Empty(Icons.ListAdd, stringResource(R.string.list_empty), stringResource(R.string.list_empty_sub)) },
+        empty = {
+            Hollow(Bare.Library, Bones.Rows, stringResource(R.string.list_empty), stringResource(R.string.list_empty_sub)) { Find() }
+        },
         label = stringResource(R.string.list_label),
         art = p?.art,
         move = { a, b -> g.bg.launch { g.lib.move(id, a, b) } },

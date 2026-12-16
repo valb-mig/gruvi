@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import gruvi.app.R
+import gruvi.ui.Key
 import gruvi.ui.LocalNav
 import gruvi.ui.kit.Action
 import gruvi.ui.kit.Btn
@@ -84,4 +85,10 @@ fun Oops(e: Throwable, retry: (() -> Unit)? = null) {
     Empty(Icons.Offline, stringResource(R.string.oops), e.message ?: e::class.simpleName.orEmpty()) {
         retry?.let { Action(stringResource(R.string.retry), it) }
     }
+}
+
+@Composable
+fun Find(main: Boolean = true) {
+    val nav = LocalNav.current
+    Action(stringResource(R.string.search_cta), { nav.go(Key.Search) }, icon = Icons.Search, main = main)
 }
