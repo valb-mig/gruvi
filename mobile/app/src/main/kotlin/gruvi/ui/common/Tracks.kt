@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -113,10 +114,20 @@ fun TrackLine(
     cover: Boolean = n == null,
     extra: (@Composable () -> Unit)? = null,
     by: String? = t.by,
+    modifier: Modifier = Modifier,
+    grip: Modifier? = null,
 ) {
     val g = LocalGraph.current
     val menu = menu(t, from, extra)
-    val num: (@Composable () -> Unit)? = n?.let { { Num(it, active) } }
+    val num: (@Composable () -> Unit)? =
+        grip?.let { m ->
+            {
+                Box(Modifier.size(28.dp, 48.dp).then(m), contentAlignment = Alignment.Center) {
+                    Glyph(Icons.Grip, size = 16.dp, tint = Kit.c.faint)
+                }
+            }
+        }
+            ?: n?.let { { Num(it, active) } }
     val side = n != null
     val liked by remember(t.id) { g.lib.liked(t.id) }.collectAsState(false)
     val like =
@@ -126,7 +137,7 @@ fun TrackLine(
                 g.tracker.like(t, !liked)
             }
         }
-    Swipe(left = like, right = Act(Icons.Queue) { g.deck.last(t, from) }) {
+    Swipe(modifier, left = like, right = Act(Icons.Queue) { g.deck.last(t, from) }) {
         Line(
             title = t.title,
             sub = listOfNotNull(by?.ifBlank { null }, note ?: t.ms?.takeUnless { side }?.let(::clock)).joinToString(" · ").ifEmpty { null },

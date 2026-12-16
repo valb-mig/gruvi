@@ -1,7 +1,11 @@
 package gruvi.ui.lib
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -9,9 +13,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -23,11 +30,13 @@ import gruvi.lib.Playlist
 import gruvi.lib.Saves
 import gruvi.mix.Discover
 import gruvi.share.Pack
+import gruvi.track.Art
 import gruvi.track.Track
 import gruvi.track.covers
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
+import gruvi.ui.common.Drag
 import gruvi.ui.common.Plays
 import gruvi.ui.common.Poster
 import gruvi.ui.common.Save
@@ -37,11 +46,15 @@ import gruvi.ui.common.TrackLine
 import gruvi.ui.common.current
 import gruvi.ui.common.faces
 import gruvi.ui.common.facts
+import gruvi.ui.common.grab
+import gruvi.ui.common.lift
 import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Empty
 import gruvi.ui.kit.Ghost
+import gruvi.ui.kit.Header
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
+import gruvi.ui.kit.Line
 import gruvi.ui.kit.LocalSheets
 import gruvi.ui.kit.Option
 import gruvi.ui.kit.Pad
@@ -67,12 +80,16 @@ private fun Tracks(
     more: (@Composable () -> Unit)? = null,
     actions: (@Composable RowScope.(List<Track>) -> Unit)? = null,
     extra: (@Composable (Int, Track) -> Unit)? = null,
+    art: Art? = null,
+    move: ((Int, Int) -> Unit)? = null,
+    below: (@Composable () -> Unit)? = null,
 ) {
     val g = LocalGraph.current
     val list by remember(flow) { flow }.collectAsState(null)
     val states by remember { g.saves.states() }.collectAsState(emptyMap())
     val on = current()
     val state = rememberLazyListState()
+    val drag = remember { Drag() }
     val top: @Composable () -> Unit = { Top(back = back, trail = { more?.invoke() }) }
     Box(Modifier.fillMaxSize().background(Kit.c.bg)) {
         LazyColumn(Modifier.fillMaxSize(), state, contentPadding = Pad) {
@@ -84,7 +101,7 @@ private fun Tracks(
             item {
                 Poster(
                     title,
-                    l.covers(1).firstOrNull(),
+                    art ?: l.covers(1).firstOrNull(),
                     facts(l),
                     top,
                     label = label,
@@ -115,10 +132,13 @@ private fun Tracks(
                     saved = states[t.id] == Saves.State.Done,
                     cover = true,
                     extra = extra?.let { { it(i, t) } },
+                    modifier = if (move == null) Modifier else Modifier.lift(drag, i),
+                    grip = move?.let { Modifier.grab(drag, i, 0, l.lastIndex, it) },
                 )
             }
+            below?.let { b -> item { b() } }
         }
-        list?.takeIf { it.isNotEmpty() }?.let { l -> Stuck(state, title, l.covers()) { g.deck.play(l, 0, from) } }
+        list?.takeIf { it.isNotEmpty() }?.let { l -> Stuck(state, title, art?.let(::listOf) ?: l.covers()) { g.deck.play(l, 0, from) } }
     }
 }
 
@@ -173,8 +193,23 @@ fun ListPage(k: Key.Playlist) {
     val sheets = LocalSheets.current
     val ctx = LocalContext.current
     val id = Playlist.Id(k.id)
-    val name by remember(k.id) { g.lib.lists() }.collectAsState(null)
-    val title = name?.firstOrNull { it.id == id }?.name ?: k.name
+    val lists by remember(k.id) { g.lib.lists() }.collectAsState(null)
+    val p = lists?.firstOrNull { it.id == id }
+    val title = p?.name ?: k.name
+    val songs by remember(k.id) { g.lib.list(id) }.collectAsState(null)
+    val ready = songs?.isNotEmpty() == true
+    var recs by remember(k.id) { mutableStateOf(emptyList<Track>()) }
+    LaunchedEffect(k.id, ready) {
+        val base = songs?.takeIf { ready } ?: return@LaunchedEffect
+        recs = withContext(Dispatchers.IO) { soft { g.chef.extend(base, RECS) } }.orEmpty()
+    }
+    val have = songs.orEmpty().mapTo(HashSet()) { it.id }
+    val left = recs.filter { it.id !in have }
+    val photo =
+        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { u ->
+            u ?: return@rememberLauncherForActivityResult
+            g.bg.launch { soft { ctx.contentResolver.openInputStream(u)?.use { it.readBytes() } }?.let { g.lib.cover(id, it) } }
+        }
     val smart = { l: List<Track> ->
         g.bg.launch {
             val more = soft { g.chef.extend(l, (l.size / 3).coerceIn(3, 30)) }.orEmpty()
@@ -190,12 +225,25 @@ fun ListPage(k: Key.Playlist) {
         back = true,
         empty = { Empty(Icons.ListAdd, stringResource(R.string.list_empty), stringResource(R.string.list_empty_sub)) },
         label = stringResource(R.string.list_label),
+        art = p?.art,
+        move = { a, b -> g.bg.launch { g.lib.move(id, a, b) } },
+        below = left.takeIf { it.isNotEmpty() }?.let { r -> { Recs(id, r) } },
         more = {
             Ghost(Icons.More, {
                 sheets.open {
                     Option(Icons.Edit, stringResource(R.string.rename), {
                         sheets.open { Make(title) { n -> g.bg.launch { g.lib.rename(id, n) } } }
                     })
+                    Option(Icons.Image, stringResource(R.string.photo_set), {
+                        sheets.close()
+                        photo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    })
+                    if (p?.own == true) {
+                        Option(Icons.Close, stringResource(R.string.photo_drop), {
+                            sheets.close()
+                            g.bg.launch { g.lib.cover(id, null) }
+                        }, tone = Kit.c.sub)
+                    }
                     Option(Icons.Share, stringResource(R.string.export_file), {
                         g.bg.launch {
                             val p = Pack.Songs(title, g.lib.list(id).first())
@@ -232,4 +280,23 @@ fun ListPage(k: Key.Playlist) {
             }
         },
     )
+}
+
+private const val RECS = 12
+
+@UnstableApi
+@Composable
+private fun Recs(
+    id: Playlist.Id,
+    recs: List<Track>,
+) {
+    val g = LocalGraph.current
+    Column(Modifier.padding(top = Space.l)) {
+        Header(stringResource(R.string.list_recs), stringResource(R.string.extend_sub))
+        recs.forEach { t ->
+            Line(t.title, t.by, { g.deck.play(listOf(t), 0, From.Smart) }, art = t.art, trail = {
+                Btn(Icons.AddCircle, { g.bg.launch { g.lib.add(id, t) } })
+            })
+        }
+    }
 }

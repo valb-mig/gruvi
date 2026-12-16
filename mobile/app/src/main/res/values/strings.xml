@@ -168,6 +168,9 @@
     <string name="smart">Shuffle esperto</string>
     <string name="extend">Estender playlist</string>
     <string name="extend_sub">Sugestões que combinam com o que já está aqui</string>
+    <string name="list_recs">Recomendadas</string>
+    <string name="photo_set">Trocar foto</string>
+    <string name="photo_drop">Remover foto</string>
     <string name="add_all">Adicionar todas</string>
     <string name="add_to">Adicionar a %1$s</string>
     <string name="added">Adicionada</string>
