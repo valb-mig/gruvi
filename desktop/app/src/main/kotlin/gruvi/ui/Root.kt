@@ -224,9 +224,12 @@ class Shell {
         front++
     }
 
-    fun search() {
+    var seed by mutableStateOf("")
+
+    fun search(q: String = "") {
         full = false
         finder = true
+        seed = q
         find++
     }
 

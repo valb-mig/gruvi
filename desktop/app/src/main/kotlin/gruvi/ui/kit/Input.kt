@@ -40,8 +40,10 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun Field(
@@ -51,25 +53,31 @@ fun Field(
     modifier: Modifier = Modifier,
     focus: FocusRequester = remember { FocusRequester() },
     icon: Boolean = true,
+    big: Boolean = false,
     onDone: () -> Unit = {},
 ) {
+    val text = if (big) Kit.t.body.copy(fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium) else Kit.t.body
     Row(
-        modifier
-            .height(44.dp)
-            .clip(RoundedCornerShape(Radius.m))
-            .background(Kit.c.raised)
-            .padding(start = Space.m, end = Space.xs),
+        if (big) {
+            modifier.height(56.dp)
+        } else {
+            modifier
+                .height(44.dp)
+                .clip(RoundedCornerShape(Radius.m))
+                .background(Kit.c.raised)
+                .padding(start = Space.m, end = Space.xs)
+        },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Space.s),
+        horizontalArrangement = Arrangement.spacedBy(if (big) Space.m else Space.s),
     ) {
-        if (icon) Glyph(Icons.Search, size = 18.dp, tint = Kit.c.sub)
+        if (icon) Glyph(Icons.Search, size = if (big) 22.dp else 18.dp, tint = Kit.c.sub)
         Box(Modifier.weight(1f)) {
-            if (value.isEmpty()) T(hint, color = Kit.c.sub)
+            if (value.isEmpty()) T(hint, style = text, color = if (big) Kit.c.faint else Kit.c.sub)
             BasicTextField(
                 value = value,
                 onValueChange = onChange,
                 singleLine = true,
-                textStyle = Kit.t.body.copy(color = Kit.c.text),
+                textStyle = text.copy(color = Kit.c.text),
                 cursorBrush = SolidColor(Kit.c.text),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { onDone() }, onDone = { onDone() }),
