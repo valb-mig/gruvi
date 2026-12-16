@@ -11,6 +11,7 @@ import gruvi.jvm.kv.Kv
 import gruvi.jvm.kv.Settings
 import gruvi.jvm.media.Line
 import gruvi.lib.Lib
+import gruvi.lib.Pull
 import gruvi.play.Health
 import gruvi.source.Resolve
 import gruvi.time.Clock
@@ -40,6 +41,7 @@ class Parts(
 ) {
     val cache by lazy(cache)
     val vault by lazy(vault)
+    val pull = Pull()
     val out: StateFlow<Ctx.Out> = net.outs().stateIn(bg, SharingStarted.Eagerly, net.out())
     val curve: StateFlow<Curve> = settings.curve(out).stateIn(bg, SharingStarted.Eagerly, settings.eq.value.of(out.value))
 }

@@ -35,13 +35,13 @@ object Feed {
 
     fun vault(ctx: Context): SimpleCache = SimpleCache(File(ctx.filesDir, "vault"), NoOpCacheEvictor(), StandaloneDatabaseProvider(ctx))
 
-    fun lru(ok: OkHttpClient, line: Line, cache: SimpleCache, vault: SimpleCache): CacheDataSource.Factory {
+    fun lru(ok: OkHttpClient, line: Line, cache: SimpleCache, vault: SimpleCache, save: Boolean = false): CacheDataSource.Factory {
         val resolving =
-            ResolvingDataSource.Factory(OkHttpDataSource.Factory(ok)) { spec ->
+            ResolvingDataSource.Factory(Chain.Factory(OkHttpDataSource.Factory(ok))) { spec ->
                 val id = Items.id(spec.uri) ?: return@Factory spec
                 val l =
                     try {
-                        runBlocking { line.open(id) }
+                        runBlocking { line.open(id, save) }
                     } catch (e: Broke) {
                         throw Gone(e.fault)
                     }
@@ -51,27 +51,36 @@ object Feed {
                     .setHttpRequestHeaders(spec.httpRequestHeaders + l.stream.headers)
                     .build()
             }
-        return layer(cache, resolving, line, vault)
+        return layer(cache, resolving, line, vault, save)
     }
 
     fun source(ok: OkHttpClient, line: Line, cache: SimpleCache, vault: SimpleCache): DataSource.Factory =
         layer(vault, lru(ok, line, cache, vault), line, vault).setCacheWriteDataSinkFactory(null)
 
     fun saver(ok: OkHttpClient, line: Line, cache: SimpleCache, vault: SimpleCache): CacheDataSource.Factory =
-        layer(vault, lru(ok, line, cache, vault), line, vault)
+        layer(vault, lru(ok, line, cache, vault, true), line, vault, true)
 
-    private fun layer(cache: SimpleCache, up: DataSource.Factory, line: Line, vault: SimpleCache): CacheDataSource.Factory =
+    private fun layer(
+        cache: SimpleCache,
+        up: DataSource.Factory,
+        line: Line,
+        vault: SimpleCache,
+        save: Boolean = false,
+    ): CacheDataSource.Factory =
         CacheDataSource
             .Factory()
             .setCache(cache)
             .setUpstreamDataSourceFactory(up)
-            .setCacheKeyFactory { spec: DataSpec -> Items.id(spec.uri)?.let { key(line, vault, it) } ?: spec.key ?: spec.uri.toString() }
+            .setCacheKeyFactory { spec: DataSpec ->
+                Items.id(spec.uri)?.let { key(line, vault, it, save) } ?: spec.key
+                    ?: spec.uri.toString()
+            }
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
 
-    private fun key(line: Line, vault: SimpleCache, id: String): String =
+    private fun key(line: Line, vault: SimpleCache, id: String, save: Boolean): String =
         line.known(id)
             ?: line.last(id).takeIf { vault.getCachedSpans(it).isNotEmpty() }
-            ?: soft { runBlocking { line.open(id) } }?.key
+            ?: soft { runBlocking { line.open(id, save) } }?.key
             ?: line.last(id)
 
     val policy: LoadErrorHandlingPolicy =
