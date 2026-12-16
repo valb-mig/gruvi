@@ -51,7 +51,6 @@ import gruvi.ui.mix.title
 import gruvi.ui.res.R
 import gruvi.ui.res.albums
 import gruvi.ui.res.artists
-import gruvi.ui.res.based
 import gruvi.ui.res.day
 import gruvi.ui.res.gate
 import gruvi.ui.res.genres
@@ -130,11 +129,7 @@ fun Home() {
                     }
                 }
                 if (based.isNotEmpty()) {
-                    item(key = "based") {
-                        Shelf(stringResource(R.string.based)) {
-                            items(based, key = { it.id }) { m -> MixCard(m) }
-                        }
-                    }
+                    item(key = "based") { Based(based, lists) }
                 }
                 if (!wide && hints.isNotEmpty()) {
                     item(key = "hints") {
