@@ -61,6 +61,7 @@ class ShotTest {
                 "artist" -> who?.let { shell.nav.go(Key.Artist(it.id!!.v, it.name)) }
                 else ->
                     when {
+                        p.startsWith("search:") -> shell.search(p.removePrefix("search:"))
                         p.startsWith("mix:") -> shell.nav.go(Key.Mix(p.removePrefix("mix:")))
                         p.startsWith("album:") -> shell.nav.go(Key.Album(p.removePrefix("album:"), ""))
                         p.startsWith("list:") -> shell.nav.go(Key.Playlist(p.removePrefix("list:").toLong(), ""))
