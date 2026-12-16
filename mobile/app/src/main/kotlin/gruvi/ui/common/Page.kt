@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import gruvi.app.R
 import gruvi.ui.LocalNav
 import gruvi.ui.kit.Action
@@ -52,9 +53,10 @@ fun Hero(
     title: String,
     sub: String?,
     modifier: Modifier = Modifier,
+    style: TextStyle = Kit.t.big,
 ) {
     Column(modifier.padding(horizontal = Space.l, vertical = Space.s)) {
-        T(title, style = Kit.t.big, lines = 2)
+        T(title, style = style, lines = 2)
         sub?.let { T(it, style = Kit.t.sub, color = Kit.c.sub) }
     }
 }
