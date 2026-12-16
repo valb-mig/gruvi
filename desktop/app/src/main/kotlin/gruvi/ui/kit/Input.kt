@@ -40,8 +40,10 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -56,6 +58,8 @@ fun Field(
     big: Boolean = false,
     onDone: () -> Unit = {},
 ) {
+    var edit by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    val shown = if (edit.text == value) edit else TextFieldValue(value, TextRange(value.length))
     val text = if (big) Kit.t.body.copy(fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium) else Kit.t.body
     Row(
         if (big) {
@@ -74,8 +78,11 @@ fun Field(
         Box(Modifier.weight(1f)) {
             if (value.isEmpty()) T(hint, style = text, color = if (big) Kit.c.faint else Kit.c.sub)
             BasicTextField(
-                value = value,
-                onValueChange = onChange,
+                value = shown,
+                onValueChange = {
+                    edit = it
+                    if (it.text != value) onChange(it.text)
+                },
                 singleLine = true,
                 textStyle = text.copy(color = Kit.c.text),
                 cursorBrush = SolidColor(Kit.c.text),
