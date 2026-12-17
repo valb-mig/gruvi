@@ -169,6 +169,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main
+          fetch-depth: 0
 
       - uses: actions/download-artifact@v8
         with:
@@ -182,7 +183,18 @@ jobs:
           TAG: ${{ needs.version.outputs.tag }}
           MPV: ${{ needs.windows.outputs.mpv }}
         run: |
-          cat > notes.md <<'NOTES'
+          prev=$(git tag -l 'desktop-v*' --sort=-v:refname | grep -vx "$TAG" | head -n 1 || true)
+          if [ -n "$prev" ]; then
+            new=$(git log --no-merges --format=%s "$prev..$GITHUB_SHA" | sed -n 's/^feat(desktop): \(.\)/- \u\1/p')
+            fixed=$(git log --no-merges --format=%s "$prev..$GITHUB_SHA" | sed -n 's/^fix(desktop): \(.\)/- \u\1/p')
+          fi
+          : > notes.md
+          if [ -n "${new:-}${fixed:-}" ]; then
+            printf '## O que mudou\n\n' >> notes.md
+            [ -z "${new:-}" ] || printf '### Novo\n\n%s\n\n' "$new" >> notes.md
+            [ -z "${fixed:-}" ] || printf '### Corrigido\n\n%s\n\n' "$fixed" >> notes.md
+          fi
+          cat >> notes.md <<'NOTES'
           ### Linux
 
           Instale com uma linha (sem sudo, na sua pasta de usuário):
