@@ -61,7 +61,7 @@ fun QueuePage() {
     val now by g.deck.now.collectAsState()
     val drag = remember { Drag() }
     var all by remember { mutableStateOf(false) }
-    val at = now.at
+    val at = now.at.coerceAtMost(q.lastIndex)
     LazyColumn(Modifier.fillMaxSize(), contentPadding = Pad) {
         item { Top(stringResource(R.string.queue)) }
         if (q.isEmpty()) {
