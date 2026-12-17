@@ -16,6 +16,9 @@ import gruvi.ui.common.TrackMenu
 import gruvi.ui.kit.Theme
 import gruvi.ui.lib.Make
 import gruvi.ui.player.Sources
+import gruvi.ui.settings.News
+import gruvi.update.Notes
+import gruvi.update.Release
 import kotlinx.coroutines.flow.first
 import org.jetbrains.skia.EncodedImageFormat
 import org.junit.Assume
@@ -74,6 +77,7 @@ class ShotTest {
                                 "list" -> shell.sheets.open { ListPick(t) }
                                 "make" -> shell.sheets.open { Make() }
                                 "source" -> shell.sheets.open { Sources(t) }
+                                "news" -> shell.sheets.open { News(sample) }
                             }
                         }
                         p.startsWith("mix:") -> shell.nav.go(Key.Mix(p.removePrefix("mix:")))
@@ -121,3 +125,21 @@ class ShotTest {
         g.close()
     }
 }
+
+private val sample =
+    Release(
+        "desktop-v0.5.0",
+        0,
+        "https://github.com/valb-mig/gruvi/releases/tag/desktop-v0.5.0",
+        emptyList(),
+        Notes(
+            listOf(
+                "Folhas pretas com cabeçalho, ações rápidas e linhas com hover",
+                "Nova playlist com a capa ao lado do nome",
+                "Paleta de busca com resultados enquanto digita",
+                "Biblioteca em preto, com a playlist ouvida por último num palco",
+                "Seus Moods em preto, com o ano em barras",
+            ),
+            listOf("Campo de busca mantém o cursor no fim ao reabrir", "Fila não quebra ao trocar por uma fila menor"),
+        ),
+    )
