@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -92,7 +93,7 @@ fun Haze(
     val img by produceState(art?.let { synchronized(hazes) { hazes[key(it, m)] } }, art, m) { value = art?.let { blur(ctx, it, m) } }
     val bg = Kit.c.bg
     val scrim = Kit.c.scrim
-    Box(modifier.fillMaxSize().background(bg)) {
+    Box(modifier.fillMaxSize().clipToBounds().background(bg)) {
         Crossfade(img, Modifier.fillMaxSize(), tween(900, easing = Ease), label = "haze") { b ->
             if (b != null) {
                 Image(
