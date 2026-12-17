@@ -394,9 +394,10 @@ class Deck(
         items.clear()
         items += list
         this.shuffle = shuffle
-        reorder(at)
+        this.at = at.coerceIn(list.indices)
+        reorder(this.at)
         lists()
-        load(at.coerceIn(list.indices), Why.Pick)
+        load(this.at, Why.Pick)
     }
 
     fun restore(

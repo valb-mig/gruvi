@@ -189,7 +189,7 @@ private fun Queue(
     modifier: Modifier,
 ) {
     val g = LocalGraph.current
-    val at = now.at
+    val at = now.at.coerceAtMost(q.lastIndex)
     val next = q.drop(at + 1)
     val drag = remember { Drag() }
     var all by remember { mutableStateOf(false) }
