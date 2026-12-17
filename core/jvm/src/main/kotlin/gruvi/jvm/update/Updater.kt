@@ -61,6 +61,16 @@ class Updater(
     val state: StateFlow<State> = flow
     val direct = asset != null
     private var job: Job? = null
+    val was: Version? = kv.get(RAN)?.let(Version::of)
+    private var pending = was?.let { it < now } ?: (kv.get(NOTED)?.let(channel::version) == now)
+    private val own = MutableStateFlow<Release?>(null)
+    val mine: StateFlow<Release?> = own
+    private val unread = MutableStateFlow<Release?>(null)
+    val news: StateFlow<Release?> = unread
+
+    init {
+        if (!pending) kv.set(RAN, now.toString())
+    }
 
     fun start() {
         scope.launch {
@@ -72,9 +82,23 @@ class Updater(
     }
 
     suspend fun check() {
-        val r = channel.newer(releases.all(), now) ?: return
+        val all = releases.all()
+        if (own.value == null) channel.mine(all, now)?.let(::keep)
+        val r = channel.newer(all, now) ?: return
         val s = flow.value
         if (s is State.None || (s is State.Fresh && s.release.tag != r.tag)) flow.value = State.Fresh(r)
+    }
+
+    private fun keep(r: Release) {
+        if (r.notes.empty) return read()
+        own.value = r
+        if (pending) unread.value = r
+    }
+
+    fun read() {
+        pending = false
+        unread.value = null
+        kv.set(RAN, now.toString())
     }
 
     fun version(r: Release) = channel.version(r)
@@ -139,6 +163,7 @@ class Updater(
 
     private companion object {
         const val NOTED = "update.noted"
+        const val RAN = "update.ran"
         const val EVERY = 4 * 60 * 60 * 1000L
         const val CHUNK = 64 * 1024
         const val STEP = 256 * 1024L
