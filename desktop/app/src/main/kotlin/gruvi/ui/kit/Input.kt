@@ -111,18 +111,19 @@ fun Seek(
     len: Long,
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    bare: Boolean = false,
 ) {
     var drag by remember { mutableStateOf<Float?>(null) }
     val f = drag ?: if (len > 0) (pos.toFloat() / len).coerceIn(0f, 1f) else 0f
     val hover = remember { MutableInteractionSource() }
     val on by hover.collectIsHoveredAsState()
     val k = animateFloatAsState(if (on || drag != null) 1f else 0f, tween(150), label = "seek")
-    val rest = Kit.c.line
+    val rest = if (bare) Kit.c.glass else Kit.c.line
     val fill = Kit.c.text
     Box(
         modifier
             .fillMaxWidth()
-            .height(24.dp)
+            .height(if (bare) 10.dp else 24.dp)
             .hoverable(hover)
             .pointerHoverIcon(PointerIcon.Hand)
             .pointerInput(len) {
@@ -137,12 +138,13 @@ fun Seek(
             }.pointerInput(len) {
                 detectTapGestures { onSeek((it.x / size.width * len).toLong()) }
             }.drawBehind {
-                val h = (3 + k.value).dp.toPx()
-                val y = size.height / 2
+                val h = if (bare) (2 + 2 * k.value).dp.toPx() else (3 + k.value).dp.toPx()
+                val y = if (bare) size.height - h / 2 else size.height / 2
                 val x = size.width * f
-                drawLine(rest, Offset(0f, y), Offset(size.width, y), h, StrokeCap.Round)
-                drawLine(fill, Offset(0f, y), Offset(x, y), h, StrokeCap.Round)
-                drawCircle(fill, (5 + 2 * k.value).dp.toPx(), Offset(x, y))
+                val cap = if (bare) StrokeCap.Butt else StrokeCap.Round
+                drawLine(rest, Offset(0f, y), Offset(size.width, y), h, cap)
+                drawLine(fill, Offset(0f, y), Offset(x, y), h, cap)
+                if (!bare) drawCircle(fill, (5 + 2 * k.value).dp.toPx(), Offset(x, y))
             },
     )
 }

@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ApplicationScope
+import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
@@ -212,24 +213,28 @@ private fun ApplicationScope.Main(
         LaunchedEffect(focused) { shell.focused = focused }
         LaunchedEffect(shell.front) { if (shell.front > 0) window.toFront() }
         DisposableEffect(Unit) { onDispose { shell.focused = false } }
-        if (Os.windows) {
-            DisposableEffect(window) {
-                val opened =
-                    object : WindowAdapter() {
-                        override fun windowOpened(e: WindowEvent) = Caption.paint(window)
-                    }
-                if (window.isDisplayable) Caption.paint(window)
-                window.addWindowListener(opened)
-                onDispose { window.removeWindowListener(opened) }
-            }
-        }
+        Chrome()
         if (shell.shown) Theme { Root(shell) }
     }
 }
 
 @Composable
+private fun FrameWindowScope.Chrome() {
+    if (!Os.windows) return
+    DisposableEffect(window) {
+        val opened =
+            object : WindowAdapter() {
+                override fun windowOpened(e: WindowEvent) = Caption.paint(window)
+            }
+        if (window.isDisplayable) Caption.paint(window)
+        window.addWindowListener(opened)
+        onDispose { window.removeWindowListener(opened) }
+    }
+}
+
+@Composable
 private fun ApplicationScope.Mini(shell: Shell) {
-    val state = rememberWindowState(size = DpSize(340.dp, 100.dp), position = WindowPosition(Alignment.BottomEnd))
+    val state = rememberWindowState(size = DpSize(360.dp, 104.dp), position = WindowPosition(Alignment.BottomEnd))
     if (!shell.mini) return
     Window(
         onCloseRequest = { shell.mini = false },
@@ -241,6 +246,7 @@ private fun ApplicationScope.Mini(shell: Shell) {
         alwaysOnTop = true,
         focusable = true,
     ) {
+        Chrome()
         Theme {
             WindowDraggableArea {
                 Float(

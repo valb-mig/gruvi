@@ -87,6 +87,7 @@ fun Haze(
     art: Art?,
     modifier: Modifier = Modifier,
     quiet: Boolean = false,
+    veil: Boolean = true,
 ) {
     val ctx = LocalPlatformContext.current
     val m = if (quiet) calm else loud
@@ -108,18 +109,20 @@ fun Haze(
                 )
             }
         }
-        Box(
-            Modifier.fillMaxSize().drawWithCache {
-                val center = Offset(size.width / 2, size.height * 0.4f)
-                val ry = size.height * 0.99f
-                val brush = Brush.radialGradient(0.27f to Color.Transparent, 0.68f to scrim, 1f to bg, center = center, radius = ry)
-                onDrawBehind {
-                    if (m.dim > 0f) drawRect(bg, alpha = m.dim)
-                    scale(size.width * 1.32f / ry, 1f, center) {
-                        drawRect(brush, Offset(-size.width, -size.height), Size(size.width * 3, size.height * 3))
+        if (veil) {
+            Box(
+                Modifier.fillMaxSize().drawWithCache {
+                    val center = Offset(size.width / 2, size.height * 0.4f)
+                    val ry = size.height * 0.99f
+                    val brush = Brush.radialGradient(0.27f to Color.Transparent, 0.68f to scrim, 1f to bg, center = center, radius = ry)
+                    onDrawBehind {
+                        if (m.dim > 0f) drawRect(bg, alpha = m.dim)
+                        scale(size.width * 1.32f / ry, 1f, center) {
+                            drawRect(brush, Offset(-size.width, -size.height), Size(size.width * 3, size.height * 3))
+                        }
                     }
-                }
-            },
-        )
+                },
+            )
+        }
     }
 }
