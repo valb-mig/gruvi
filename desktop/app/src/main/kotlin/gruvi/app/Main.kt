@@ -56,12 +56,14 @@ import gruvi.ui.res.show
 import gruvi.ui.res.toggle
 import gruvi.ui.res.update_go
 import gruvi.ui.res.update_note
+import gruvi.ui.settings.News
 import gruvi.ui.share.receive
 import gruvi.ui.share.uri
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.swing.Swing
 import okio.Path.Companion.toOkioPath
@@ -107,6 +109,12 @@ fun main(args: Array<String>) {
                     g.updater.pull()
                 }
             shell.note = getString(R.string.update_note, v.toString())
+        }
+    }
+    ui.launch {
+        g.updater.news.filterNotNull().collect { r ->
+            shell.sheets.open { News(r) }
+            g.updater.read()
         }
     }
     application(exitProcessOnExit = true) {
