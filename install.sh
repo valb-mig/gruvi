@@ -42,7 +42,8 @@ mkdir -p "$(dirname "$dst")" "$bin"
 mv "$tmp/gruvi" "$dst"
 ln -sf "$dst/bin/gruvi" "$bin/gruvi"
 install -Dm644 "$dst/gruvi.png" "$icons/gruvi.png"
-install -Dm644 "$dst/gruvi.desktop" "$apps/gruvi.desktop"
+mkdir -p "$apps"
+sed "s|^Exec=gruvi|Exec=$dst/bin/gruvi|" "$dst/gruvi.desktop" > "$apps/gruvi.desktop"
 command -v update-desktop-database >/dev/null && update-desktop-database "$apps" || true
 mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}"
 command -v xdg-mime >/dev/null && xdg-mime default gruvi.desktop x-scheme-handler/gruvi 2>/dev/null || true
