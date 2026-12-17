@@ -372,4 +372,10 @@
     <string name="update_pull">Baixando · %1$s de %2$s · %3$s</string>
     <string name="update_ready">Baixado. O Android pede para confirmar a instalação.</string>
     <string name="update_fail">Não deu para baixar. Confira a internet e tente de novo.</string>
+    <string name="news_label">Atualizado</string>
+    <string name="news_from">Você estava na %1$s</string>
+    <string name="news_new">Novo</string>
+    <string name="news_fixed">Corrigido</string>
+    <string name="news_page">Ver no GitHub</string>
+    <string name="news_open">O que mudou</string>
 </resources>

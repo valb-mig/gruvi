@@ -73,9 +73,11 @@ import gruvi.ui.player.Mini
 import gruvi.ui.player.QueuePage
 import gruvi.ui.search.Search
 import gruvi.ui.settings.Eq
+import gruvi.ui.settings.News
 import gruvi.ui.settings.Settings
 import gruvi.update.Release
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
 
 val LocalGraph = staticCompositionLocalOf<Graph> { error("graph") }
 
@@ -153,6 +155,12 @@ fun Root() {
         g.updater.state.collect { s ->
             val r = (s as? Updater.State.Fresh)?.release ?: return@collect
             if (g.updater.first(r)) tip = r
+        }
+    }
+    LaunchedEffect(Unit) {
+        g.updater.news.filterNotNull().collect { n ->
+            sheets.open { News(n) }
+            g.updater.read()
         }
     }
     LaunchedEffect(Unit) {
