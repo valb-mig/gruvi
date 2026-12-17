@@ -1,6 +1,7 @@
 package gruvi.jvm.update
 
 import gruvi.update.Asset
+import gruvi.update.Notes
 import gruvi.update.Release
 import gruvi.update.Releases
 import io.ktor.client.HttpClient
@@ -43,7 +44,7 @@ class Github(
                 val url = a.text("browser_download_url") ?: return@mapNotNull null
                 Asset(name, url, a["size"]?.jsonPrimitive?.longOrNull ?: 0)
             }
-        return Release(tag, at, o.text("html_url").orEmpty(), assets)
+        return Release(tag, at, o.text("html_url").orEmpty(), assets, Notes.of(o.text("body").orEmpty()))
     }
 
     private fun JsonObject.text(k: String) = get(k)?.jsonPrimitive?.contentOrNull

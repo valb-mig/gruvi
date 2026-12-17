@@ -5,6 +5,7 @@ import gruvi.jvm.kv.Kv
 import gruvi.jvm.net.Http
 import gruvi.update.Asset
 import gruvi.update.Channel
+import gruvi.update.Notes
 import gruvi.update.Release
 import gruvi.update.Releases
 import gruvi.update.Version
@@ -19,6 +20,7 @@ import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.net.InetSocketAddress
@@ -39,11 +41,12 @@ class UpdaterTest {
     private val dir = Files.createTempDirectory("gruvi").toFile()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val kv = Kv.Mem()
+    private val notes = Notes(listOf("Fila com Já tocou"), listOf("Fila não quebra"))
 
     private fun updater(vararg tags: String) =
         Updater(
             object : Releases {
-                override suspend fun all() = tags.map { Release(it, 0, "page", listOf(Asset("gruvi.apk", url, body.size.toLong()))) }
+                override suspend fun all() = tags.map { Release(it, 0, "page", listOf(Asset("gruvi.apk", url, body.size.toLong())), notes) }
             },
             Channel.Phone,
             Version(0, 9, 0),
@@ -82,6 +85,39 @@ class UpdaterTest {
             val u = updater("v0.9.0", "v0.8.0")
             u.check()
             assertEquals(Updater.State.None, u.state.value)
+        }
+
+    @Test
+    fun showsNotesOnceAfterUpdating() =
+        runBlocking {
+            kv.set("update.ran", "0.8.0")
+            val u = updater("v0.9.0")
+            u.check()
+            assertEquals("v0.9.0", u.news.value?.tag)
+            assertEquals(Version(0, 8, 0), u.was)
+            u.read()
+            assertNull(u.news.value)
+            assertNull(updater("v0.9.0").apply { check() }.news.value)
+            assertEquals("v0.9.0", u.mine.value?.tag)
+        }
+
+    @Test
+    fun freshInstallShowsNoNotes() =
+        runBlocking {
+            val u = updater("v0.9.0")
+            u.check()
+            assertNull(u.news.value)
+            assertEquals("v0.9.0", u.mine.value?.tag)
+            assertEquals("0.9.0", kv.get("update.ran"))
+        }
+
+    @Test
+    fun updateNotedBeforeCountsAsUpdated() =
+        runBlocking {
+            kv.set("update.noted", "v0.9.0")
+            val u = updater("v0.9.0")
+            u.check()
+            assertEquals("v0.9.0", u.news.value?.tag)
         }
 
     @Test

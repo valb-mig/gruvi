@@ -44,6 +44,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-java@v5
         with:
@@ -78,7 +80,18 @@ jobs:
           TAG: ${{ needs.version.outputs.tag }}
         run: |
           cp mobile/app/build/outputs/apk/release/app-release.apk gruvi.apk
-          cat > notes.md <<'NOTES'
+          prev=$(git tag -l 'v*' --sort=-v:refname | grep -vx "$TAG" | head -n 1 || true)
+          if [ -n "$prev" ]; then
+            new=$(git log --no-merges --format=%s "$prev..$GITHUB_SHA" | sed -n 's/^feat(mobile): \(.\)/- \u\1/p')
+            fixed=$(git log --no-merges --format=%s "$prev..$GITHUB_SHA" | sed -n 's/^fix(mobile): \(.\)/- \u\1/p')
+          fi
+          : > notes.md
+          if [ -n "${new:-}${fixed:-}" ]; then
+            printf '## O que mudou\n\n' >> notes.md
+            [ -z "${new:-}" ] || printf '### Novo\n\n%s\n\n' "$new" >> notes.md
+            [ -z "${fixed:-}" ] || printf '### Corrigido\n\n%s\n\n' "$fixed" >> notes.md
+          fi
+          cat >> notes.md <<'NOTES'
           Baixe o `gruvi.apk` abaixo no celular e instale (o Android pede para liberar a instalação pelo navegador na primeira vez). Precisa de Android 14 ou mais novo. Tudo o que o app aprende sobre o seu gosto fica no próprio celular.
 
           Pelo PC, com o celular no cabo e a depuração USB ligada:

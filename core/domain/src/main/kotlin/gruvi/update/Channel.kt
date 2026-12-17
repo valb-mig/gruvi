@@ -7,7 +7,14 @@ enum class Channel(
     Pc("desktop-v"),
     ;
 
-    fun version(r: Release): Version? = r.tag.takeIf { it.startsWith(prefix) }?.removePrefix(prefix)?.let(Version::of)
+    fun version(r: Release): Version? = version(r.tag)
+
+    fun version(tag: String): Version? = tag.takeIf { it.startsWith(prefix) }?.removePrefix(prefix)?.let(Version::of)
+
+    fun mine(
+        all: List<Release>,
+        now: Version,
+    ): Release? = all.firstOrNull { version(it) == now }
 
     fun newer(
         all: List<Release>,

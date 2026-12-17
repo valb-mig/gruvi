@@ -5,6 +5,7 @@ data class Release(
     val at: Long,
     val page: String,
     val assets: List<Asset>,
+    val notes: Notes = Notes(),
 ) {
     fun asset(name: String) = assets.firstOrNull { it.name == name }
 }

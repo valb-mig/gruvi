@@ -99,6 +99,7 @@ import gruvi.ui.res.my_name
 import gruvi.ui.res.my_name_sub
 import gruvi.ui.res.my_taste
 import gruvi.ui.res.my_taste_sub
+import gruvi.ui.res.news_open
 import gruvi.ui.res.now_tier
 import gruvi.ui.res.open
 import gruvi.ui.res.open_file
@@ -430,6 +431,9 @@ private fun Meter(d: Usage) {
 @Composable
 private fun About() {
     val nav = LocalNav.current
+    val g = LocalGraph.current
+    val sheets = LocalSheets.current
+    val mine by g.updater.mine.collectAsState()
     Row(
         Modifier.fillMaxWidth().clip(round).background(Kit.c.raised).padding(Space.l),
         verticalAlignment = Alignment.CenterVertically,
@@ -440,6 +444,7 @@ private fun About() {
             T(stringResource(R.string.version, Build.VERSION), style = Kit.t.head.copy(fontWeight = FontWeight.ExtraBold))
             T(stringResource(R.string.about_sub), style = Kit.t.sub, color = Kit.c.sub)
         }
+        mine?.let { r -> Action(stringResource(R.string.news_open), { sheets.open { News(r) } }, icon = Icons.Smart) }
         Action(stringResource(R.string.diag), { nav.go(Key.Diag) }, icon = Icons.Pulse)
     }
 }

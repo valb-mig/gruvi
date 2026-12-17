@@ -24,6 +24,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -42,6 +43,7 @@ import gruvi.ui.kit.Flip
 import gruvi.ui.kit.Glyph
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
+import gruvi.ui.kit.LocalSheets
 import gruvi.ui.kit.Logo
 import gruvi.ui.kit.Pad
 import gruvi.ui.kit.Pill
@@ -286,6 +288,9 @@ private fun Meter(d: Usage) {
 @Composable
 private fun About() {
     val nav = LocalNav.current
+    val g = LocalGraph.current
+    val sheets = LocalSheets.current
+    val mine by g.updater.mine.collectAsState()
     Column(Modifier.fillMaxWidth().clip(round).background(Kit.c.raised)) {
         Row(
             Modifier.fillMaxWidth().padding(Space.l),
@@ -298,23 +303,37 @@ private fun About() {
                 T(stringResource(R.string.about_sub), style = Kit.t.sub, color = Kit.c.sub)
             }
         }
-        Rule()
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .tap(press = 0.99f) { nav.go(Key.Diag) }
-                .padding(horizontal = Space.l, vertical = Space.m),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Space.l),
-        ) {
-            Box(Modifier.size(36.dp).clip(RoundedCornerShape(Radius.m)).background(Kit.c.line), contentAlignment = Alignment.Center) {
-                Glyph(Icons.Pulse, size = 18.dp)
+        mine?.let { r ->
+            Rule()
+            Entry(Icons.Smart, stringResource(R.string.news_open), stringResource(R.string.update_name, g.updater.now.toString())) {
+                sheets.open { News(r) }
             }
-            Column(Modifier.weight(1f)) {
-                T(stringResource(R.string.diag), style = Kit.t.strong)
-                T(stringResource(R.string.diag_sub), style = Kit.t.sub, color = Kit.c.sub)
-            }
-            Glyph(Icons.Right, size = 18.dp, tint = Kit.c.faint)
         }
+        Rule()
+        Entry(Icons.Pulse, stringResource(R.string.diag), stringResource(R.string.diag_sub)) { nav.go(Key.Diag) }
     }
+}
+
+@Composable
+private fun Entry(
+    icon: ImageVector,
+    title: String,
+    sub: String,
+    go: () -> Unit,
+) = Row(
+    Modifier
+        .fillMaxWidth()
+        .tap(press = 0.99f, onClick = go)
+        .padding(horizontal = Space.l, vertical = Space.m),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(Space.l),
+) {
+    Box(Modifier.size(36.dp).clip(RoundedCornerShape(Radius.m)).background(Kit.c.line), contentAlignment = Alignment.Center) {
+        Glyph(icon, size = 18.dp)
+    }
+    Column(Modifier.weight(1f)) {
+        T(title, style = Kit.t.strong)
+        T(sub, style = Kit.t.sub, color = Kit.c.sub)
+    }
+    Glyph(Icons.Right, size = 18.dp, tint = Kit.c.faint)
 }
