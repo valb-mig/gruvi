@@ -1,10 +1,13 @@
 package gruvi.ui.player
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -15,7 +18,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import gruvi.app.Deck
@@ -29,6 +36,8 @@ import gruvi.ui.kit.Act
 import gruvi.ui.kit.Btn
 import gruvi.ui.kit.Cover
 import gruvi.ui.kit.Dot
+import gruvi.ui.kit.Fab
+import gruvi.ui.kit.Haze
 import gruvi.ui.kit.Icons
 import gruvi.ui.kit.Kit
 import gruvi.ui.kit.Radius
@@ -60,24 +69,39 @@ private fun Body(
 ) {
     val g = LocalGraph.current
     val health by g.health.state.collectAsState()
-    val pos by position(g.deck, 1_000)
-    Column(
+    val pos = position(g.deck, 1_000)
+    val lit = animateFloatAsState(if (now.playing) 1f else 0.35f, tween(300), label = "lit")
+    val bg = Kit.c.bg
+    val ink = Kit.c.text
+    Box(
         Modifier
             .fillMaxWidth()
+            .height(64.dp)
             .clip(RoundedCornerShape(Radius.l))
-            .background(Kit.c.raised)
-            .tap(press = 0.98f, onClick = open),
+            .background(bg)
+            .tap(press = 0.98f, onClick = open)
+            .drawWithContent {
+                drawContent()
+                val y = size.height - 1.dp.toPx()
+                val side = Space.l.toPx()
+                val end = size.width - side
+                val f = if (now.len > 0) (pos.value.toFloat() / now.len).coerceIn(0f, 1f) else 0f
+                drawLine(ink.copy(alpha = 0.14f), Offset(side, y), Offset(end, y), 2.dp.toPx())
+                drawLine(ink, Offset(side, y), Offset(side + (end - side) * f, y), 2.dp.toPx())
+            },
     ) {
+        Haze(t.art, Modifier.graphicsLayer { alpha = lit.value }, veil = false)
+        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0.15f to Color.Transparent, 1f to bg.copy(alpha = 0.55f))))
         Row(
-            Modifier.padding(start = Space.s, end = Space.xs, top = Space.s, bottom = Space.s),
+            Modifier.fillMaxSize().padding(start = Space.s, end = Space.xs),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Space.m),
         ) {
-            Cover(t.art, 40.dp)
+            Cover(t.art, 48.dp)
             Column(Modifier.weight(1f)) {
                 T(t.title, style = Kit.t.strong)
                 if (calm(health)) {
-                    T(t.by, style = Kit.t.sub, color = Kit.c.sub)
+                    T(t.by, style = Kit.t.sub, color = ink.copy(alpha = 0.72f))
                 } else {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -88,14 +112,8 @@ private fun Body(
                     }
                 }
             }
-            Btn(if (now.playing) Icons.PauseFill else Icons.PlayFill, g.deck::toggle, glyph = 22.dp)
+            Fab(if (now.playing) Icons.PauseFill else Icons.PlayFill, g.deck::toggle, size = 40.dp)
             Btn(Icons.NextFill, g.deck::next, glyph = 20.dp)
         }
-        Box(
-            Modifier
-                .fillMaxWidth(if (now.len > 0) (pos.toFloat() / now.len).coerceIn(0f, 1f) else 0f)
-                .height(2.dp)
-                .background(Kit.c.text),
-        )
     }
 }

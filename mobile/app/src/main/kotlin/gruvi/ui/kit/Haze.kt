@@ -61,6 +61,7 @@ private suspend fun blur(
 fun Haze(
     art: Art?,
     modifier: Modifier = Modifier,
+    veil: Boolean = true,
 ) {
     val ctx = LocalContext.current
     val img by produceState(art?.let { synchronized(hazes) { hazes[it.url] } }, art) { value = art?.let { blur(ctx, it) } }
@@ -80,17 +81,19 @@ fun Haze(
                 )
             }
         }
-        Box(
-            Modifier.fillMaxSize().drawWithCache {
-                val fade = Brush.verticalGradient(
-                    0f to bg.copy(alpha = 0.45f), 0.3f to Color.Transparent, 0.6f to bg.copy(alpha = 0.55f),
-                    1f to bg,
-                )
-                onDrawBehind {
-                    drawRect(bg, alpha = 0.28f)
-                    drawRect(fade)
-                }
-            },
-        )
+        if (veil) {
+            Box(
+                Modifier.fillMaxSize().drawWithCache {
+                    val fade = Brush.verticalGradient(
+                        0f to bg.copy(alpha = 0.45f), 0.3f to Color.Transparent, 0.6f to bg.copy(alpha = 0.55f),
+                        1f to bg,
+                    )
+                    onDrawBehind {
+                        drawRect(bg, alpha = 0.28f)
+                        drawRect(fade)
+                    }
+                },
+            )
+        }
     }
 }
