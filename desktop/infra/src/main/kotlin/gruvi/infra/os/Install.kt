@@ -10,8 +10,8 @@ object Install {
 
     fun asset(): String? =
         when {
-            Os.windows -> "gruvi-setup.exe".takeIf { exe().startsWith(programs()) }
-            exe().startsWith(home.path) -> "gruvi-desktop.tar.gz"
+            Os.windows -> "gruvi-setup.exe".takeIf { Os.exe.orEmpty().startsWith(programs()) }
+            Os.exe.orEmpty().startsWith(home.path) -> "gruvi-desktop.tar.gz"
             else -> null
         }
 
@@ -28,8 +28,6 @@ object Install {
     fun page(url: String) {
         runCatching { if (Os.windows) Desktop.getDesktop().browse(URI(url)) else ProcessBuilder("xdg-open", url).start() }
     }
-
-    private fun exe(): String = System.getProperty("jpackage.app-path") ?: ProcessHandle.current().info().command().orElse("")
 
     private fun programs(): String = File(System.getenv("LOCALAPPDATA").orEmpty(), "Programs\\gruvi").path
 

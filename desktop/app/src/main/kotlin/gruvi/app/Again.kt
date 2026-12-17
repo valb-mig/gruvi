@@ -4,8 +4,7 @@ import gruvi.infra.os.Os
 
 object Again {
     fun spawn() {
-        val h = ProcessHandle.current().info()
-        val line = listOfNotNull(h.command().orElse(null)) + h.arguments().orElse(emptyArray())
+        val line = listOfNotNull(Os.exe) + ProcessHandle.current().info().arguments().orElse(emptyArray())
         runCatching {
             ProcessBuilder(if (Os.windows) windows(line) else linux(line))
                 .redirectOutput(ProcessBuilder.Redirect.DISCARD)
