@@ -15,6 +15,7 @@ import gruvi.ui.common.ListPick
 import gruvi.ui.common.TrackMenu
 import gruvi.ui.kit.Theme
 import gruvi.ui.lib.Make
+import gruvi.ui.player.Float
 import gruvi.ui.player.Sources
 import gruvi.ui.settings.News
 import gruvi.update.Notes
@@ -86,8 +87,14 @@ class ShotTest {
                     }
             }
             val scene =
-                ImageComposeScene(1280, System.getProperty("height")?.toIntOrNull() ?: 820, Density(1f)) {
-                    CompositionLocalProvider(LocalGraph provides g) { Theme { Root(shell) } }
+                if (p == "mini") {
+                    ImageComposeScene(720, 208, Density(2f)) {
+                        CompositionLocalProvider(LocalGraph provides g) { Theme { Float({}, {}) } }
+                    }
+                } else {
+                    ImageComposeScene(1280, System.getProperty("height")?.toIntOrNull() ?: 820, Density(1f)) {
+                        CompositionLocalProvider(LocalGraph provides g) { Theme { Root(shell) } }
+                    }
                 }
             if (p == "dock") scene.sendPointerEvent(PointerEventType.Move, Offset(60f, 790f))
             val mouse = point("mouse")
