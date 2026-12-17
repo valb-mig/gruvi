@@ -1,12 +1,12 @@
 {
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Player de YouTube Music",
   "homepage": "https://github.com/valb-mig/gruvi",
   "license": "GPL-3.0-or-later",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/valb-mig/gruvi/releases/download/desktop-v0.5.2/gruvi-windows.zip",
-      "hash": "b609e9b0f16c0abf1123c386c4dae13160bf0c216ff4a270c3c53a6ef9afadfb"
+      "url": "https://github.com/valb-mig/gruvi/releases/download/desktop-v0.5.3/gruvi-windows.zip",
+      "hash": "15ac58cb275b427730773fbee6954be9c6887aa12d7693e6f850b7e6b11477eb"
     }
   },
   "extract_dir": "gruvi",
