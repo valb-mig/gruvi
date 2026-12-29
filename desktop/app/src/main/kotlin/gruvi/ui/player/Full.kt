@@ -61,6 +61,7 @@ import gruvi.ui.Key
 import gruvi.ui.LocalGraph
 import gruvi.ui.LocalNav
 import gruvi.ui.LocalShell
+import gruvi.ui.caps
 import gruvi.ui.common.TrackMenu
 import gruvi.ui.common.calm
 import gruvi.ui.common.count
@@ -111,6 +112,7 @@ import java.awt.image.BufferedImage
 @Composable
 fun Stage(close: () -> Unit) {
     val g = LocalGraph.current
+    val shell = LocalShell.current
     val sheets = LocalSheets.current
     val now by g.deck.now.collectAsState()
     val queue by g.deck.queue.collectAsState()
@@ -120,8 +122,10 @@ fun Stage(close: () -> Unit) {
     val shown = animateFloatAsState(if (idle) 0f else 1f, tween(500, easing = Ease), label = "chrome")
     LaunchedEffect(moved) {
         idle = false
+        shell.still = false
         delay(2_500)
         idle = true
+        shell.still = true
     }
     val t = now.track
     val show = t?.let(Show::of) == true
@@ -137,7 +141,7 @@ fun Stage(close: () -> Unit) {
         Haze(t?.art, quiet = true)
         Column(Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = Space.xl)) {
             Row(
-                Modifier.fillMaxWidth().reveal(shown),
+                Modifier.fillMaxWidth().padding(end = (caps() - 36.dp).coerceAtLeast(0.dp)).reveal(shown),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Space.s),
             ) {
