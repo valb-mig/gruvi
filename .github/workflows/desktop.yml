@@ -57,6 +57,9 @@ jobs:
             17
           cache: gradle
 
+      - name: conferir o install.sh
+        run: shellcheck -S warning install.sh
+
       - name: ferramentas de pacote
         run: sudo apt-get update -q && sudo apt-get install -y -q rpm fakeroot
 
@@ -152,6 +155,15 @@ jobs:
           if ($bad) { $bad; exit 1 }
           Copy-Item install.ps1 dist/install.ps1
           Get-ChildItem dist
+
+      - name: instalar e desinstalar por comando
+        shell: powershell
+        run: |
+          $exe = "$env:LOCALAPPDATA\Programs\gruvi\gruvi.exe"
+          ./install.ps1
+          if (-not (Test-Path $exe)) { throw 'não instalou' }
+          ./install.ps1 -Remove
+          if (Test-Path $exe) { throw 'não desinstalou' }
 
       - uses: actions/upload-artifact@v7
         with:
