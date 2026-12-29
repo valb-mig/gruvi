@@ -173,6 +173,9 @@
     <string name="next_up">Em seguida</string>
     <string name="queue_full">Fila de reprodução</string>
     <string name="close">Fechar</string>
+    <string name="minimize">Minimizar</string>
+    <string name="maximize">Maximizar</string>
+    <string name="restore">Restaurar</string>
     <string name="day_parts">manhã, tarde e noite</string>
     <string name="keep_list">Salvar</string>
     <string name="ends">acaba às %1$s</string>

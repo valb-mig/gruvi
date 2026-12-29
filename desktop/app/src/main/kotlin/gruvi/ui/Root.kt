@@ -198,6 +198,7 @@ class Shell {
     var focused by mutableStateOf(false)
     var front by mutableIntStateOf(0)
     var intro by mutableStateOf(false)
+    var still by mutableStateOf(false)
     val stack = mutableStateListOf<Key>(Key.Home)
     val nav = Nav(stack)
     val sheets = Sheets()
@@ -288,7 +289,7 @@ private fun Frame(
                 }
             }
         }
-        Dock(Modifier.align(Alignment.BottomStart).padding(top = 60.dp))
+        Dock(Modifier.align(Alignment.BottomStart).padding(top = BAR))
         AnimatedVisibility(shell.full, enter = fadeIn(tween(180)), exit = fadeOut(tween(150))) {
             Stage { shell.full = false }
         }
@@ -301,6 +302,7 @@ private fun Frame(
             }
         }
         Blink(shell)
+        Caps(Modifier.align(Alignment.TopEnd), shell.full || shell.finder || shell.sheets.body != null, shell.full && shell.still)
     }
 }
 
@@ -354,11 +356,11 @@ private fun Head(
     val lit = animateFloatAsState(if (on) 1f else 0f, tween(700, easing = Ease), label = "wave")
     val ink = Kit.c.text
     Row(
-        Modifier.fillMaxWidth().height(60.dp).padding(horizontal = Space.m),
+        Modifier.fillMaxWidth().height(BAR).padding(start = Space.m, end = Space.m + caps()),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            Modifier.wave(beat, lit, ink).clip(RoundedCornerShape(Radius.m)).tap(press = 0.98f, lit = false) {
+            Modifier.solid("mark").wave(beat, lit, ink).clip(RoundedCornerShape(Radius.m)).tap(press = 0.98f, lit = false) {
                 open(Key.Home)
             }.padding(Space.xs),
             verticalAlignment = Alignment.CenterVertically,
@@ -368,9 +370,10 @@ private fun Head(
             T("gruvi", style = Kit.t.title.copy(fontWeight = FontWeight.Bold))
         }
         Spacer(Modifier.width(Space.s))
-        Tab(Icons.Search, stringResource(R.string.find), shell.finder) { shell.search() }
+        Box(Modifier.solid("search")) { Tab(Icons.Search, stringResource(R.string.find), shell.finder) { shell.search() } }
         Spacer(Modifier.weight(1f))
         Row(
+            Modifier.solid("tabs"),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {

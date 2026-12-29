@@ -36,12 +36,15 @@ import gruvi.infra.os.Dirs
 import gruvi.infra.os.Os
 import gruvi.infra.os.Solo
 import gruvi.infra.win.Caption
+import gruvi.infra.win.Frame
 import gruvi.infra.win.Scheme
 import gruvi.infra.win.Taskbar
+import gruvi.infra.win.Zone
 import gruvi.jvm.update.Updater
 import gruvi.ui.Call
 import gruvi.ui.Flash
 import gruvi.ui.LocalGraph
+import gruvi.ui.LocalZone
 import gruvi.ui.Root
 import gruvi.ui.Shell
 import gruvi.ui.kit.Theme
@@ -213,20 +216,26 @@ private fun ApplicationScope.Main(
         LaunchedEffect(focused) { shell.focused = focused }
         LaunchedEffect(shell.front) { if (shell.front > 0) window.toFront() }
         DisposableEffect(Unit) { onDispose { shell.focused = false } }
-        Chrome()
-        if (shell.shown) Theme { Root(shell) }
+        val zone = remember { if (Os.windows) Zone() else null }
+        Chrome(zone)
+        CompositionLocalProvider(LocalZone provides zone) { if (shell.shown) Theme { Root(shell) } }
     }
 }
 
 @Composable
-private fun FrameWindowScope.Chrome() {
+private fun FrameWindowScope.Chrome(zone: Zone? = null) {
     if (!Os.windows) return
     DisposableEffect(window) {
+        val frame = zone?.let(::Frame)
+        val dress: () -> Unit = {
+            Caption.paint(window)
+            frame?.hook(window)
+        }
         val opened =
             object : WindowAdapter() {
-                override fun windowOpened(e: WindowEvent) = Caption.paint(window)
+                override fun windowOpened(e: WindowEvent) = dress()
             }
-        if (window.isDisplayable) Caption.paint(window)
+        if (window.isDisplayable) dress()
         window.addWindowListener(opened)
         onDispose { window.removeWindowListener(opened) }
     }

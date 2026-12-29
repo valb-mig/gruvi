@@ -5,9 +5,11 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
+import gruvi.infra.win.Zone
 import gruvi.ui.Flash
 import gruvi.ui.Key
 import gruvi.ui.LocalGraph
+import gruvi.ui.LocalZone
 import gruvi.ui.Root
 import gruvi.ui.Shell
 import gruvi.ui.Side
@@ -36,6 +38,7 @@ class ShotTest {
         val out = File("build/shots").apply { mkdirs() }
         val pages = (System.getProperty("pages") ?: "home").split(",")
         val vol = g.deck.now.value.volume
+        val bar = if (System.getProperty("bar") == "1") Zone() else null
         var who: gruvi.track.Artist? = null
         if (System.getProperty("play") == "1") {
             g.deck.volume(0)
@@ -93,7 +96,7 @@ class ShotTest {
                     }
                 } else {
                     ImageComposeScene(1280, System.getProperty("height")?.toIntOrNull() ?: 820, Density(1f)) {
-                        CompositionLocalProvider(LocalGraph provides g) { Theme { Root(shell) } }
+                        CompositionLocalProvider(LocalGraph provides g, LocalZone provides bar) { Theme { Root(shell) } }
                     }
                 }
             if (p == "dock") scene.sendPointerEvent(PointerEventType.Move, Offset(60f, 790f))

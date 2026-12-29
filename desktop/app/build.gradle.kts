@@ -93,6 +93,7 @@ tasks.test {
     systemProperty("mouse", providers.gradleProperty("mouse").getOrElse(""))
     systemProperty("click", providers.gradleProperty("click").getOrElse(""))
     systemProperty("flash", providers.gradleProperty("flash").getOrElse(""))
+    systemProperty("bar", providers.gradleProperty("bar").getOrElse(""))
     jvmArgs("--enable-native-access=ALL-UNNAMED")
     testLogging {
         showStandardStreams = true

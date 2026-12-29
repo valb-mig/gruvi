@@ -158,6 +158,17 @@ object Icons {
 
     val Close = icon("Close", "M18 6 6 18", "m6 6 12 12")
 
+    val Minus = icon("Minus", "M5 12h14")
+
+    val Square = icon("Square", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z")
+
+    val Restore =
+        icon(
+            "Restore",
+            "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z",
+            "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",
+        )
+
     val Arrow = icon("Arrow", "M12 5v14", "m19 12-7 7-7-7")
 
     val Retry = icon("Retry", "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8", "M21 3v5h-5")
