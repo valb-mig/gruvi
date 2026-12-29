@@ -1,6 +1,7 @@
 package gruvi.jvm.update
 
 import gruvi.jvm.kv.Kv
+import gruvi.update.Asset
 import gruvi.update.Channel
 import gruvi.update.Release
 import gruvi.update.Releases
@@ -18,6 +19,7 @@ import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
+import java.security.MessageDigest
 import kotlin.coroutines.coroutineContext
 
 class Updater(
@@ -119,7 +121,7 @@ class Updater(
             scope.launch(Dispatchers.IO) {
                 flow.value = State.Pull(r, 0, a.size)
                 val f = File(dir.apply { mkdirs() }, a.name)
-                val got = soft { fetch(a.url, f) { flow.value = State.Pull(r, it, a.size) } } != null
+                val got = soft { fetch(a, f) { flow.value = State.Pull(r, it, a.size) } } != null
                 if (isActive) flow.value = if (got) State.Ready(r, f) else State.Fail(r)
             }
     }
@@ -131,12 +133,14 @@ class Updater(
     }
 
     private suspend fun fetch(
-        url: String,
+        a: Asset,
         f: File,
         on: (Long) -> Unit,
     ) {
+        f.delete()
         val part = File(f.path + ".part")
-        ok.newCall(Request.Builder().url(url).build()).execute().use { r ->
+        val sum = MessageDigest.getInstance("SHA-256")
+        ok.newCall(Request.Builder().url(a.url).build()).execute().use { r ->
             check(r.isSuccessful)
             r.body.byteStream().use { input ->
                 part.outputStream().use { out ->
@@ -148,6 +152,7 @@ class Updater(
                         val n = input.read(buf)
                         if (n < 0) break
                         out.write(buf, 0, n)
+                        sum.update(buf, 0, n)
                         done += n
                         if (done - told >= STEP) {
                             told = done
@@ -157,8 +162,9 @@ class Updater(
                 }
             }
         }
-        f.delete()
-        check(part.renameTo(f))
+        val same = a.digest.equals("sha256:" + sum.digest().joinToString("") { "%02x".format(it) }, ignoreCase = true)
+        if (!same) part.delete()
+        check(same && part.renameTo(f))
     }
 
     private companion object {

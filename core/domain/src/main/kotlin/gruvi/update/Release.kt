@@ -14,6 +14,7 @@ data class Asset(
     val name: String,
     val url: String,
     val size: Long,
+    val digest: String? = null,
 )
 
 interface Releases {
