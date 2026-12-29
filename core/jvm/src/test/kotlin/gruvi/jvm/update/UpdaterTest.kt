@@ -25,6 +25,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.net.InetSocketAddress
 import java.nio.file.Files
+import java.security.MessageDigest
 import kotlin.random.Random
 
 class UpdaterTest {
@@ -43,10 +44,16 @@ class UpdaterTest {
     private val kv = Kv.Mem()
     private val notes = Notes(listOf("Fila com Já tocou"), listOf("Fila não quebra"))
 
-    private fun updater(vararg tags: String) =
+    private val digest = "sha256:" + MessageDigest.getInstance("SHA-256").digest(body).joinToString("") { "%02x".format(it) }
+
+    private fun updater(
+        vararg tags: String,
+        digest: String? = this.digest,
+    ) =
         Updater(
             object : Releases {
-                override suspend fun all() = tags.map { Release(it, 0, "page", listOf(Asset("gruvi.apk", url, body.size.toLong())), notes) }
+                override suspend fun all() =
+                    tags.map { Release(it, 0, "page", listOf(Asset("gruvi.apk", url, body.size.toLong(), digest)), notes) }
             },
             Channel.Phone,
             Version(0, 9, 0),
@@ -77,6 +84,19 @@ class UpdaterTest {
             val ready = withTimeout(10_000) { u.state.first { it is Updater.State.Ready } } as Updater.State.Ready
             assertArrayEquals(body, ready.file.readBytes())
             assertFalse(dir.resolve("gruvi.apk.part").exists())
+        }
+
+    @Test
+    fun wrongOrMissingDigestFailsAndLeavesNoFile() =
+        runBlocking {
+            dir.resolve("gruvi.apk").writeText("velho")
+            listOf("sha256:" + "0".repeat(64), null).forEach { wrong ->
+                val u = updater("v0.10.0", digest = wrong)
+                u.check()
+                u.pull()
+                withTimeout(10_000) { u.state.first { it is Updater.State.Fail } }
+                assertEquals(emptyList<String>(), dir.list()!!.toList())
+            }
         }
 
     @Test

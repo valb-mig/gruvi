@@ -42,7 +42,7 @@ class Github(
                 val a = e.jsonObject
                 val name = a.text("name") ?: return@mapNotNull null
                 val url = a.text("browser_download_url") ?: return@mapNotNull null
-                Asset(name, url, a["size"]?.jsonPrimitive?.longOrNull ?: 0)
+                Asset(name, url, a["size"]?.jsonPrimitive?.longOrNull ?: 0, a.text("digest"))
             }
         return Release(tag, at, o.text("html_url").orEmpty(), assets, Notes.of(o.text("body").orEmpty()))
     }

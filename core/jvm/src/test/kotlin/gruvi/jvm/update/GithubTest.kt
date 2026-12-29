@@ -26,6 +26,7 @@ class GithubTest {
             assertNotNull(phone.asset("gruvi.apk"))
             assertTrue(phone.asset("gruvi.apk")!!.size > 1_000_000)
             assertTrue(pc.asset("gruvi-setup.exe")!!.size > 1_000_000)
+            assertTrue(phone.asset("gruvi.apk")!!.digest!!.startsWith("sha256:"))
             assertTrue(pc.asset("gruvi-desktop.tar.gz")!!.url.startsWith("https://github.com/"))
             assertEquals(null, Channel.Phone.newer(all, Version(99, 0, 0)))
             println("celular ${phone.tag} · pc ${pc.tag}")
