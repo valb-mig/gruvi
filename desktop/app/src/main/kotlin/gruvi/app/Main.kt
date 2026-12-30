@@ -25,6 +25,8 @@ import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import coil3.ImageLoader
+import coil3.SingletonImageLoader
+import coil3.compose.LocalPlatformContext
 import coil3.compose.setSingletonImageLoaderFactory
 import coil3.disk.DiskCache
 import coil3.memory.MemoryCache
@@ -70,6 +72,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.swing.Swing
+import kotlinx.coroutines.withContext
 import okio.Path.Companion.toOkioPath
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -126,7 +129,7 @@ fun main(args: Array<String>) {
             ImageLoader
                 .Builder(ctx)
                 .components { add(OkHttpNetworkFetcherFactory(callFactory = { g.ok })) }
-                .memoryCache { MemoryCache.Builder().maxSizeBytes(96L * 1024 * 1024).build() }
+                .memoryCache { MemoryCache.Builder().maxSizeBytes(48L * 1024 * 1024).build() }
                 .diskCache {
                     DiskCache
                         .Builder()
@@ -136,6 +139,7 @@ fun main(args: Array<String>) {
                 }.build()
         }
         CompositionLocalProvider(LocalGraph provides g) {
+            Rest(shell)
             Shelltray(g, shell)
             Main(g, shell)
             Mini(shell)
@@ -145,6 +149,8 @@ fun main(args: Array<String>) {
 
 private val solo = Solo(Dirs.run.resolve("gruvi.sock"))
 private var quitting = false
+private const val REST = 10_000L
+private const val SWEEP = 10 * 60_000L
 
 private fun quit(g: Graph) {
     if (quitting) return
@@ -153,6 +159,20 @@ private fun quit(g: Graph) {
     solo.close()
     Bus.close()
     kotlin.system.exitProcess(0)
+}
+
+@Composable
+private fun Rest(shell: Shell) {
+    val ctx = LocalPlatformContext.current
+    LaunchedEffect(shell.shown, shell.focused) {
+        if (shell.shown && shell.focused) return@LaunchedEffect
+        delay(REST)
+        if (!shell.shown) SingletonImageLoader.get(ctx).memoryCache?.clear()
+        while (true) {
+            withContext(Dispatchers.Default) { System.gc() }
+            delay(SWEEP)
+        }
+    }
 }
 
 fun glyph(light: Boolean) = if (light) "/tray-dark.png" else "/tray.png"
