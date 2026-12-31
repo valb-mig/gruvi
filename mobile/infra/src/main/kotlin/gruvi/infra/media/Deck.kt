@@ -1,4 +1,4 @@
-package gruvi.app
+package gruvi.infra.media
 
 import android.content.ComponentName
 import android.content.Context
@@ -9,9 +9,6 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import gruvi.event.Ctx.From
-import gruvi.infra.media.Items
-import gruvi.infra.media.Service
-import gruvi.infra.media.Tree
 import gruvi.track.Track
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

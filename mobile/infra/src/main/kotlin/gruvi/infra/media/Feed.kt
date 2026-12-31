@@ -30,8 +30,8 @@ class Gone(val fault: Fault) : IOException(fault.toString())
 object Feed {
     const val CACHE = 2L * 1024 * 1024 * 1024
 
-    fun cache(ctx: Context): SimpleCache =
-        SimpleCache(File(ctx.cacheDir, "audio"), LeastRecentlyUsedCacheEvictor(CACHE), StandaloneDatabaseProvider(ctx))
+    fun cache(ctx: Context, max: Long = CACHE): SimpleCache =
+        SimpleCache(File(ctx.cacheDir, "audio"), LeastRecentlyUsedCacheEvictor(max), StandaloneDatabaseProvider(ctx))
 
     fun vault(ctx: Context): SimpleCache = SimpleCache(File(ctx.filesDir, "vault"), NoOpCacheEvictor(), StandaloneDatabaseProvider(ctx))
 

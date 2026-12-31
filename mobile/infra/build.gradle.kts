@@ -9,7 +9,7 @@ android {
         version = release(37) { minorApiLevel = 1 }
     }
     defaultConfig {
-        minSdk = 34
+        minSdk = 30
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -23,6 +23,7 @@ ksp {
 
 dependencies {
     api(libs.gruvi.db)
+    implementation(libs.core.ktx)
     implementation(libs.coroutines.android)
     implementation(libs.serialization.json)
     api(libs.media3.exoplayer)

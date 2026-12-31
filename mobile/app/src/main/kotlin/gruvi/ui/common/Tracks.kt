@@ -27,9 +27,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.util.UnstableApi
-import gruvi.app.Deck
 import gruvi.app.R
 import gruvi.event.Ctx.From
+import gruvi.infra.media.Deck
 import gruvi.track.Art
 import gruvi.track.Track
 import gruvi.ui.Key
