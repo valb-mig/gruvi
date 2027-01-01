@@ -38,6 +38,7 @@ import gruvi.infra.os.Solo
 import gruvi.infra.win.Caption
 import gruvi.infra.win.Frame
 import gruvi.infra.win.Scheme
+import gruvi.infra.win.Song
 import gruvi.infra.win.Taskbar
 import gruvi.infra.win.Zone
 import gruvi.jvm.update.Updater
@@ -100,6 +101,7 @@ fun main(args: Array<String>) {
         }
     }
     Mpris(g.deck, { raise() }, { ui.launch { quit(g) } }, open, g.bg)
+    if (Os.windows) Song(g.deck.now, Dirs.run.resolve("now.json")).start(g.bg)
     link?.let(open)
     if (!Os.windows) Ping(g, shell, g.bg).start()
     ui.launch {
