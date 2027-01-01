@@ -16,7 +16,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -42,11 +41,8 @@ import gruvi.tv.ui.kit.Note
 import gruvi.tv.ui.kit.Shelf
 import gruvi.tv.ui.kit.Space
 import gruvi.tv.ui.kit.T
-import gruvi.util.soft
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 @UnstableApi
 @Composable
@@ -79,28 +75,6 @@ fun ListPage(k: Key.Playlist) {
     val p = lists.firstOrNull { it.id.v == k.id }
     val list by remember(p?.id) { p?.let { g.lib.list(it.id) } ?: flowOf(null) }.collectAsState(null)
     Page(k.name, null, p?.art ?: list?.firstOrNull()?.art, list, From.Playlist)
-}
-
-private sealed interface Load<out T> {
-    data object Wait : Load<Nothing>
-
-    data object Fail : Load<Nothing>
-
-    data class Done<T>(val v: T) : Load<T>
-}
-
-@UnstableApi
-@Composable
-private fun <T : Any> load(
-    id: String,
-    turn: Int,
-    get: suspend () -> T,
-): Load<T> {
-    val s by produceState<Load<T>>(Load.Wait, id, turn) {
-        value = Load.Wait
-        value = withContext(Dispatchers.IO) { soft { get() } }?.let { Load.Done(it) } ?: Load.Fail
-    }
-    return s
 }
 
 @Composable
@@ -177,6 +151,9 @@ private fun Page(
     tail: LazyListScope.() -> Unit = {},
 ) {
     val g = LocalGraph.current
+    val menu = LocalMenu.current
+    val play = songs(from)
+    val nav = LocalNav.current
     val now by g.deck.now.collectAsState()
     val main = remember { FocusRequester() }
     val ready = !list.isNullOrEmpty()
@@ -190,10 +167,11 @@ private fun Page(
             T(title, Modifier.padding(top = Space.xs), Kit.t.title, lines = 2)
             if (!sub.isNullOrBlank()) T(sub, style = Kit.t.sub, color = Kit.c.sub, lines = 2)
             if (ready) {
-                Action(stringResource(R.string.play), {
-                    g.deck.play(list, 0, from)
-                }, Modifier.focusRequester(main), Icons.PlayFill, main = true)
-                Action(stringResource(R.string.shuffle), { g.deck.play(list, 0, from, shuffle = true) }, icon = Icons.Shuffle)
+                Action(stringResource(R.string.play), { play(list, 0) }, Modifier.focusRequester(main), Icons.PlayFill, main = true)
+                Action(stringResource(R.string.shuffle), {
+                    g.deck.play(list, 0, from, shuffle = true)
+                    nav.go(Key.Player)
+                }, icon = Icons.Shuffle)
             }
             action?.invoke()
         }
@@ -203,7 +181,7 @@ private fun Page(
         ) {
             if (list == null) item { Busy() }
             itemsIndexed(list.orEmpty(), key = { i, t -> "$i${t.id.v}" }) { i, t ->
-                Line(t, i + 1, now.track?.id == t.id, { g.deck.play(list.orEmpty(), i, from) })
+                Line(t, i + 1, now.track?.id == t.id, { play(list.orEmpty(), i) }, onHold = { menu(t) })
             }
             tail()
         }

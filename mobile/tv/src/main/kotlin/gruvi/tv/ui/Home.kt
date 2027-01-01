@@ -18,6 +18,7 @@ import gruvi.event.Ctx.From
 import gruvi.track.Album
 import gruvi.track.Artist
 import gruvi.track.Track
+import gruvi.track.covers
 import gruvi.tv.R
 import gruvi.tv.ui.kit.Action
 import gruvi.tv.ui.kit.Card
@@ -53,8 +54,15 @@ fun Home() {
             item(key = "made") {
                 Shelf(stringResource(R.string.made)) {
                     items(mixes, key = { it.id }) { m ->
-                        val art = m.seeds.firstNotNullOfOrNull { it.art } ?: m.tracks.firstNotNullOfOrNull { it.art }
-                        Card(art, title(m), names(m.seeds.map { it.name }), { nav.go(Key.Mix(m.id)) }, size = 148.dp)
+                        Card(
+                            null,
+                            title(m),
+                            names(m.seeds.map { it.name }),
+                            { nav.go(Key.Mix(m.id)) },
+                            size = 148.dp,
+                            lines = 2,
+                            arts = m.tracks.covers(),
+                        )
                     }
                 }
             }
@@ -66,7 +74,7 @@ fun Home() {
                         val why = stringResource(R.string.because, names(h.because.map { it.name }))
                         Card(h.artist.art, h.artist.name, why, {
                             nav.go(Key.Artist(h.artist.id!!.v, h.artist.name))
-                        }, circle = true)
+                        }, circle = true, icon = Icons.User, lines = 2)
                     }
                 }
             }
@@ -87,14 +95,19 @@ fun Home() {
 @Composable
 fun songs(from: From): (List<Track>, Int) -> Unit {
     val g = LocalGraph.current
-    return { list, i -> g.deck.play(list, i, from) }
+    val nav = LocalNav.current
+    return { list, i ->
+        g.deck.play(list, i, from)
+        nav.go(Key.Player)
+    }
 }
 
 fun LazyListScope.tracks(
     list: List<Track>,
     play: (List<Track>, Int) -> Unit,
 ) = itemsIndexed(list.distinctBy { it.id }, key = { _, t -> t.id.v }) { _, t ->
-    Card(t.art, t.title, t.by, { play(list, list.indexOf(t)) })
+    val menu = LocalMenu.current
+    Card(t.art, t.title, t.by, { play(list, list.indexOf(t)) }, onHold = { menu(t) })
 }
 
 fun LazyListScope.faces(

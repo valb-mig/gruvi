@@ -61,6 +61,17 @@ fun Cover(
 }
 
 @Composable
+private fun Quilt(
+    arts: List<Art>,
+    size: Dp,
+    modifier: Modifier,
+) {
+    Column(modifier.size(size).clip(RoundedCornerShape(Radius.m))) {
+        arts.chunked(2).forEach { pair -> Row { pair.forEach { Cover(it, size / 2, round = 0.dp) } } }
+    }
+}
+
+@Composable
 fun Card(
     art: Art?,
     title: String,
@@ -70,15 +81,22 @@ fun Card(
     size: Dp = 128.dp,
     circle: Boolean = false,
     icon: ImageVector = Icons.Music,
+    onHold: (() -> Unit)? = null,
+    lines: Int = 1,
+    arts: List<Art> = emptyList(),
 ) {
     val align = if (circle) TextAlign.Center else null
     Column(
-        modifier.tap(onClick = onClick).padding(Space.s).width(size),
+        modifier.tap(onHold = onHold, onClick = onClick).padding(Space.s).width(size),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Cover(art, size, Modifier.padding(bottom = Space.xs), Radius.m, circle, icon)
+        if (arts.size == 4) {
+            Quilt(arts, size, Modifier.padding(bottom = Space.xs))
+        } else {
+            Cover(art ?: arts.firstOrNull(), size, Modifier.padding(bottom = Space.xs), Radius.m, circle, icon)
+        }
         T(title, Modifier.fillMaxWidth(), Kit.t.strong, align = align)
-        T(sub.orEmpty(), Modifier.fillMaxWidth(), Kit.t.sub, Kit.c.sub, align = align)
+        T(sub.orEmpty(), Modifier.fillMaxWidth(), Kit.t.sub, Kit.c.sub, lines, align)
     }
 }
 
@@ -86,13 +104,14 @@ fun Card(
 fun Shelf(
     title: String,
     modifier: Modifier = Modifier,
+    inset: Dp = Space.xl,
     content: LazyListScope.() -> Unit,
 ) {
     Column(modifier.padding(top = Space.m)) {
-        T(title, Modifier.padding(start = Space.xl + Space.s, bottom = Space.xs), Kit.t.head)
+        T(title, Modifier.padding(start = inset + Space.s, bottom = Space.xs), Kit.t.head)
         LazyRow(
             Modifier.focusRestorer(),
-            contentPadding = PaddingValues(horizontal = Space.xl, vertical = Space.s),
+            contentPadding = PaddingValues(horizontal = inset, vertical = Space.s),
             horizontalArrangement = Arrangement.spacedBy(Space.xs),
             content = content,
         )
@@ -106,11 +125,12 @@ fun Line(
     on: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onHold: (() -> Unit)? = null,
 ) {
     Row(
         modifier
             .fillMaxWidth()
-            .tap(Radius.m, 1.015f, onClick)
+            .tap(Radius.m, 1.015f, onHold, onClick)
             .padding(horizontal = Space.m, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.m),

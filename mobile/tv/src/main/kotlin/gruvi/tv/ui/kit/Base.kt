@@ -4,7 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.IndicationNodeFactory
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.FocusInteraction
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
@@ -32,8 +32,16 @@ import kotlinx.coroutines.launch
 fun Modifier.tap(
     round: Dp = Radius.l,
     grow: Float = 1.05f,
+    onHold: (() -> Unit)? = null,
     onClick: () -> Unit,
-): Modifier = clickable(interactionSource = null, indication = Glow(round, grow), role = Role.Button, onClick = onClick)
+): Modifier =
+    combinedClickable(
+        interactionSource = null,
+        indication = Glow(round, grow),
+        role = Role.Button,
+        onLongClick = onHold,
+        onClick = onClick,
+    )
 
 data class Glow(
     val round: Dp,

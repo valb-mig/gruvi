@@ -11,11 +11,14 @@ import gruvi.infra.media.Deck
 import gruvi.infra.media.Feed
 import gruvi.infra.media.Parts
 import gruvi.jvm.media.Line
+import gruvi.lyric.Lyrics
+import gruvi.lyric.Memo
 import gruvi.mix.Chef
 import gruvi.play.Health
 import gruvi.source.Resolve
 import gruvi.taste.Profile
 import gruvi.time.Clock
+import gruvi.track.Track
 import gruvi.util.soft
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +26,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -35,10 +39,12 @@ class Graph(ctx: Context) {
     val catalog = infra.catalog
     val mixes = infra.mixes
     val backup = infra.backup
+    val history = infra.history
+    val lyrics: Lyrics = Memo(infra.lyrics)
     private val settings = infra.settings
     private val net = infra.net
     private val resolve = Resolve(infra.pins, catalog)
-    private val line = Line(resolve, infra.streams, catalog, infra.kv) { settings.tier.value.on(net.metered()) }
+    val line = Line(resolve, infra.streams, catalog, infra.kv) { settings.tier.value.on(net.metered()) }
     val health = Health(clock)
     val tracker = Tracker(infra.log, clock, Session(clock), net)
     val bg = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -68,13 +74,16 @@ class Graph(ctx: Context) {
         bg.launch { soft { infra.warm() } }
         bg.launch {
             delay(COOK)
-            soft {
-                val made = mixes.made()
-                if (made == null || clock.now() - made > Profile.DAY) {
-                    chef.cook()
-                } else if (chef.late()) {
-                    chef.now()
+            while (isActive) {
+                soft {
+                    val made = mixes.made()
+                    if (made == null || clock.now() - made > Profile.DAY) {
+                        chef.cook()
+                    } else if (chef.late()) {
+                        chef.now()
+                    }
                 }
+                delay(AGAIN)
             }
         }
         bg.launch {
@@ -85,8 +94,15 @@ class Graph(ctx: Context) {
         }
     }
 
+    fun love(t: Track, on: Boolean) =
+        bg.launch {
+            lib.like(t, on)
+            tracker.like(t, on)
+        }
+
     private companion object {
         const val AUDIO = 128L * 1024 * 1024
         const val COOK = 15_000L
+        const val AGAIN = 30 * 60_000L
     }
 }

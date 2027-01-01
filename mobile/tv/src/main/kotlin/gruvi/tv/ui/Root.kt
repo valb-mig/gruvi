@@ -19,8 +19,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,6 +35,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
+import gruvi.track.Track
 import gruvi.tv.R
 import gruvi.tv.ui.kit.Cover
 import gruvi.tv.ui.kit.Glyph
@@ -47,12 +50,14 @@ fun Root() {
     val nav = remember { Nav() }
     val hold = rememberSaveableStateHolder()
     val start = remember { FocusRequester() }
+    var menu by remember { mutableStateOf<Track?>(null) }
     BackHandler(nav.deep, nav::back)
     LaunchedEffect(Unit) { runCatching { start.requestFocus() } }
-    CompositionLocalProvider(LocalNav provides nav) {
+    CompositionLocalProvider(LocalNav provides nav, LocalMenu provides { menu = it }) {
         val top = nav.top
+        menu?.let { Menu(it) { menu = null } }
         if (top == Key.Player) {
-            Player()
+            hold.SaveableStateProvider(top.toString()) { Player() }
             return@CompositionLocalProvider
         }
         Row(Modifier.fillMaxSize().background(Kit.c.bg)) {
@@ -113,7 +118,7 @@ private fun Tab(
     Box(
         modifier
             .semantics { contentDescription = name }
-            .tap(50.dp, 1.1f, onClick)
+            .tap(50.dp, 1.1f, onClick = onClick)
             .size(48.dp)
             .clip(CircleShape)
             .background(if (on) Kit.c.line else Color.Transparent),
