@@ -25,7 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
-import gruvi.app.Deck
+import gruvi.infra.media.Deck
 import gruvi.track.Track
 import gruvi.ui.LocalGraph
 import gruvi.ui.common.calm

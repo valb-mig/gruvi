@@ -27,4 +27,4 @@ rootProject.name = "mobile"
 
 includeBuild("../core")
 
-include(":infra", ":app")
+include(":infra", ":app", ":tv")

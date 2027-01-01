@@ -65,9 +65,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import gruvi.app.Deck
 import gruvi.app.R
 import gruvi.event.Ctx.From
+import gruvi.infra.media.Deck
 import gruvi.show.Cast
 import gruvi.show.Show
 import gruvi.track.Track

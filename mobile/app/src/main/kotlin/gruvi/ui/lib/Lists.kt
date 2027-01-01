@@ -24,9 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.media3.common.util.UnstableApi
-import gruvi.app.Deck.Cue
 import gruvi.app.R
 import gruvi.event.Ctx.From
+import gruvi.infra.media.Deck.Cue
 import gruvi.lib.Playlist
 import gruvi.lib.Saves
 import gruvi.mix.Discover

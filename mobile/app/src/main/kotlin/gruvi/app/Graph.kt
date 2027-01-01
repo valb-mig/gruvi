@@ -9,6 +9,7 @@ import gruvi.event.Session
 import gruvi.event.Tracker
 import gruvi.infra.Infra
 import gruvi.infra.job.Jobs
+import gruvi.infra.media.Deck
 import gruvi.infra.media.Feed
 import gruvi.infra.media.Parts
 import gruvi.infra.media.Stash

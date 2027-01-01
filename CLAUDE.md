@@ -13,6 +13,7 @@ Monorepo with three independent Gradle builds sharing one wrapper (`./gradlew -p
 - `mobile/` Android app.
   - `infra/` Android adapters: `db/Db` (+ migrations), `media` (Media3 service, cached data source, health watcher, events diary, endless radio, Auto tree), `kv/Prefs`, `token`, `job`. `Infra.kt` is the facade.
   - `app/` Compose UI (foundation only, own kit in `ui/kit`) and the composition root (`app/Graph.kt`, manual DI).
+  - `tv/` Android TV app (`app.gruvi.tv`, Android 11+, sized for 1 GB of RAM): own Compose UI for the remote (`ui/kit` draws focus in `tap`; the player has lyrics, song details from `track/Sleeve` and the queue side by side, holding OK on a song opens `Menu`), its own `Graph`, 128 MB audio cache, no WorkManager jobs, no in-app updates. Shares `infra/` with the phone, `infra/media/Deck` included.
 - `desktop/` desktop app, Linux first (Arch + Hyprland + quickshell), also Windows x64.
   - `infra/` JVM adapters: `db/Db` (bundled SQLite), `mpv` (libmpv via JNA: system `libmpv` loaded `RTLD_LOCAL` on Linux, bundled `libmpv-2.dll` on Windows), `media` (local HTTP proxy that resolves streams and caches to disk, `Deck` queue, health watcher, diary, endless radio, downloads), `dbus` (MPRIS, notifications; inert on Windows), `win` (tray balloon notifications, `gruvi://` registration in HKCU, `Frame`: the window without the system title bar, see Title bar, `Song`: the current track in `%LOCALAPPDATA%\gruvi\now.json` for machine.cortex, since Windows has no MPRIS), `job` (in-process scheduler), `kv` (properties file), `os` (`Os.windows`, XDG or `%APPDATA%` dirs, AWT clipboard, `Solo` single instance over a local socket, `Toast` port). `Infra.kt` is the facade.
   - `app/` Compose Desktop UI ported from mobile (own kit in `ui/kit`), composition root (`app/Graph.kt`), window, tray, mini player, shortcuts, queue restore (`app/Keep.kt`).
@@ -34,6 +35,7 @@ Use JDK 17 for Gradle (`JAVA_HOME=/usr/lib/jvm/java-17-openjdk`). Gradle is capp
 - Lint: `./gradlew -p <core|mobile|desktop> ktlintFormat ktlintCheck`
 - Release APK (R8, signed with the debug key unless `mobile/keystore.properties` exists): `./gradlew -p mobile :app:assembleRelease`
 - Install APK: `adb install -r mobile/app/build/outputs/apk/release/app-release.apk`
+- TV APK: `./gradlew -p mobile :tv:assembleRelease`, then `adb connect <ip>:5555` and `adb install -r mobile/tv/build/outputs/apk/release/tv-release.apk`
 - Desktop run: `./gradlew -p desktop :app:run` (`--args="--tray"` starts hidden)
 - Desktop db test: `./gradlew -p desktop :infra:test --tests gruvi.infra.db.DbTest`
 - Desktop live player test (plays a few seconds at low volume, uses the real data dirs, close the app first): `./gradlew -p desktop :infra:test --tests gruvi.infra.LiveTest -Plive=1 --rerun`
