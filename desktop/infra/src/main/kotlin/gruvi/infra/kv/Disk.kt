@@ -2,6 +2,8 @@ package gruvi.infra.kv
 
 import gruvi.jvm.kv.Kv
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.util.Properties
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -28,6 +30,6 @@ class Disk(
         if (!dirty.getAndSet(false)) return
         val tmp = File(file.parentFile, file.name + ".tmp")
         tmp.outputStream().use { p.store(it, null) }
-        tmp.renameTo(file)
+        Files.move(tmp.toPath(), file.toPath(), REPLACE_EXISTING)
     }
 }
