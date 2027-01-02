@@ -99,6 +99,8 @@ class Infra(
                 "idle" to "yes",
                 "cache" to "yes",
                 "demuxer-max-bytes" to "64MiB",
+                "demuxer-max-back-bytes" to "16MiB",
+                "demuxer-donate-buffer" to "no",
                 "audio-client-name" to "gruvi",
                 "audio-fallback-to-null" to "yes",
                 "volume" to volume.toString(),

@@ -21,7 +21,12 @@ val runtime = providers.environmentVariable("GRUVI_JDK").getOrElse("/usr/lib/jvm
 val windows = providers.systemProperty("os.name").get().startsWith("Windows")
 val vm =
     listOf(
+        "-Xms32m",
         "-Xmx512m",
+        "-XX:MaxNewSize=32m",
+        "-XX:MinHeapFreeRatio=10",
+        "-XX:MaxHeapFreeRatio=30",
+        "-XX:-ShrinkHeapInSteps",
         "-XX:+UseSerialGC",
         "-Dsun.java2d.uiScale.enabled=true",
         "--enable-native-access=ALL-UNNAMED",
@@ -106,7 +111,7 @@ compose.desktop {
         mainClass = "gruvi.app.MainKt"
         javaHome = runtime
         jvmArgs += vm
-        if (!windows) jvmArgs += "--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED"
+        if (!windows) jvmArgs += listOf("--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED", "-XX:TrimNativeHeapInterval=30000")
         nativeDistributions {
             targetFormats(TargetFormat.AppImage, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "gruvi"
